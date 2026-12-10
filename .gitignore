@@ -19,3 +19,7 @@ venv/
 build/
 dist/
 node_modules/
+
+# Local DB backups
+backups/
+.pytest_cache/

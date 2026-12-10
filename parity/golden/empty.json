@@ -1,0 +1,894 @@
+{
+ "fixture": "empty",
+ "reports": [
+  {
+   "path": "/reports",
+   "params": {},
+   "template": "reports.html",
+   "context": {
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0,
+    "highest_price": 0,
+    "lowest_price": 0,
+    "potato_distribution": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {},
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": null,
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [],
+    "selected_seller_id": null,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {},
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [],
+    "sellers": [],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": null,
+    "end_date": null,
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": null,
+    "end_date": null,
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {},
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": null,
+    "chambers": [],
+    "sellers": [],
+    "selected_seller_id": null,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 99
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 99,
+    "chambers": [],
+    "sellers": [],
+    "selected_seller_id": null,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {},
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [],
+    "selected_type": null,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_weight": 0,
+    "total_exit_sacks": 0,
+    "remaining_weight": 0,
+    "remaining_sacks": 0,
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {
+    "type": "غير موجود"
+   },
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [],
+    "selected_type": "غير موجود",
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_weight": 0,
+    "total_exit_sacks": 0,
+    "remaining_weight": 0,
+    "remaining_sacks": 0,
+    "potato_summary": {}
+   }
+  }
+ ],
+ "writes": [],
+ "arabic_numerals": {
+  "None": "",
+  "0": "٠",
+  "5": "٥",
+  "1234": "١٢٣٤",
+  "0.5": "٠.٥٠",
+  "1234.5": "١٢٣٤.٥٠",
+  "2589.9741": "٢٥٨٩.٩٧",
+  "-3.0": "-٣.٠٠",
+  "1000000.0": "١٠٠٠٠٠٠.٠٠",
+  "'2026-01-31'": "٢٠٢٦-٠١-٣١"
+ }
+}
