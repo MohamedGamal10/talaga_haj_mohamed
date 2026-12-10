@@ -9,18 +9,14 @@ import hashlib
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
+from app.auth.cookies import SESSION_COOKIE
 from app.auth.tokens import unsign
 from app.config import Settings
 from app.errors import MUST_CHANGE_PASSWORD, NOT_AUTHENTICATED, AppError
 from app.models import User
-
-SESSION_COOKIE = "session"
-CSRF_COOKIE = "csrf_token"
-CSRF_HEADER = "X-CSRF-Token"
-
 
 def password_version(password_hash: str) -> str:
     """Changes whenever the password does, so a password change signs every other session out."""
@@ -54,3 +50,9 @@ def active_user(user: Annotated[User, Depends(current_user)]) -> User:
     if user.must_change_password:
         raise AppError(403, *MUST_CHANGE_PASSWORD)
     return user
+
+
+def protected_router(**kwargs) -> APIRouter:
+    """The router every endpoint outside /api/auth and /api/health should use: signed in (and not
+    stuck on a forced password change) by default. A test fails if a route is neither."""
+    return APIRouter(dependencies=[Depends(active_user)], **kwargs)

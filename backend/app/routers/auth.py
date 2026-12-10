@@ -1,19 +1,19 @@
 """Sign in, sign out, who am I, change my password, and the CSRF token."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
-from app.auth.deps import (CSRF_COOKIE, SESSION_COOKIE, DbSession, current_user, password_version)
+from app.auth.cookies import CSRF_COOKIE, SESSION_COOKIE
+from app.auth.deps import DbSession, current_user, password_version
 from app.auth.passwords import (MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, burn_time, hash_password,
                                 verify_password)
 from app.auth.tokens import new_csrf_token, sign
 from app.config import Settings
-from app.errors import AppError
-from app.models import User
+from app.errors import AppError, too_many_attempts
+from app.models import User, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -59,6 +59,10 @@ def _user_out(user: User) -> UserOut:
                    must_change_password=user.must_change_password)
 
 
+def _rate_key(request: Request, scope: str, username: str) -> tuple[str, str, str]:
+    return (scope, username.lower(), request.client.host if request.client else "")
+
+
 def _cookie_args(settings: Settings) -> dict:
     return {"httponly": True, "samesite": "lax", "secure": settings.cookie_secure, "path": "/"}
 
@@ -91,11 +95,10 @@ def csrf(request: Request, response: Response) -> dict[str, str]:
 def login(body: LoginIn, request: Request, response: Response, db: DbSession) -> LoginOut:
     state = request.app.state
     username = body.username.strip()
-    key = (username.lower(), request.client.host if request.client else "")
-    wait = state.rate_limiter.retry_after(key)
+    key = _rate_key(request, "login", username)
+    wait = state.rate_limiter.attempt(key)  # counted up front, cleared on success
     if wait:  # refused even when the password is right: guessing must not get a free last try
-        raise AppError(429, "too_many_attempts", "محاولات كثيرة فاشلة. حاول مرة أخرى بعد قليل",
-                       {"Retry-After": str(wait)})
+        raise too_many_attempts(wait)
     user = db.query(User).filter(User.username == username).one_or_none()
     if user is None:
         burn_time()
@@ -103,12 +106,11 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession) ->
     else:
         ok, new_hash = verify_password(user.password_hash, body.password)
     if not ok or user is None:
-        state.rate_limiter.record_failure(key)
         raise AppError(401, "invalid_credentials", "اسم المستخدم أو كلمة المرور غير صحيحة")
     state.rate_limiter.clear(key)
     if new_hash:
         user.password_hash = new_hash
-    user.last_login = datetime.now(UTC)
+    user.last_login = utcnow()
     db.commit()
     _start_session(request, response, user, body.remember_me)
     _set_csrf_cookie(request, response)  # a fresh token for the new session
@@ -131,19 +133,20 @@ def me(user: Annotated[User, Depends(current_user)]) -> UserOut:
 def change_password(body: ChangePasswordIn, request: Request, response: Response, db: DbSession,
                     user: Annotated[User, Depends(current_user)]) -> UserOut:
     state = request.app.state
-    key = ("change-password:" + user.username.lower(), request.client.host if request.client else "")
-    wait = state.rate_limiter.retry_after(key)
+    key = _rate_key(request, "change-password", user.username)
+    wait = state.rate_limiter.attempt(key)
     if wait:
-        raise AppError(429, "too_many_attempts", "محاولات كثيرة فاشلة. حاول مرة أخرى بعد قليل",
-                       {"Retry-After": str(wait)})
+        raise too_many_attempts(wait)
     if not verify_password(user.password_hash, body.current_password)[0]:
-        state.rate_limiter.record_failure(key)
         raise AppError(422, "invalid_current_password", "كلمة المرور الحالية غير صحيحة")
     state.rate_limiter.clear(key)
     new = body.new_password
     if len(new) < MIN_PASSWORD_LENGTH:
         raise AppError(422, "password_too_short",
                        f"كلمة المرور الجديدة قصيرة جداً (الحد الأدنى {MIN_PASSWORD_LENGTH} أحرف)")
+    if len(new) > MAX_PASSWORD_LENGTH:
+        raise AppError(422, "password_too_long",
+                       f"كلمة المرور الجديدة طويلة جداً (الحد الأقصى {MAX_PASSWORD_LENGTH} حرفاً)")
     if new == body.current_password:
         raise AppError(422, "password_unchanged", "يجب أن تختلف كلمة المرور الجديدة عن الحالية")
     user.password_hash = hash_password(new)

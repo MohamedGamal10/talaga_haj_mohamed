@@ -19,7 +19,12 @@ def error_response(status: int, code: str, detail: str, headers: dict[str, str] 
 
 NOT_AUTHENTICATED = ("not_authenticated", "يجب تسجيل الدخول أولاً")
 CSRF_FAILED = ("csrf_failed", "فشل التحقق الأمني. أعد تحميل الصفحة وحاول مرة أخرى")
+TOO_MANY_ATTEMPTS = ("too_many_attempts", "محاولات كثيرة فاشلة. حاول مرة أخرى بعد قليل")
 MUST_CHANGE_PASSWORD = ("must_change_password", "يجب تغيير كلمة المرور قبل المتابعة")
+
+
+def too_many_attempts(retry_after: int) -> AppError:
+    return AppError(429, *TOO_MANY_ATTEMPTS, headers={"Retry-After": str(retry_after)})
 
 
 def install_handlers(app: FastAPI) -> None:

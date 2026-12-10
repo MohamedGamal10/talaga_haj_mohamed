@@ -3,12 +3,14 @@
 Column names and types match the migrated schema (alembic revisions 0001 + 0002)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, DateTime, Integer, String, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-ROLES = ("admin", "accountant", "clerk")
+def utcnow() -> datetime:
+    """Naive UTC, the format the legacy rows use ('2025-05-12 18:50:23.407915')."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class Base(DeclarativeBase):

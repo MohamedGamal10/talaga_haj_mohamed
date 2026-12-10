@@ -31,10 +31,10 @@ def sign(secret: str, purpose: str, payload: dict[str, Any]) -> str:
 
 
 def unsign(secret: str, purpose: str, token: str | None) -> dict[str, Any] | None:
-    if not token or token.count(".") != 1:
+    if not token or not token.isascii() or token.count(".") != 1:  # anything malformed is just "no token"
         return None
     body, mac = token.split(".")
-    if not hmac.compare_digest(mac, _mac(secret, purpose, body)):
+    if not hmac.compare_digest(mac.encode(), _mac(secret, purpose, body).encode()):
         return None
     try:
         payload = json.loads(_unb64(body))

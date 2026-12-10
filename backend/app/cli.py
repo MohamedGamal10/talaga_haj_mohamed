@@ -7,17 +7,16 @@ from __future__ import annotations
 import argparse
 import getpass
 import sys
-from datetime import UTC, datetime
 from collections.abc import Callable, Sequence
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 
-from app.auth.passwords import MIN_PASSWORD_LENGTH, hash_password
+from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.config import Settings
 from app.db import make_engine, make_sessionmaker
 from app.migrations import migrate
-from app.models import User
+from app.models import User, utcnow
 
 
 def cmd_migrate(settings: Settings, _args: argparse.Namespace) -> int:
@@ -43,6 +42,8 @@ def read_new_password() -> str:
         raise ValueError("the two passwords do not match")
     if len(first) < MIN_PASSWORD_LENGTH:
         raise ValueError(f"the password must be at least {MIN_PASSWORD_LENGTH} characters")
+    if len(first) > MAX_PASSWORD_LENGTH:
+        raise ValueError(f"the password must be at most {MAX_PASSWORD_LENGTH} characters")
     return first
 
 
@@ -64,7 +65,7 @@ def cmd_create_admin(settings: Settings, args: argparse.Namespace) -> int:
                 raise RuntimeError(f"the username {username!r} is already taken")
             password = read_new_password()
             db.add(User(username=username, full_name=full_name, role="admin", password_hash=hash_password(password),
-                        must_change_password=False, created_at=datetime.now(UTC)))
+                        must_change_password=False, created_at=utcnow()))
             db.commit()
     finally:
         engine.dispose()

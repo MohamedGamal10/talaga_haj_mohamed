@@ -79,3 +79,10 @@ def test_a_taken_username_is_refused(legacy_db, monkeypatch, capsys):
 def test_a_database_that_was_never_migrated_says_so(tmp_path, monkeypatch, capsys):
     assert run(tmp_path / "new.db", monkeypatch, "--username", "o", "--full-name", "A") == 1
     assert "migrate" in capsys.readouterr().err
+
+
+def test_a_password_over_128_characters_is_refused(empty_db, monkeypatch, capsys):
+    long = "x" * 129
+    assert run(empty_db, monkeypatch, "--username", "o", "--full-name", "A", password=f"{long}\n{long}\n") == 1
+    assert "at most 128" in capsys.readouterr().err
+    assert roles(empty_db) == []

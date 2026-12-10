@@ -426,3 +426,69 @@ def test_an_argon2_hash_with_outdated_parameters_is_rehashed(client):
 def test_a_garbage_stored_hash_never_logs_anyone_in(client):
     set_hash(client, "not-a-hash")
     assert login(client, CLERK).status_code == 401
+
+
+# --- review fixes ------------------------------------------------------------------------------
+
+def test_non_ascii_cookies_and_headers_are_refused_not_500(client):
+    raw = "é.é".encode()
+    assert client.get("/api/auth/me", headers={"Cookie": b"session=" + raw}).status_code == 401
+
+    r = client.post("/api/auth/logout", headers={"Cookie": b"csrf_token=" + raw, "X-CSRF-Token": raw})
+    assert r.status_code == 403 and r.json()["code"] == "csrf_failed"
+    token(client)
+    r = client.post("/api/auth/logout", headers={"X-CSRF-Token": raw})
+    assert r.status_code == 403
+
+
+def test_a_username_cannot_fill_the_change_password_bucket_of_another_user(client):
+    for _ in range(5):  # the attack: log in "as" change-password:clerk
+        login(client, {"username": "change-password:clerk", "password": "x"})
+    assert login(client, CLERK).status_code == 200
+    r = post(client, "/api/auth/change-password", {"current_password": "wrong", "new_password": NEW_PASSWORD})
+    assert r.status_code == 422  # not 429
+
+
+def test_a_too_long_new_password_is_refused(client):
+    login(client)
+    r = post(client, "/api/auth/change-password", {"current_password": "parity-viewer", "new_password": "x" * 129})
+    assert r.status_code == 422 and r.json()["code"] == "password_too_long"
+    ok = post(client, "/api/auth/change-password", {"current_password": "parity-viewer", "new_password": "x" * 128})
+    assert ok.status_code == 200
+
+
+def test_every_api_endpoint_requires_sign_in_unless_listed(client_for):
+    """Walks the published API (/openapi.json): anything not on the allowlist must answer 401 when signed
+    out and 403 must_change_password when the password is still the handed-out one. A new router should
+    use protected_router(); one that forgets fails here."""
+    open_paths = {"/api/health", "/api/auth/csrf", "/api/auth/login", "/api/auth/logout", "/api/auth/me",
+                  "/api/auth/change-password"}
+    c = client_for("real_anonymized")
+    paths = c.get("/openapi.json").json()["paths"]
+    protected = [(m.upper(), p) for p, ops in paths.items() for m in ops
+                 if p.startswith("/api") and not (p in open_paths and p != "/api/auth/change-password")]
+    assert ("POST", "/api/auth/change-password") in protected  # needs a session, though not active_user
+    token(c)
+    for method, path in protected:
+        url = path.replace("{", "").replace("}", "1")
+        r = c.request(method, url, headers={"X-CSRF-Token": c.cookies["csrf_token"]})
+        assert r.status_code == 401, (method, path)
+    login(c, ADMIN)  # must change password
+    for method, path in protected:
+        if path in open_paths:
+            continue
+        r = c.request(method, path.replace("{", "").replace("}", "1"), headers={"X-CSRF-Token": c.cookies["csrf_token"]})
+        assert r.status_code == 403 and r.json()["code"] == "must_change_password", (method, path)
+
+
+def test_timestamps_are_written_like_the_legacy_ones(client):
+    import re
+    from datetime import datetime, timedelta
+
+    login(client)
+    con = sqlite3.connect(db_of(client))
+    (last_login,) = con.execute("SELECT last_login FROM users WHERE username='clerk'").fetchone()
+    con.close()
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}", last_login)  # naive UTC, like legacy rows
+    from datetime import UTC
+    assert abs(datetime.fromisoformat(last_login).replace(tzinfo=UTC) - datetime.now(UTC)) < timedelta(minutes=1)
