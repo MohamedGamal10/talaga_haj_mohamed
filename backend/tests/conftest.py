@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from app.migrations import migrate
 
 ROOT = Path(__file__).resolve().parents[2]
 PARITY = ROOT / "parity"
@@ -31,7 +32,8 @@ def build_legacy_db(path: Path, fixture: str) -> Path:
 
 
 def make_settings(db: Path, **overrides) -> Settings:
-    values = {"database_url": f"sqlite:///{db.as_posix()}", "secret_key": "test-secret"}
+    values = {"database_url": f"sqlite:///{db.as_posix()}", "secret_key": "test-secret",
+              "cookie_secure": False}  # the test client talks plain http
     values.update(overrides)
     return Settings(_env_file=None, **values)
 
@@ -46,11 +48,15 @@ def legacy_db(tmp_path: Path) -> Callable[[str], Path]:
 
 @pytest.fixture
 def client_for(legacy_db) -> Iterator[Callable[[str], TestClient]]:
-    """client_for("edge_cases") -> a TestClient on a fresh DB with that fixture."""
+    """client_for("edge_cases") -> a TestClient on a fresh DB with that fixture, migrated to head.
+
+    Pass clock=... to control time (session expiry, login rate limit)."""
     opened: list[TestClient] = []
 
-    def _make(fixture: str = "real_anonymized") -> TestClient:
-        client = TestClient(create_app(make_settings(legacy_db(fixture))))
+    def _make(fixture: str = "real_anonymized", clock=None, **settings) -> TestClient:
+        db_settings = make_settings(legacy_db(fixture), **settings)
+        migrate(db_settings)
+        client = TestClient(create_app(db_settings, **({"clock": clock} if clock else {})))
         client.__enter__()
         opened.append(client)
         return client
