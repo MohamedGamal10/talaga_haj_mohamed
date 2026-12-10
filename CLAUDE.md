@@ -12,21 +12,26 @@ A small internal web app for a potato cold store ("ثلاجة الحاج محم�
 ## Current stack
 
 - Python, Flask 3, Flask-Login, Flask-WTF/WTForms (CSRF), Flask-SQLAlchemy, Flask-Migrate (Alembic).
-- SQLite at `instance/potato_storage.db`.
+- SQLite at `legacy/instance/potato_storage.db` (git-ignored, never committed).
 - Server-rendered Jinja templates + Bootstrap 5.3 RTL, Bootstrap Icons and the Cairo font, all loaded from CDNs (no offline styling).
-- `run_app.bat`: creates `venv`, installs `requirements.txt`, runs `python app.py`, opens http://localhost:5000.
+- `legacy/run_app.bat`: creates `legacy/venv`, installs `requirements.txt`, runs `python app.py`, opens http://localhost:5000.
 
 ## Files
 
+The legacy app lives in `legacy/` (moved there in phase 0). It stays runnable and is the reference for the parity tests; don't change its behaviour.
+
 | Path | What it holds |
 |---|---|
-| `app.py` | Everything: config, all routes, report calculations, the `arabic_numerals` Jinja filter, the first-run admin seed |
-| `models.py` | SQLAlchemy models |
-| `forms.py` | WTForms forms with Arabic labels and error messages |
-| `templates/` | `base.html` (navbar), `index.html`, `login.html`, `entries.html`, `exits.html`, `reports.html`, `admin.html`, `users.html` |
-| `templates/reports/` | `seller_report`, `buyer_report`, `date_report`, `chamber_report`, `potato_type_report`, plus `base_report.html` and `print_styles.html` for printing |
-| `static/css/` | `style.css`, `print.css` |
-| `migrations/` | One Alembic revision (`users` table). **It was never applied:** `alembic_version` is empty and the tables were made by `db.create_all()` |
+| `legacy/app.py` | Everything: config, all routes, report calculations, the `arabic_numerals` Jinja filter, the first-run admin seed |
+| `legacy/models.py` | SQLAlchemy models |
+| `legacy/forms.py` | WTForms forms with Arabic labels and error messages |
+| `legacy/templates/` | `base.html` (navbar), `index.html`, `login.html`, `entries.html`, `exits.html`, `reports.html`, `admin.html`, `users.html` |
+| `legacy/templates/reports/` | `seller_report`, `buyer_report`, `date_report`, `chamber_report`, `potato_type_report`, plus `base_report.html` and `print_styles.html` for printing |
+| `legacy/static/css/` | `style.css`, `print.css` |
+| `legacy/migrations/` | One Alembic revision (`users` table). **It was never applied:** `alembic_version` is empty and the tables were made by `db.create_all()` |
+| `parity/` | Parity harness: `schema.sql` (exact legacy schema), `fixtures/*.sql` (anonymised real data, edge cases, empty), `capture_legacy.py` (runs the legacy app on each fixture), `golden/*.json` (what legacy computes), `test_legacy_golden.py` |
+| `backend/` | The rewrite's FastAPI backend: `app/` (config, db, routers), `alembic/` (revisions), `tests/` (API tests on fixture DBs) |
+| `backups/` | Local DB backups (git-ignored) |
 
 ## Data model (SQLite table names)
 
@@ -67,7 +72,16 @@ The foreign keys are NOT NULL and have no cascade rules. Dates are stored as dat
 - RTL layout. Show numbers in Arabic-Indic digits, but store and transmit plain numbers.
 - Weights are in kg, prices are per kg, and money has 2 decimals.
 - Keep SQLite. Keep the app light enough for a small VM (see `REWRITE_PLAN.md`).
-- Never commit `instance/potato_storage.db` or real credentials. Back up the DB before any migration.
+- Never commit a `.db` file (`legacy/instance/potato_storage.db` included) or real credentials. Back up the DB before any migration.
+
+## Decisions for the rewrite
+
+Agreed on Dec 10, 2026. The full list is in the "Decided" section of `REWRITE_PLAN.md`. Domain terms are in `GLOSSARY.md` and the reasons in `docs/adr/`. Key points:
+- Three fixed roles: **Admin** (everything), **Accountant** (sees and corrects everything, prices exits, cannot delete or manage users), **Data entry clerk** (quantities and notes only, never sees money, stock or reports). See ADR 0001.
+- A clerk's exit has no price and waits in the Accountant's **review queue**. If the clerk edits it again, it goes back into the queue. See ADR 0002.
+- Exits are blocked when their weight exceeds stock; the Admin can override, and the override is logged.
+- The rewrite must match the legacy reports' numbers (parity tests), apart from three documented fixes.
+- Caddy (not nginx) runs on the VM with a domain name.
 
 ## Requirements for new code
 
@@ -101,7 +115,41 @@ The foreign keys are NOT NULL and have no cascade rules. Dates are stored as dat
 ## Running the current app
 
 ```bash
-python -m venv venv && source venv/bin/activate   # Windows: run_app.bat
+cd legacy
+python -m venv venv && source venv/bin/activate   # Windows: legacy\run_app.bat
 pip install -r requirements.txt
 python app.py                                      # http://localhost:5000
 ```
+
+## Backend (rewrite, phase 1)
+
+FastAPI app in `backend/` (factory `app.main:create_app`). Settings come from `TALAGA_*` env vars or `backend/.env` (see `backend/.env.example`); `TALAGA_SECRET_KEY` is always required. Alembic revisions are in `backend/alembic/versions/`; `0001_legacy_baseline` matches `parity/schema.sql`, so the real DB is stamped at it, not upgraded through it. Write code that runs on Python 3.12 (the VM) as well as 3.15 (this PC).
+
+```bash
+cd backend
+python -m venv venv && venv/Scripts/python -m pip install -r requirements-dev.txt -c constraints.txt
+venv/Scripts/python -m pytest                     # API tests on DBs built from parity/fixtures
+venv/Scripts/python -m mypy app --ignore-missing-imports
+TALAGA_SECRET_KEY=dev TALAGA_COOKIE_SECURE=false venv/Scripts/python -m uvicorn app.main:create_app --factory --reload   # http://localhost:8000/docs
+TALAGA_DATABASE_URL=sqlite:///../legacy/instance/potato_storage.db venv/Scripts/python -m app.cli migrate   # upgrade the real DB
+```
+
+`python -m app.cli migrate` upgrades a legacy or older database to the latest revision (`0002_clerk_workflow_and_audit`): it writes a snapshot with the SQLite backup API first (to `backups/` next to the DB, or `TALAGA_BACKUP_DIR`), stamps the baseline if `alembic_version` is empty, then upgrades. Already at head: it does nothing and makes no backup. Revision 2 also turns `viewer` into `clerk`, makes dates date-only, and sets `created_by` to the user `admin` (NULL if there is none). New commands go in `COMMANDS` in `app/cli.py`.
+
+## Parity tests (legacy behaviour the rewrite must match)
+
+```bash
+legacy/venv/Scripts/python -m pip install -r parity/requirements.txt
+legacy/venv/Scripts/python -m pytest parity          # goldens reproduce, pages render, quirks pinned
+legacy/venv/Scripts/python parity/capture_legacy.py  # regenerate goldens after changing a fixture; review the diff
+```
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `MohamedGamal10/talaga_haj_mohamed`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

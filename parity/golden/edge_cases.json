@@ -1,0 +1,7596 @@
+{
+ "fixture": "edge_cases",
+ "reports": [
+  {
+   "path": "/reports",
+   "params": {},
+   "template": "reports.html",
+   "context": {
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 1
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 1
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     }
+    ],
+    "total_entry_weight": 14135.06,
+    "total_exit_weight": 6483.33,
+    "total_entry_sacks": 1413,
+    "total_exit_sacks": 638,
+    "total_sales": 83463.9741,
+    "avg_price": 12.873627302636146,
+    "highest_price": 99.99,
+    "lowest_price": 0.5,
+    "potato_distribution": {
+     "سبونتا": {
+      "weight": 7217.17,
+      "entry_sacks": 890,
+      "exit_sacks": 168,
+      "percentage": 91.91821420247514,
+      "remaining_sacks": 722
+     },
+     "كارا": {
+      "weight": 634.5599999999995,
+      "entry_sacks": 523,
+      "exit_sacks": 450,
+      "percentage": 8.081785797524871,
+      "remaining_sacks": 73
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {},
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 14135.06,
+     "total_sacks": 1413
+    },
+    "exit_stats": {
+     "total_weight": 6483.33,
+     "total_sacks": 638,
+     "total_price": 83463.9741
+    },
+    "remaining_stats": {
+     "weight": 7651.73,
+     "sacks": 775
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 5234.5599999999995,
+      "sacks": 523,
+      "operations": 3,
+      "exit_weight": 4600.0,
+      "exit_sacks": 450,
+      "exit_operations": 2,
+      "remaining_weight": 634.5599999999995,
+      "remaining_sacks": 73
+     },
+     "سبونتا": {
+      "weight": 8900.5,
+      "sacks": 890,
+      "operations": 4,
+      "exit_weight": 1683.33,
+      "exit_sacks": 168,
+      "exit_operations": 4,
+      "remaining_weight": 7217.17,
+      "remaining_sacks": 722
+     },
+     "ليدي روزيتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "exit_operations": 1,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": null,
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 9335.06,
+     "total_sacks": 933
+    },
+    "exit_stats": {
+     "total_weight": 1483.33,
+     "total_sacks": 138,
+     "total_price": 22613.9741
+    },
+    "remaining_stats": {
+     "weight": 7851.73,
+     "sacks": 795
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 1234.56,
+      "sacks": 123,
+      "operations": 1,
+      "exit_weight": 100.0,
+      "exit_sacks": 0,
+      "exit_operations": 1,
+      "remaining_weight": 1134.56,
+      "remaining_sacks": 123
+     },
+     "سبونتا": {
+      "weight": 8100.5,
+      "sacks": 810,
+      "operations": 3,
+      "exit_weight": 1383.33,
+      "exit_sacks": 138,
+      "exit_operations": 3,
+      "remaining_weight": 6717.17,
+      "remaining_sacks": 672
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": null,
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 4000.0,
+     "total_sacks": 400
+    },
+    "exit_stats": {
+     "total_weight": 4500.0,
+     "total_sacks": 450,
+     "total_price": 54000.0
+    },
+    "remaining_stats": {
+     "weight": -500.0,
+     "sacks": -50
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 4500.0,
+      "exit_sacks": 450,
+      "exit_operations": 1,
+      "remaining_weight": -500.0,
+      "remaining_sacks": -50
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": null,
+    "end_date": null,
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": null,
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 800.0,
+     "total_sacks": 80
+    },
+    "exit_stats": {
+     "total_weight": 500.0,
+     "total_sacks": 50,
+     "total_price": 6850.0
+    },
+    "remaining_stats": {
+     "weight": 300.0,
+     "sacks": 30
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 800.0,
+      "sacks": 80,
+      "operations": 1,
+      "exit_weight": 300.0,
+      "exit_sacks": 30,
+      "exit_operations": 1,
+      "remaining_weight": 500.0,
+      "remaining_sacks": 50
+     },
+     "ليدي روزيتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "exit_operations": 1,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 9135.06,
+     "total_sacks": 913
+    },
+    "exit_stats": {
+     "total_weight": 6483.33,
+     "total_sacks": 638,
+     "total_price": 83463.9741
+    },
+    "remaining_stats": {
+     "weight": 2651.7299999999996,
+     "sacks": 275
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 5234.5599999999995,
+      "sacks": 523,
+      "operations": 3,
+      "exit_weight": 4600.0,
+      "exit_sacks": 450,
+      "exit_operations": 2,
+      "remaining_weight": 634.5599999999995,
+      "remaining_sacks": 73
+     },
+     "سبونتا": {
+      "weight": 3900.5,
+      "sacks": 390,
+      "operations": 3,
+      "exit_weight": 1683.33,
+      "exit_sacks": 168,
+      "exit_operations": 4,
+      "remaining_weight": 2217.17,
+      "remaining_sacks": 222
+     },
+     "ليدي روزيتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "exit_operations": 1,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 4335.0599999999995,
+     "total_sacks": 433
+    },
+    "exit_stats": {
+     "total_weight": 1483.33,
+     "total_sacks": 138,
+     "total_price": 22613.9741
+    },
+    "remaining_stats": {
+     "weight": 2851.7299999999996,
+     "sacks": 295
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 1234.56,
+      "sacks": 123,
+      "operations": 1,
+      "exit_weight": 100.0,
+      "exit_sacks": 0,
+      "exit_operations": 1,
+      "remaining_weight": 1134.56,
+      "remaining_sacks": 123
+     },
+     "سبونتا": {
+      "weight": 3100.5,
+      "sacks": 310,
+      "operations": 2,
+      "exit_weight": 1383.33,
+      "exit_sacks": 138,
+      "exit_operations": 3,
+      "remaining_weight": 1717.17,
+      "remaining_sacks": 172
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 4000.0,
+     "total_sacks": 400
+    },
+    "exit_stats": {
+     "total_weight": 4500.0,
+     "total_sacks": 450,
+     "total_price": 54000.0
+    },
+    "remaining_stats": {
+     "weight": -500.0,
+     "sacks": -50
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 4500.0,
+      "exit_sacks": 450,
+      "exit_operations": 1,
+      "remaining_weight": -500.0,
+      "remaining_sacks": -50
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 800.0,
+     "total_sacks": 80
+    },
+    "exit_stats": {
+     "total_weight": 500.0,
+     "total_sacks": 50,
+     "total_price": 6850.0
+    },
+    "remaining_stats": {
+     "weight": 300.0,
+     "sacks": 30
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 800.0,
+      "sacks": 80,
+      "operations": 1,
+      "exit_weight": 300.0,
+      "exit_sacks": 30,
+      "exit_operations": 1,
+      "remaining_weight": 500.0,
+      "remaining_sacks": 50
+     },
+     "ليدي روزيتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "exit_operations": 1,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 12900.5,
+     "total_sacks": 1290
+    },
+    "exit_stats": {
+     "total_weight": 5883.33,
+     "total_sacks": 588,
+     "total_price": 66614.9741
+    },
+    "remaining_stats": {
+     "weight": 7017.17,
+     "sacks": 702
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 4500.0,
+      "exit_sacks": 450,
+      "exit_operations": 1,
+      "remaining_weight": -500.0,
+      "remaining_sacks": -50
+     },
+     "سبونتا": {
+      "weight": 8900.5,
+      "sacks": 890,
+      "operations": 4,
+      "exit_weight": 1383.33,
+      "exit_sacks": 138,
+      "exit_operations": 3,
+      "remaining_weight": 7517.17,
+      "remaining_sacks": 752
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 8100.5,
+     "total_sacks": 810
+    },
+    "exit_stats": {
+     "total_weight": 1383.33,
+     "total_sacks": 138,
+     "total_price": 12614.9741
+    },
+    "remaining_stats": {
+     "weight": 6717.17,
+     "sacks": 672
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 8100.5,
+      "sacks": 810,
+      "operations": 3,
+      "exit_weight": 1383.33,
+      "exit_sacks": 138,
+      "exit_operations": 3,
+      "remaining_weight": 6717.17,
+      "remaining_sacks": 672
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 4000.0,
+     "total_sacks": 400
+    },
+    "exit_stats": {
+     "total_weight": 4500.0,
+     "total_sacks": 450,
+     "total_price": 54000.0
+    },
+    "remaining_stats": {
+     "weight": -500.0,
+     "sacks": -50
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 4500.0,
+      "exit_sacks": 450,
+      "exit_operations": 1,
+      "remaining_weight": -500.0,
+      "remaining_sacks": -50
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     }
+    ],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 800.0,
+     "total_sacks": 80
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 800.0,
+     "sacks": 80
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 800.0,
+      "sacks": 80,
+      "operations": 1,
+      "exit_weight": 0,
+      "exit_sacks": 0,
+      "exit_operations": 0,
+      "remaining_weight": 800.0,
+      "remaining_sacks": 80
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 7900.5,
+     "total_sacks": 790
+    },
+    "exit_stats": {
+     "total_weight": 5883.33,
+     "total_sacks": 588,
+     "total_price": 66614.9741
+    },
+    "remaining_stats": {
+     "weight": 2017.17,
+     "sacks": 202
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 4500.0,
+      "exit_sacks": 450,
+      "exit_operations": 1,
+      "remaining_weight": -500.0,
+      "remaining_sacks": -50
+     },
+     "سبونتا": {
+      "weight": 3900.5,
+      "sacks": 390,
+      "operations": 3,
+      "exit_weight": 1383.33,
+      "exit_sacks": 138,
+      "exit_operations": 3,
+      "remaining_weight": 2517.17,
+      "remaining_sacks": 252
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 3100.5,
+     "total_sacks": 310
+    },
+    "exit_stats": {
+     "total_weight": 1383.33,
+     "total_sacks": 138,
+     "total_price": 12614.9741
+    },
+    "remaining_stats": {
+     "weight": 1717.17,
+     "sacks": 172
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 3100.5,
+      "sacks": 310,
+      "operations": 2,
+      "exit_weight": 1383.33,
+      "exit_sacks": 138,
+      "exit_operations": 3,
+      "remaining_weight": 1717.17,
+      "remaining_sacks": 172
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 4000.0,
+     "total_sacks": 400
+    },
+    "exit_stats": {
+     "total_weight": 4500.0,
+     "total_sacks": 450,
+     "total_price": 54000.0
+    },
+    "remaining_stats": {
+     "weight": -500.0,
+     "sacks": -50
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 4500.0,
+      "exit_sacks": 450,
+      "exit_operations": 1,
+      "remaining_weight": -500.0,
+      "remaining_sacks": -50
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     }
+    ],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 800.0,
+     "total_sacks": 80
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 800.0,
+     "sacks": 80
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 800.0,
+      "sacks": 80,
+      "operations": 1,
+      "exit_weight": 0,
+      "exit_sacks": 0,
+      "exit_operations": 0,
+      "remaining_weight": 800.0,
+      "remaining_sacks": 80
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 4000.0,
+     "total_sacks": 400
+    },
+    "exit_stats": {
+     "total_weight": 383.33,
+     "total_sacks": 38,
+     "total_price": 2614.9741
+    },
+    "remaining_stats": {
+     "weight": 3616.67,
+     "sacks": 362
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 0,
+      "exit_sacks": 0,
+      "exit_operations": 0,
+      "remaining_weight": 4000.0,
+      "remaining_sacks": 400
+     },
+     "سبونتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 383.33,
+      "exit_sacks": 38,
+      "exit_operations": 2,
+      "remaining_weight": -383.33,
+      "remaining_sacks": -38
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 383.33,
+     "total_sacks": 38,
+     "total_price": 2614.9741
+    },
+    "remaining_stats": {
+     "weight": -383.33,
+     "sacks": -38
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 383.33,
+      "exit_sacks": 38,
+      "exit_operations": 2,
+      "remaining_weight": -383.33,
+      "remaining_sacks": -38
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 4000.0,
+     "total_sacks": 400
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 4000.0,
+     "sacks": 400
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 0,
+      "exit_sacks": 0,
+      "exit_operations": 0,
+      "remaining_weight": 4000.0,
+      "remaining_sacks": 400
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 14135.06,
+     "total_sacks": 1413
+    },
+    "exit_stats": {
+     "total_weight": 6483.33,
+     "total_sacks": 638,
+     "total_price": 83463.9741
+    },
+    "remaining_stats": {
+     "weight": 7651.73,
+     "sacks": 775
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 5234.5599999999995,
+      "sacks": 523,
+      "operations": 3,
+      "exit_weight": 4600.0,
+      "exit_sacks": 450,
+      "exit_operations": 2,
+      "remaining_weight": 634.5599999999995,
+      "remaining_sacks": 73
+     },
+     "سبونتا": {
+      "weight": 8900.5,
+      "sacks": 890,
+      "operations": 4,
+      "exit_weight": 1683.33,
+      "exit_sacks": 168,
+      "exit_operations": 4,
+      "remaining_weight": 7217.17,
+      "remaining_sacks": 722
+     },
+     "ليدي روزيتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "exit_operations": 1,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 9335.06,
+     "total_sacks": 933
+    },
+    "exit_stats": {
+     "total_weight": 1483.33,
+     "total_sacks": 138,
+     "total_price": 22613.9741
+    },
+    "remaining_stats": {
+     "weight": 7851.73,
+     "sacks": 795
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 1234.56,
+      "sacks": 123,
+      "operations": 1,
+      "exit_weight": 100.0,
+      "exit_sacks": 0,
+      "exit_operations": 1,
+      "remaining_weight": 1134.56,
+      "remaining_sacks": 123
+     },
+     "سبونتا": {
+      "weight": 8100.5,
+      "sacks": 810,
+      "operations": 3,
+      "exit_weight": 1383.33,
+      "exit_sacks": 138,
+      "exit_operations": 3,
+      "remaining_weight": 6717.17,
+      "remaining_sacks": 672
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 4000.0,
+     "total_sacks": 400
+    },
+    "exit_stats": {
+     "total_weight": 4500.0,
+     "total_sacks": 450,
+     "total_price": 54000.0
+    },
+    "remaining_stats": {
+     "weight": -500.0,
+     "sacks": -50
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4000.0,
+      "sacks": 400,
+      "operations": 2,
+      "exit_weight": 4500.0,
+      "exit_sacks": 450,
+      "exit_operations": 1,
+      "remaining_weight": -500.0,
+      "remaining_sacks": -50
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     }
+    ],
+    "entry_stats": {
+     "total_weight": 800.0,
+     "total_sacks": 80
+    },
+    "exit_stats": {
+     "total_weight": 500.0,
+     "total_sacks": 50,
+     "total_price": 6850.0
+    },
+    "remaining_stats": {
+     "weight": 300.0,
+     "sacks": 30
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 800.0,
+      "sacks": 80,
+      "operations": 1,
+      "exit_weight": 300.0,
+      "exit_sacks": 30,
+      "exit_operations": 1,
+      "remaining_weight": 500.0,
+      "remaining_sacks": 50
+     },
+     "ليدي روزيتا": {
+      "weight": 0,
+      "sacks": 0,
+      "operations": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "exit_operations": 1,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 1,
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 2,
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 3,
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/seller",
+   "params": {
+    "seller_id": 4,
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/seller_report.html",
+   "context": {
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "entries": [],
+    "exits": [],
+    "entry_stats": {
+     "total_weight": 0,
+     "total_sacks": 0
+    },
+    "exit_stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0
+    },
+    "remaining_stats": {
+     "weight": 0,
+     "sacks": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {},
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 6483.33,
+     "total_sacks": 638,
+     "total_price": 83463.9741,
+     "avg_price": 12.873627302636146
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4600.0,
+      "sacks": 450,
+      "total_price": 63999.0
+     },
+     "ليدي روزيتا": {
+      "weight": 200.0,
+      "sacks": 20,
+      "total_price": 4000.0
+     },
+     "سبونتا": {
+      "weight": 1683.33,
+      "sacks": 168,
+      "total_price": 15464.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 6483.33,
+     "total_sacks": 638,
+     "total_price": 83463.9741,
+     "avg_price": 12.873627302636146
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4600.0,
+      "sacks": 450,
+      "total_price": 63999.0
+     },
+     "ليدي روزيتا": {
+      "weight": 200.0,
+      "sacks": 20,
+      "total_price": 4000.0
+     },
+     "سبونتا": {
+      "weight": 1683.33,
+      "sacks": 168,
+      "total_price": 15464.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 5883.33,
+     "total_sacks": 588,
+     "total_price": 66614.9741,
+     "avg_price": 11.322664902359719
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 1383.33,
+      "sacks": 138,
+      "total_price": 12614.9741
+     },
+     "كارا": {
+      "weight": 4500.0,
+      "sacks": 450,
+      "total_price": 54000.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 5883.33,
+     "total_sacks": 588,
+     "total_price": 66614.9741,
+     "avg_price": 11.322664902359719
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 1383.33,
+      "sacks": 138,
+      "total_price": 12614.9741
+     },
+     "كارا": {
+      "weight": 4500.0,
+      "sacks": 450,
+      "total_price": 54000.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     }
+    ],
+    "stats": {
+     "total_weight": 383.33,
+     "total_sacks": 38,
+     "total_price": 2614.9741,
+     "avg_price": 6.821730884616388
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 383.33,
+      "sacks": 38,
+      "total_price": 2614.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 6483.33,
+     "total_sacks": 638,
+     "total_price": 83463.9741,
+     "avg_price": 12.873627302636146
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4600.0,
+      "sacks": 450,
+      "total_price": 63999.0
+     },
+     "ليدي روزيتا": {
+      "weight": 200.0,
+      "sacks": 20,
+      "total_price": 4000.0
+     },
+     "سبونتا": {
+      "weight": 1683.33,
+      "sacks": 168,
+      "total_price": 15464.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": null,
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "seller_id": 1
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": 1,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 1483.33,
+     "total_sacks": 138,
+     "total_price": 22613.9741,
+     "avg_price": 15.245410057101251
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 100.0,
+      "sacks": 0,
+      "total_price": 9999.0
+     },
+     "سبونتا": {
+      "weight": 1383.33,
+      "sacks": 138,
+      "total_price": 12614.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "seller_id": 2
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": 2,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "stats": {
+     "total_weight": 4500.0,
+     "total_sacks": 450,
+     "total_price": 54000.0,
+     "avg_price": 12.0
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4500.0,
+      "sacks": 450,
+      "total_price": 54000.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "seller_id": 3
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": 3,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "seller_id": 4
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": null,
+    "selected_seller_id": 4,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     }
+    ],
+    "stats": {
+     "total_weight": 500.0,
+     "total_sacks": 50,
+     "total_price": 6850.0,
+     "avg_price": 13.7
+    },
+    "potato_summary": {
+     "ليدي روزيتا": {
+      "weight": 200.0,
+      "sacks": 20,
+      "total_price": 4000.0
+     },
+     "سبونتا": {
+      "weight": 300.0,
+      "sacks": 30,
+      "total_price": 2850.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 1
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 1,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 5850.0,
+     "total_sacks": 585,
+     "total_price": 66875.0,
+     "avg_price": 11.431623931623932
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 1350.0,
+      "sacks": 135,
+      "total_price": 12875.0
+     },
+     "كارا": {
+      "weight": 4500.0,
+      "sacks": 450,
+      "total_price": 54000.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 1,
+    "seller_id": 1
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 1,
+    "selected_seller_id": 1,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 1050.0,
+     "total_sacks": 105,
+     "total_price": 10025.0,
+     "avg_price": 9.547619047619047
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 1050.0,
+      "sacks": 105,
+      "total_price": 10025.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 1,
+    "seller_id": 2
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 1,
+    "selected_seller_id": 2,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "stats": {
+     "total_weight": 4500.0,
+     "total_sacks": 450,
+     "total_price": 54000.0,
+     "avg_price": 12.0
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 4500.0,
+      "sacks": 450,
+      "total_price": 54000.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 1,
+    "seller_id": 3
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 1,
+    "selected_seller_id": 3,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 1,
+    "seller_id": 4
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 1,
+    "selected_seller_id": 4,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 5
+     }
+    ],
+    "stats": {
+     "total_weight": 300.0,
+     "total_sacks": 30,
+     "total_price": 2850.0,
+     "avg_price": 9.5
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 300.0,
+      "sacks": 30,
+      "total_price": 2850.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 2
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 2,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     }
+    ],
+    "stats": {
+     "total_weight": 633.3299999999999,
+     "total_sacks": 53,
+     "total_price": 16588.9741,
+     "avg_price": 26.193254859236102
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 100.0,
+      "sacks": 0,
+      "total_price": 9999.0
+     },
+     "ليدي روزيتا": {
+      "weight": 200.0,
+      "sacks": 20,
+      "total_price": 4000.0
+     },
+     "سبونتا": {
+      "weight": 333.33,
+      "sacks": 33,
+      "total_price": 2589.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 2,
+    "seller_id": 1
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 2,
+    "selected_seller_id": 1,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     }
+    ],
+    "stats": {
+     "total_weight": 433.33,
+     "total_sacks": 33,
+     "total_price": 12588.9741,
+     "avg_price": 29.051702166939744
+    },
+    "potato_summary": {
+     "كارا": {
+      "weight": 100.0,
+      "sacks": 0,
+      "total_price": 9999.0
+     },
+     "سبونتا": {
+      "weight": 333.33,
+      "sacks": 33,
+      "total_price": 2589.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 2,
+    "seller_id": 2
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 2,
+    "selected_seller_id": 2,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 2,
+    "seller_id": 3
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 2,
+    "selected_seller_id": 3,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 2,
+    "seller_id": 4
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 2,
+    "selected_seller_id": 4,
+    "start_date": null,
+    "end_date": null,
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     }
+    ],
+    "stats": {
+     "total_weight": 200.0,
+     "total_sacks": 20,
+     "total_price": 4000.0,
+     "avg_price": 20.0
+    },
+    "potato_summary": {
+     "ليدي روزيتا": {
+      "weight": 200.0,
+      "sacks": 20,
+      "total_price": 4000.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 3
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 3,
+    "selected_seller_id": null,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 3,
+    "seller_id": 1
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 3,
+    "selected_seller_id": 1,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 3,
+    "seller_id": 2
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 3,
+    "selected_seller_id": 2,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 3,
+    "seller_id": 3
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 3,
+    "selected_seller_id": 3,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 3,
+    "seller_id": 4
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 3,
+    "selected_seller_id": 4,
+    "start_date": null,
+    "end_date": null,
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 1,
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 1,
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "stats": {
+     "total_weight": 5550.0,
+     "total_sacks": 555,
+     "total_price": 64025.0,
+     "avg_price": 11.536036036036036
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 1050.0,
+      "sacks": 105,
+      "total_price": 10025.0
+     },
+     "كارا": {
+      "weight": 4500.0,
+      "sacks": 450,
+      "total_price": 54000.0
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 2,
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 2,
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 2
+     }
+    ],
+    "stats": {
+     "total_weight": 333.33,
+     "total_sacks": 33,
+     "total_price": 2589.9741,
+     "avg_price": 7.7700000000000005
+    },
+    "potato_summary": {
+     "سبونتا": {
+      "weight": 333.33,
+      "sacks": 33,
+      "total_price": 2589.9741
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/buyer",
+   "params": {
+    "buyer_id": 3,
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/buyer_report.html",
+   "context": {
+    "buyers": [
+     {
+      "model": "Buyer",
+      "id": 1
+     },
+     {
+      "model": "Buyer",
+      "id": 2
+     },
+     {
+      "model": "Buyer",
+      "id": 3
+     }
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_buyer_id": 3,
+    "selected_seller_id": null,
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "exits": [],
+    "stats": {
+     "total_weight": 0,
+     "total_sacks": 0,
+     "total_price": 0,
+     "avg_price": 0
+    },
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "start_date": null,
+    "end_date": null,
+    "total_weight": 14135.06,
+    "total_sacks": 1413
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     }
+    ],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "total_weight": 9135.06,
+    "total_sacks": 913
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 12900.5,
+    "total_sacks": 1290
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     }
+    ],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 7900.5,
+    "total_sacks": 790
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 4000.0,
+    "total_sacks": 400
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "total_weight": 14135.06,
+    "total_sacks": 1413
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "entries",
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "entries",
+    "entries": [],
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "start_date": null,
+    "end_date": null,
+    "total_weight": 6483.33,
+    "total_sacks": 638,
+    "total_sales": 83463.9741,
+    "avg_price": 12.873627302636146
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2026-01-01"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": null,
+    "total_weight": 6483.33,
+    "total_sacks": 638,
+    "total_sales": 83463.9741,
+    "avg_price": 12.873627302636146
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "start_date": null,
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 5883.33,
+    "total_sacks": 588,
+    "total_sales": 66614.9741,
+    "avg_price": 11.322664902359719
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "start_date": "2026-01-01T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 5883.33,
+    "total_sacks": 588,
+    "total_sales": 66614.9741,
+    "avg_price": 11.322664902359719
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     }
+    ],
+    "start_date": "2026-01-31T00:00:00",
+    "end_date": "2026-01-31T23:59:59",
+    "total_weight": 383.33,
+    "total_sacks": 38,
+    "total_sales": 2614.9741,
+    "avg_price": 6.821730884616388
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2025-05-13",
+    "end_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2025-05-13T00:00:00",
+    "end_date": "2025-05-16T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2025-05-16"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "start_date": "2025-05-16T00:00:00",
+    "end_date": null,
+    "total_weight": 6483.33,
+    "total_sacks": 638,
+    "total_sales": 83463.9741,
+    "avg_price": 12.873627302636146
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "end_date": "2025-05-13"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": null,
+    "end_date": "2025-05-13T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/date",
+   "params": {
+    "operation_type": "exits",
+    "start_date": "2030-01-01",
+    "end_date": "2030-12-31"
+   },
+   "template": "reports/date_report.html",
+   "context": {
+    "operation_type": "exits",
+    "exits": [],
+    "start_date": "2030-01-01T00:00:00",
+    "end_date": "2030-12-31T23:59:59",
+    "total_weight": 0,
+    "total_sacks": 0,
+    "total_sales": 0,
+    "avg_price": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {},
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": null,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 1
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 1,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "total_entry_weight": 8735.06,
+    "total_exit_weight": 1483.33,
+    "total_entry_sacks": 873,
+    "total_exit_sacks": 138
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 1,
+    "seller_id": 1
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 1,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "total_entry_weight": 8735.06,
+    "total_exit_weight": 1483.33,
+    "total_entry_sacks": 873,
+    "total_exit_sacks": 138
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 1,
+    "seller_id": 2
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 1,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 1,
+    "seller_id": 3
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 1,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 1,
+    "seller_id": 4
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 1,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 2
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 2,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "total_entry_weight": 4600.0,
+    "total_exit_weight": 4500.0,
+    "total_entry_sacks": 460,
+    "total_exit_sacks": 450
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 2,
+    "seller_id": 1
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 2,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 7
+     }
+    ],
+    "exits": [],
+    "total_entry_weight": 600.0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 60,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 2,
+    "seller_id": 2
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 2,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "total_entry_weight": 4000.0,
+    "total_exit_weight": 4500.0,
+    "total_entry_sacks": 400,
+    "total_exit_sacks": 450
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 2,
+    "seller_id": 3
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 2,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 2,
+    "seller_id": 4
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 2,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 5
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 5,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 5
+     }
+    ],
+    "total_entry_weight": 800.0,
+    "total_exit_weight": 300.0,
+    "total_entry_sacks": 80,
+    "total_exit_sacks": 30
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 5,
+    "seller_id": 1
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 5,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 5,
+    "seller_id": 2
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 5,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 5,
+    "seller_id": 3
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 5,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 5,
+    "seller_id": 4
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 5,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 5
+     }
+    ],
+    "total_entry_weight": 800.0,
+    "total_exit_weight": 300.0,
+    "total_entry_sacks": 80,
+    "total_exit_sacks": 30
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 7
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 7,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "entries": [],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     }
+    ],
+    "total_entry_weight": 0,
+    "total_exit_weight": 200.0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 20
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 7,
+    "seller_id": 1
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 7,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 7,
+    "seller_id": 2
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 7,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 7,
+    "seller_id": 3
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 7,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 7,
+    "seller_id": 4
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 7,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "entries": [],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     }
+    ],
+    "total_entry_weight": 0,
+    "total_exit_weight": 200.0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 20
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 99
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 99,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": null,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 99,
+    "seller_id": 1
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 99,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 1,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 99,
+    "seller_id": 2
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 99,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 2,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 99,
+    "seller_id": 3
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 99,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 3,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/chamber",
+   "params": {
+    "chamber": 99,
+    "seller_id": 4
+   },
+   "template": "reports/chamber_report.html",
+   "context": {
+    "selected_chamber": 99,
+    "chambers": [
+     1,
+     2,
+     5,
+     7
+    ],
+    "sellers": [
+     {
+      "model": "Seller",
+      "id": 1
+     },
+     {
+      "model": "Seller",
+      "id": 2
+     },
+     {
+      "model": "Seller",
+      "id": 3
+     },
+     {
+      "model": "Seller",
+      "id": 4
+     }
+    ],
+    "selected_seller_id": 4,
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_exit_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_sacks": 0
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {},
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [
+     "دايموند",
+     "سبونتا",
+     "كارا",
+     "ليدي روزيتا"
+    ],
+    "selected_type": null,
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     },
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 4
+     },
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "total_entry_weight": 14135.06,
+    "total_entry_sacks": 1413,
+    "total_exit_weight": 6483.33,
+    "total_exit_sacks": 638,
+    "remaining_weight": 7651.73,
+    "remaining_sacks": 775,
+    "potato_summary": {
+     "كارا": {
+      "entry_weight": 5234.5599999999995,
+      "entry_sacks": 523,
+      "exit_weight": 4600.0,
+      "exit_sacks": 450,
+      "remaining_weight": 634.5599999999995,
+      "remaining_sacks": 73
+     },
+     "سبونتا": {
+      "entry_weight": 8900.5,
+      "entry_sacks": 890,
+      "exit_weight": 1683.33,
+      "exit_sacks": 168,
+      "remaining_weight": 7217.17,
+      "remaining_sacks": 722
+     },
+     "ليدي روزيتا": {
+      "entry_weight": 0,
+      "entry_sacks": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {
+    "type": "دايموند"
+   },
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [
+     "دايموند",
+     "سبونتا",
+     "كارا",
+     "ليدي روزيتا"
+    ],
+    "selected_type": "دايموند",
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_weight": 0,
+    "total_exit_sacks": 0,
+    "remaining_weight": 0,
+    "remaining_sacks": 0,
+    "potato_summary": {}
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {
+    "type": "سبونتا"
+   },
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [
+     "دايموند",
+     "سبونتا",
+     "كارا",
+     "ليدي روزيتا"
+    ],
+    "selected_type": "سبونتا",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 6
+     },
+     {
+      "model": "Entry",
+      "id": 7
+     },
+     {
+      "model": "Entry",
+      "id": 2
+     },
+     {
+      "model": "Entry",
+      "id": 1
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 5
+     },
+     {
+      "model": "Exit",
+      "id": 7
+     },
+     {
+      "model": "Exit",
+      "id": 2
+     },
+     {
+      "model": "Exit",
+      "id": 1
+     }
+    ],
+    "total_entry_weight": 8900.5,
+    "total_entry_sacks": 890,
+    "total_exit_weight": 1683.33,
+    "total_exit_sacks": 168,
+    "remaining_weight": 7217.17,
+    "remaining_sacks": 722,
+    "potato_summary": {
+     "سبونتا": {
+      "entry_weight": 8900.5,
+      "entry_sacks": 890,
+      "exit_weight": 1683.33,
+      "exit_sacks": 168,
+      "remaining_weight": 7217.17,
+      "remaining_sacks": 722
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {
+    "type": "كارا"
+   },
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [
+     "دايموند",
+     "سبونتا",
+     "كارا",
+     "ليدي روزيتا"
+    ],
+    "selected_type": "كارا",
+    "entries": [
+     {
+      "model": "Entry",
+      "id": 5
+     },
+     {
+      "model": "Entry",
+      "id": 4
+     },
+     {
+      "model": "Entry",
+      "id": 3
+     }
+    ],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 6
+     },
+     {
+      "model": "Exit",
+      "id": 3
+     }
+    ],
+    "total_entry_weight": 5234.5599999999995,
+    "total_entry_sacks": 523,
+    "total_exit_weight": 4600.0,
+    "total_exit_sacks": 450,
+    "remaining_weight": 634.5599999999995,
+    "remaining_sacks": 73,
+    "potato_summary": {
+     "كارا": {
+      "entry_weight": 5234.5599999999995,
+      "entry_sacks": 523,
+      "exit_weight": 4600.0,
+      "exit_sacks": 450,
+      "remaining_weight": 634.5599999999995,
+      "remaining_sacks": 73
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {
+    "type": "ليدي روزيتا"
+   },
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [
+     "دايموند",
+     "سبونتا",
+     "كارا",
+     "ليدي روزيتا"
+    ],
+    "selected_type": "ليدي روزيتا",
+    "entries": [],
+    "exits": [
+     {
+      "model": "Exit",
+      "id": 4
+     }
+    ],
+    "total_entry_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_weight": 200.0,
+    "total_exit_sacks": 20,
+    "remaining_weight": -200.0,
+    "remaining_sacks": -20,
+    "potato_summary": {
+     "ليدي روزيتا": {
+      "entry_weight": 0,
+      "entry_sacks": 0,
+      "exit_weight": 200.0,
+      "exit_sacks": 20,
+      "remaining_weight": -200.0,
+      "remaining_sacks": -20
+     }
+    }
+   }
+  },
+  {
+   "path": "/reports/potato_type",
+   "params": {
+    "type": "غير موجود"
+   },
+   "template": "reports/potato_type_report.html",
+   "context": {
+    "potato_types": [
+     "دايموند",
+     "سبونتا",
+     "كارا",
+     "ليدي روزيتا"
+    ],
+    "selected_type": "غير موجود",
+    "entries": [],
+    "exits": [],
+    "total_entry_weight": 0,
+    "total_entry_sacks": 0,
+    "total_exit_weight": 0,
+    "total_exit_sacks": 0,
+    "remaining_weight": 0,
+    "remaining_sacks": 0,
+    "potato_summary": {}
+   }
+  }
+ ],
+ "writes": [
+  {
+   "name": "add entry",
+   "url": "/entries",
+   "form": {
+    "seller": "1",
+    "potato_type": "1",
+    "weight": "100.25",
+    "sacks_count": "10",
+    "truck_number": "ن ع 9",
+    "chamber_number": "9",
+    "date": "2026-03-01",
+    "notes": ""
+   },
+   "status": 302,
+   "rows_added": 1,
+   "created_row": {
+    "id": 8,
+    "seller_id": 1,
+    "potato_type_id": 1,
+    "weight": 100.25,
+    "sacks_count": 10,
+    "truck_number": "ن ع 9",
+    "chamber_number": 9,
+    "date": "2026-03-01 00:00:00.000000",
+    "notes": ""
+   }
+  },
+  {
+   "name": "add exit (total = weight x price, stored as float)",
+   "url": "/exits",
+   "form": {
+    "buyer": "1",
+    "seller": "1",
+    "potato_type": "1",
+    "weight": "333.33",
+    "price_per_unit": "7.77",
+    "sacks_count": "33",
+    "chamber_number": "1",
+    "date": "2026-03-02",
+    "notes": "x"
+   },
+   "status": 302,
+   "rows_added": 1,
+   "created_row": {
+    "id": 8,
+    "buyer_id": 1,
+    "seller_id": 1,
+    "potato_type_id": 1,
+    "weight": 333.33,
+    "price_per_unit": 7.77,
+    "total_price": 2589.9741,
+    "sacks_count": 33,
+    "chamber_number": 1,
+    "date": "2026-03-02 00:00:00.000000",
+    "notes": "x"
+   }
+  },
+  {
+   "name": "edit exit recomputes total",
+   "url": "/exits/edit",
+   "form": {
+    "buyer": "1",
+    "seller": "1",
+    "potato_type": "1",
+    "weight": "10",
+    "price_per_unit": "2.5",
+    "sacks_count": "33",
+    "chamber_number": "1",
+    "date": "2026-03-02",
+    "notes": "x",
+    "exit_id": "8"
+   },
+   "row_after": {
+    "id": 8,
+    "buyer_id": 1,
+    "seller_id": 1,
+    "potato_type_id": 1,
+    "weight": 10.0,
+    "price_per_unit": 2.5,
+    "total_price": 25.0,
+    "sacks_count": 33,
+    "chamber_number": 1,
+    "date": "2026-03-02 00:00:00.000000",
+    "notes": "x"
+   }
+  },
+  {
+   "name": "legacy rejects weight 0 (DataRequired treats 0 as empty)",
+   "url": "/exits",
+   "form": {
+    "buyer": "1",
+    "seller": "1",
+    "potato_type": "1",
+    "weight": "0",
+    "price_per_unit": "7.77",
+    "sacks_count": "33",
+    "chamber_number": "1",
+    "date": "2026-03-02",
+    "notes": "x"
+   },
+   "status": 200,
+   "rows_added": 0,
+   "created_row": null
+  },
+  {
+   "name": "legacy accepts a negative weight",
+   "url": "/exits",
+   "form": {
+    "buyer": "1",
+    "seller": "1",
+    "potato_type": "1",
+    "weight": "-5",
+    "price_per_unit": "7.77",
+    "sacks_count": "33",
+    "chamber_number": "1",
+    "date": "2026-03-02",
+    "notes": "x"
+   },
+   "status": 302,
+   "rows_added": 1,
+   "created_row": {
+    "id": 9,
+    "buyer_id": 1,
+    "seller_id": 1,
+    "potato_type_id": 1,
+    "weight": -5.0,
+    "price_per_unit": 7.77,
+    "total_price": -38.849999999999994,
+    "sacks_count": 33,
+    "chamber_number": 1,
+    "date": "2026-03-02 00:00:00.000000",
+    "notes": "x"
+   }
+  },
+  {
+   "name": "legacy accepts a negative price",
+   "url": "/exits",
+   "form": {
+    "buyer": "1",
+    "seller": "1",
+    "potato_type": "1",
+    "weight": "333.33",
+    "price_per_unit": "-1",
+    "sacks_count": "33",
+    "chamber_number": "1",
+    "date": "2026-03-02",
+    "notes": "x"
+   },
+   "status": 302,
+   "rows_added": 1,
+   "created_row": {
+    "id": 10,
+    "buyer_id": 1,
+    "seller_id": 1,
+    "potato_type_id": 1,
+    "weight": 333.33,
+    "price_per_unit": -1.0,
+    "total_price": -333.33,
+    "sacks_count": 33,
+    "chamber_number": 1,
+    "date": "2026-03-02 00:00:00.000000",
+    "notes": "x"
+   }
+  },
+  {
+   "name": "legacy rejects 0 sacks on an entry",
+   "url": "/entries",
+   "form": {
+    "seller": "1",
+    "potato_type": "1",
+    "weight": "100.25",
+    "sacks_count": "0",
+    "truck_number": "ن ع 9",
+    "chamber_number": "9",
+    "date": "2026-03-01",
+    "notes": ""
+   },
+   "status": 200,
+   "rows_added": 0,
+   "created_row": null
+  },
+  {
+   "name": "legacy accepts an exit larger than stock",
+   "url": "/exits",
+   "form": {
+    "buyer": "1",
+    "seller": "3",
+    "potato_type": "1",
+    "weight": "999999",
+    "price_per_unit": "7.77",
+    "sacks_count": "33",
+    "chamber_number": "1",
+    "date": "2026-03-02",
+    "notes": "x"
+   },
+   "status": 302,
+   "rows_added": 1,
+   "created_row": {
+    "id": 11,
+    "buyer_id": 1,
+    "seller_id": 3,
+    "potato_type_id": 1,
+    "weight": 999999.0,
+    "price_per_unit": 7.77,
+    "total_price": 7769992.2299999995,
+    "sacks_count": 33,
+    "chamber_number": 1,
+    "date": "2026-03-02 00:00:00.000000",
+    "notes": "x"
+   }
+  }
+ ],
+ "arabic_numerals": {
+  "None": "",
+  "0": "٠",
+  "5": "٥",
+  "1234": "١٢٣٤",
+  "0.5": "٠.٥٠",
+  "1234.5": "١٢٣٤.٥٠",
+  "2589.9741": "٢٥٨٩.٩٧",
+  "-3.0": "-٣.٠٠",
+  "1000000.0": "١٠٠٠٠٠٠.٠٠",
+  "'2026-01-31'": "٢٠٢٦-٠١-٣١"
+ }
+}

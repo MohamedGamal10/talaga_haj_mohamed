@@ -1,6 +1,54 @@
 # Rewrite plan: React (Vite) + SQLite, for a small VM
 
-Status: **proposal**. Nothing here is decided until Mohamed agrees. Items marked *(guess)* are assumptions to confirm. See `CLAUDE.md` for how the current app works.
+Status: **agreed (Dec 10, 2026)** for everything in "Decided" below. Sections further down that conflict with "Decided" are superseded by it. Items marked *(guess)* are assumptions to confirm. See `CLAUDE.md` for how the current app works, `GLOSSARY.md` for the terms, and `docs/adr/` for why.
+
+## Decided (Dec 10, 2026)
+
+**Stack and scope**
+- FastAPI + SQLAlchemy 2 + Alembic + Pydantic on the backend. React + Vite + TypeScript + Mantine + TanStack Query + react-hook-form/zod on the frontend. One uvicorn process serves both.
+- **Caddy** in front on the VM for automatic HTTPS. No nginx. Staff reach the app over the internet through a **domain name**. The offline laptop runs uvicorn alone on `127.0.0.1`.
+- First milestone = **phases 0–4** (the old app's features plus the fixes, the responsive layout and printing). Then phases 5 and 5b, then phase 6 features one at a time.
+- Phase 0 (done Dec 10, 2026): legacy app moved to `legacy/`, DB backed up to `backups/`, parity harness in `parity/` with goldens for three fixtures. The DB was never committed (it was already git-ignored).
+
+**Roles (three, fixed: ADR 0001)**
+
+| | Admin (مدير النظام) | Accountant (محاسب) | Data entry clerk (مدخل بيانات) |
+|---|---|---|---|
+| Add entries and exits | ✅ | ✅ with price | ✅ quantities and notes only |
+| See prices, totals, stock, reports, dashboard figures | ✅ | ✅ | ❌ never |
+| Edit entries and exits | any | any | own only (an edited exit goes back to the review queue) |
+| Delete entries and exits | any | ❌ | own exit only before its first price; own entries |
+| Sellers, buyers, types | ✅ | ✅ | add new ones only, from the entry/exit form |
+| Users, audit log | ✅ | ❌ | ❌ |
+
+- The clerk sees all entries and exits, quantities only. The server strips money and stock fields from the clerk's responses. Stock errors give the clerk no figures.
+- The legacy `viewer` role becomes Data entry clerk.
+
+**Review queue (ADR 0002)**
+- A clerk's exit has no price and waits in the Accountant's review queue (عمليات تحتاج مراجعة). The buyer is required. Entries are never reviewed.
+- An exit leaves the queue when it's priced or confirmed. If the clerk edits it after that, it comes back marked as edited: the price per kg is kept, the total is recalculated, and the old and new values are shown.
+- Exits recorded by the Accountant or Admin skip the queue. There's no send-back to the clerk; the Accountant fixes mistakes directly.
+- In-app only: a bell with a count, a list page and a home-screen card, refreshed about every 30 s. Offline exits join the queue after sync.
+- An exit awaiting review reduces stock but is left out of sales and the average, highest and lowest price. Reports show how many are waiting. No buyer invoice is printed for one.
+
+**Rules**
+- Stock check on exits per seller × type × chamber. The server **blocks** an exit by weight and only **warns** on sacks. The Admin can override after confirming, and the override is logged. Offline exits are flagged after sync instead.
+- Dates are date-only, in Cairo time. Money is Decimal with 2 places in the API. The chamber stays a plain number (a chambers table is a phase 6 feature).
+- An audit log of every add, edit and delete (who, when, old and new values), visible to the Admin only. Every entry and exit records who created it; the existing rows are marked as created by `admin`.
+- Existing Werkzeug hashes keep working and are rehashed to Argon2 at each user's next login. `admin` must change its password at first login.
+- Users limited to certain sellers or chambers: not now, but the permission check stays in one place so it can be added.
+
+**Deliberate differences from the legacy reports** (recorded in the parity tests)
+1. The overall report counts every exit, including exits whose potato type has no entries.
+2. The seller report shows entries and sales inside the date range, but stock up to the end date.
+3. The potato-type report groups and filters by type id, not by name.
+
+**Tests**
+1. **Parity:** run the legacy Flask app (test client) and the new API on the same test databases: the real data with names removed, plus edge cases (a type with no entries, overselling, empty ranges, end-of-day dates, duplicate type names). Compare every report's numbers, allowing only the three differences above.
+2. **Business-rule unit tests:** total = weight × price, rounding, stock per seller × type × chamber, date filters, the review-queue lifecycle.
+3. **API tests:** every role × action, the fields hidden from the clerk, CSRF, delete guards, input validation, the `next` redirect, the stock block and the admin override.
+4. **Migration test:** row counts and stock per seller and type are the same before and after.
+5. **Playwright** smoke and screenshot tests at 375, 768, 1024 and 1366 px.
 
 ## Goals
 
