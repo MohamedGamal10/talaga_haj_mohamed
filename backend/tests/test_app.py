@@ -29,8 +29,8 @@ def test_every_connection_uses_wal_and_enforces_foreign_keys(client_for):
             assert con.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
             with pytest.raises(Exception, match="FOREIGN KEY"):
                 con.exec_driver_sql(
-                    "INSERT INTO entry (seller_id, potato_type_id, weight, sacks_count, chamber_number, date)"
-                    " VALUES (9999, 1, 10, 1, 1, '2026-01-01')"
+                    "INSERT INTO entry (seller_id, potato_type_id, weight, sacks_count, chamber_number, date, uuid)"
+                    " VALUES (9999, 1, 10, 1, 1, '2026-01-01', 'u-1')"
                 )
         engine.dispose()
 
