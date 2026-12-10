@@ -1,0 +1,107 @@
+# CLAUDE.md — Alomda potato cold-store app (v1.1.9)
+
+Guide for Claude Code working in this repository. Read this first, then `REWRITE_PLAN.md` for the planned rewrite.
+
+## What the app is
+
+A small internal web app for a potato cold store ("ثلاجة الحاج محمد حميدة"). Farmers/owners (**sellers**, البائع) store potatoes in numbered **chambers** (العنبر). Later the stock is sold to **buyers** (المشتري). The app records goods in (**entries**, دخول), goods out/sales (**exits**, خروج), shows stock and sales reports, and manages users.
+
+- The whole UI is **Arabic, right-to-left**. Numbers are shown in **Arabic-Indic digits** (٠١٢٣…).
+- Typical use: one PC (Windows) in the store office, a few users, low data volume (hundreds to low thousands of rows per season).
+
+## Current stack
+
+- Python, Flask 3, Flask-Login, Flask-WTF/WTForms (CSRF), Flask-SQLAlchemy, Flask-Migrate (Alembic).
+- SQLite at `instance/potato_storage.db`.
+- Server-rendered Jinja templates + Bootstrap 5.3 RTL, Bootstrap Icons and the Cairo font, all loaded from CDNs (no offline styling).
+- `run_app.bat`: creates `venv`, installs `requirements.txt`, runs `python app.py`, opens http://localhost:5000.
+
+## Files
+
+| Path | What it holds |
+|---|---|
+| `app.py` | Everything: config, all routes, report calculations, the `arabic_numerals` Jinja filter, the first-run admin seed |
+| `models.py` | SQLAlchemy models |
+| `forms.py` | WTForms forms with Arabic labels and error messages |
+| `templates/` | `base.html` (navbar), `index.html`, `login.html`, `entries.html`, `exits.html`, `reports.html`, `admin.html`, `users.html` |
+| `templates/reports/` | `seller_report`, `buyer_report`, `date_report`, `chamber_report`, `potato_type_report`, plus `base_report.html` and `print_styles.html` for printing |
+| `static/css/` | `style.css`, `print.css` |
+| `migrations/` | One Alembic revision (`users` table). **It was never applied:** `alembic_version` is empty and the tables were made by `db.create_all()` |
+
+## Data model (SQLite table names)
+
+- **users**: id, full_name, username (unique), password_hash (Werkzeug), role (`admin` or `viewer`), created_at, last_login
+- **potato_type**: id, name (e.g. سبونتا, كارا)
+- **seller**: id, name, phone
+- **buyer**: id, name, phone
+- **entry**: id, seller_id → seller, potato_type_id → potato_type, weight (float, kg), sacks_count (int), truck_number, chamber_number (int, no chamber table), date, notes
+- **exit**: id, buyer_id → buyer, seller_id → seller, potato_type_id → potato_type, weight (kg), price_per_unit (per kg), total_price, sacks_count, chamber_number, date, notes
+
+The foreign keys are NOT NULL and have no cascade rules. Dates are stored as datetimes with time 00:00. Times use UTC (`datetime.utcnow`).
+
+## Business rules (as implemented)
+
+- `exit.total_price = weight × price_per_unit`. It is calculated on the server when an exit is created or edited.
+- **Stock** is never stored. It is always computed as the sum of entry amounts minus the sum of exit amounts, for weight and sacks. Reports compute it per seller, per potato type, per chamber, or overall.
+- An exit names the **seller** whose stock is being sold, as well as the buyer. So stock is effectively tracked per seller × type × chamber.
+- The average price is total sales ÷ total exit weight. Reports also show the highest and lowest price per kg.
+- Report filters: seller report (seller and date range), buyer report (buyer, seller, date range), date report (entries or exits and date range; the end date covers the whole day), chamber report (chamber and seller), potato-type report (type).
+- Roles: `admin` can manage sellers, buyers and types (`/admin`) and users (`/users`). `viewer` is meant to only record entries and exits and view reports (see bugs: this is not enforced).
+- On first run, `app.py` creates user `admin` with password `admin`.
+
+## Known bugs and weak spots (found in a Dec 2026 review)
+
+1. **Admin checks are broken.** `add_/edit_/delete_seller|buyer|potato_type` check `current_user.is_admin` without `()`. A method object is always truthy, so any logged-in user passes. The templates (`base.html`, `index.html`) make the same mistake, so admin links show for everyone. `/admin` and `/users` themselves check correctly.
+2. Deleting a seller, buyer or type that has entries or exits raises an IntegrityError (a 500 error). There is no guard and no message.
+3. Deletes are plain GET links (`/entries/delete/<id>` etc.) with no CSRF protection and no role check. Any user can delete entries and exits.
+4. Default `admin/admin` credentials. `SECRET_KEY = os.urandom(24)` changes on every start, so everyone is logged out on restart and "remember me" never works. `app.run(debug=True)` is on.
+5. There is no stock check on exits: you can sell more than is in stock for that seller, type or chamber.
+6. `/login?next=` redirects to any URL (open redirect).
+7. Edit buttons pass row values into inline `onclick` JavaScript, so a note containing quotes breaks the button (and is an XSS risk). The client-side CSV export has no UTF-8 BOM, so Arabic text shows garbled in Excel.
+8. The chamber list query (`union` + `filter` in `chamber_report`) is fragile. The percentages in `reports.html` only work when total stock is greater than 0.
+9. `update_route_decorators()` wraps every view in `login_required` again. It is redundant but harmless.
+
+## Conventions to keep
+
+- All user-facing text stays in Arabic. Keep the existing wording of labels and messages unless asked to change it.
+- RTL layout. Show numbers in Arabic-Indic digits, but store and transmit plain numbers.
+- Weights are in kg, prices are per kg, and money has 2 decimals.
+- Keep SQLite. Keep the app light enough for a small VM (see `REWRITE_PLAN.md`).
+- Never commit `instance/potato_storage.db` or real credentials. Back up the DB before any migration.
+
+## Requirements for new code
+
+**Responsive design** (details in `REWRITE_PLAN.md`)
+- Mobile-first, RTL. Every page must work on phone (< 768 px), tablet (768–1199 px) and laptop (≥ 1200 px).
+- Tables become cards on phones and scroll sideways on tablets. Use the shared responsive table component.
+- Touch targets are at least 44 px. Forms are one column on phones, with a numeric keypad for numbers.
+- Printing is a desktop feature. Phones get PDF/Excel download instead.
+- Check every UI change at 375, 768, 1024 and 1366 px before calling it done.
+
+**Offline laptop version** (details in `REWRITE_PLAN.md`)
+- The same code must also run as a double-click Windows app (PyInstaller) with a local SQLite file and no internet. Never add a CDN, an external API call or a server-only dependency without an offline fallback.
+- Keep the differences between server and offline in config (`MODE=offline`), not in separate code.
+- Sync method (decided): offline only adds new entries and exits, each with a UUID and `source=offline`. One button pushes them to the server, which skips UUIDs it already has. Sellers, buyers, types and users are edited on the server only. The laptop gets its data from the latest Google Drive backup (it may be up to 2–3 hours old) and keeps the last downloaded copy locally. Loading a new backup must never delete unsent offline operations.
+
+**Performance**
+- Target: 10+ concurrent users on a 1 vCPU / 1 GB RAM VM, with API responses under 1 second (aim for under 200 ms for lists and reports at the current data size).
+- One backend process, idle memory under about 150 MB. No Node on the server; the frontend is pre-built static files.
+- SQLite in WAL mode, with indexes on dates and foreign keys. Aggregate in SQL, not Python loops. Paginate lists. No N+1 queries.
+- Frontend: code-split routes, gzip/brotli, initial JS bundle under about 300 KB gzipped, self-hosted fonts.
+
+**Security**
+- Every write and every admin action is checked on the server, with the role check in one shared dependency. Hiding a button in the UI is not enough.
+- No state-changing GET requests. Use httpOnly, Secure, SameSite cookies, with CSRF protection.
+- Hash passwords (Argon2 or Werkzeug). No default credentials: the first admin is created with a CLI command. Rate-limit login.
+- The secret key comes from an env var. Debug is off in production. HTTPS goes through Caddy.
+- Validate all input (Pydantic/zod): weights and prices must be greater than 0, and dates must be valid. Use parameterized SQL only. Never render user text as HTML.
+- Refuse deleting records that other records depend on. Log who changed what.
+- Backups: a safe SQLite snapshot (backup API, never a raw file copy) every 2–3 hours, compressed, encrypted (rclone crypt) and uploaded to Google Drive, with retention. Drive credentials and the encryption password never go into git. See `REWRITE_PLAN.md`.
+
+## Running the current app
+
+```bash
+python -m venv venv && source venv/bin/activate   # Windows: run_app.bat
+pip install -r requirements.txt
+python app.py                                      # http://localhost:5000
+```

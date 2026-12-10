@@ -1,0 +1,21 @@
+# Database and local data (never commit)
+instance/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+.env.*
+rclone.conf
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Build output
+build/
+dist/
+node_modules/

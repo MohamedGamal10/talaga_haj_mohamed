@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4">لوحة الإدارة</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Sellers Section -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إدارة العملاء</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_seller') }}" id="sellerForm">
+                    {{ seller_form.hidden_tag() }}
+                    <input type="hidden" name="seller_id" id="seller_id">
+                    <div class="mb-3">
+                        {{ seller_form.name.label(class="form-label") }}
+                        {{ seller_form.name(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ seller_form.phone.label(class="form-label") }}
+                        {{ seller_form.phone(class="form-control") }}
+                    </div>
+                    <div class="d-grid">
+                        {{ seller_form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="table-responsive mt-3">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>رقم الهاتف</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for seller in sellers %}
+                            <tr>
+                                <td>{{ seller.name }}</td>
+                                <td>{{ seller.phone }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="editSeller({{ seller.id }}, '{{ seller.name }}', '{{ seller.phone }}')">تعديل</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteSeller({{ seller.id }})">حذف</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Buyers Section -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إدارة المشترين</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_buyer') }}" id="buyerForm">
+                    {{ buyer_form.hidden_tag() }}
+                    <input type="hidden" name="buyer_id" id="buyer_id">
+                    <div class="mb-3">
+                        {{ buyer_form.name.label(class="form-label") }}
+                        {{ buyer_form.name(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ buyer_form.phone.label(class="form-label") }}
+                        {{ buyer_form.phone(class="form-control") }}
+                    </div>
+                    <div class="d-grid">
+                        {{ buyer_form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="table-responsive mt-3">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>رقم الهاتف</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for buyer in buyers %}
+                            <tr>
+                                <td>{{ buyer.name }}</td>
+                                <td>{{ buyer.phone }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="editBuyer({{ buyer.id }}, '{{ buyer.name }}', '{{ buyer.phone }}')">تعديل</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteBuyer({{ buyer.id }})">حذف</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Potato Types Section -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إدارة أنواع البطاطس</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_potato_type') }}" id="potatoTypeForm">
+                    {{ potato_type_form.hidden_tag() }}
+                    <input type="hidden" name="potato_type_id" id="potato_type_id">
+                    <div class="mb-3">
+                        {{ potato_type_form.name.label(class="form-label") }}
+                        {{ potato_type_form.name(class="form-control") }}
+                    </div>
+                    <div class="d-grid">
+                        {{ potato_type_form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="table-responsive mt-3">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>نوع البطاطس</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for potato_type in potato_types %}
+                            <tr>
+                                <td>{{ potato_type.name }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="editPotatoType({{ potato_type.id }}, '{{ potato_type.name }}')">تعديل</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deletePotatoType({{ potato_type.id }})">حذف</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editSeller(id, name, phone) {
+    document.getElementById('seller_id').value = id;
+    document.getElementById('sellerForm').elements['name'].value = name;
+    document.getElementById('sellerForm').elements['phone'].value = phone;
+    document.getElementById('sellerForm').action = "{{ url_for('edit_seller') }}";
+}
+
+function deleteSeller(id) {
+    if (confirm('هل أنت متأكد من حذف هذا البائع؟')) {
+        window.location.href = "{{ url_for('delete_seller', seller_id=0) }}".replace('0', id);
+    }
+}
+
+function editBuyer(id, name, phone) {
+    document.getElementById('buyer_id').value = id;
+    document.getElementById('buyerForm').elements['name'].value = name;
+    document.getElementById('buyerForm').elements['phone'].value = phone;
+    document.getElementById('buyerForm').action = "{{ url_for('edit_buyer') }}";
+}
+
+function deleteBuyer(id) {
+    if (confirm('هل أنت متأكد من حذف هذا المشتري؟')) {
+        window.location.href = "{{ url_for('delete_buyer', buyer_id=0) }}".replace('0', id);
+    }
+}
+
+function editPotatoType(id, name) {
+    document.getElementById('potato_type_id').value = id;
+    document.getElementById('potatoTypeForm').elements['name'].value = name;
+    document.getElementById('potatoTypeForm').action = "{{ url_for('edit_potato_type') }}";
+}
+
+function deletePotatoType(id) {
+    if (confirm('هل أنت متأكد من حذف هذا النوع؟')) {
+        window.location.href = "{{ url_for('delete_potato_type', potato_type_id=0) }}".replace('0', id);
+    }
+}
+</script>
+{% endblock %} 

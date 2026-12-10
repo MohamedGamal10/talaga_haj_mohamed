@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="text-right">إدارة المستخدمين</h2>
+        </div>
+        <div class="col text-left">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                إضافة مستخدم جديد
+            </button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show text-right" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th class="text-right">الاسم الكامل</th>
+                    <th class="text-right">اسم المستخدم</th>
+                    <th class="text-right">الصلاحية</th>
+                    <th class="text-right">تاريخ الإنشاء</th>
+                    <th class="text-right">آخر تسجيل دخول</th>
+                    <th class="text-right">الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td class="text-right">{{ user.full_name }}</td>
+                    <td class="text-right">{{ user.username }}</td>
+                    <td class="text-right">{{ 'مدير النظام' if user.role == 'admin' else 'مستخدم عادي' }}</td>
+                    <td class="text-right">{{ user.created_at.strftime('%Y-%m-%d')|arabic_numerals }}</td>
+                    <td class="text-right">{{ user.last_login.strftime('%Y-%m-%d %H:%M')|arabic_numerals if user.last_login else 'لم يسجل الدخول بعد' }}</td>
+                    <td class="text-right">
+                        <button class="btn btn-sm btn-primary" onclick="editUser('{{ user.id }}', '{{ user.full_name }}', '{{ user.role }}')">
+                            تعديل
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser('{{ user.id }}', '{{ user.username }}')">
+                            حذف
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" role="dialog" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addUserModalLabel">إضافة مستخدم جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_user') }}">
+                {{ form.hidden_tag() }}
+                <div class="modal-body">
+                    <div class="form-group text-right">
+                        {{ form.full_name.label }}
+                        {{ form.full_name(class="form-control text-right") }}
+                        {% if form.full_name.errors %}
+                            {% for error in form.full_name.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="form-group text-right">
+                        {{ form.username.label }}
+                        {{ form.username(class="form-control text-right") }}
+                        {% if form.username.errors %}
+                            {% for error in form.username.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="form-group text-right">
+                        {{ form.password.label }}
+                        {{ form.password(class="form-control text-right") }}
+                        {% if form.password.errors %}
+                            {% for error in form.password.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="form-group text-right">
+                        {{ form.confirm_password.label }}
+                        {{ form.confirm_password(class="form-control text-right") }}
+                        {% if form.confirm_password.errors %}
+                            {% for error in form.confirm_password.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="form-group text-right">
+                        {{ form.role.label }}
+                        {{ form.role(class="form-control text-right") }}
+                        {% if form.role.errors %}
+                            {% for error in form.role.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    {{ form.submit(class="btn btn-primary") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel">تعديل المستخدم</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editUserForm" method="POST">
+                {{ edit_form.hidden_tag() }}
+                <div class="modal-body">
+                    <div class="form-group text-right">
+                        {{ edit_form.full_name.label }}
+                        {{ edit_form.full_name(class="form-control text-right") }}
+                    </div>
+                    <div class="form-group text-right">
+                        {{ edit_form.role.label }}
+                        {{ edit_form.role(class="form-control text-right") }}
+                    </div>
+                    <div class="form-group text-right">
+                        {{ edit_form.password.label }}
+                        {{ edit_form.password(class="form-control text-right") }}
+                        <small class="form-text text-muted">اتركه فارغاً إذا لم ترد تغيير كلمة المرور</small>
+                    </div>
+                    <div class="form-group text-right">
+                        {{ edit_form.confirm_password.label }}
+                        {{ edit_form.confirm_password(class="form-control text-right") }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    {{ edit_form.submit(class="btn btn-primary") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" role="dialog" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteUserModalLabel">حذف المستخدم</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-right">
+                هل أنت متأكد من حذف المستخدم <span id="deleteUserName"></span>؟
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form id="deleteUserForm" method="POST">
+                    {{ form.hidden_tag() }}
+                    <button type="submit" class="btn btn-danger">حذف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editUser(userId, fullName, role) {
+    document.getElementById('editUserForm').action = `/users/${userId}/edit`;
+    document.getElementById('editUserForm').querySelector('[name="full_name"]').value = fullName;
+    document.getElementById('editUserForm').querySelector('[name="role"]').value = role;
+    var editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
+    editModal.show();
+}
+
+function deleteUser(userId, username) {
+    document.getElementById('deleteUserForm').action = `/users/${userId}/delete`;
+    document.getElementById('deleteUserName').textContent = username;
+    var deleteModal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
+    deleteModal.show();
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "reports/print_styles.html" import print_styles %}
+
+{% block content %}
+<div class="row">
+    <!-- Print-only header -->
+    <div class="d-none d-print-block report-main-header">
+        <h1>ثلاجة الحاج محمد حميدة</h1>
+        <h2>{% block report_title %}{% endblock %}</h2>
+        <div class="print-filters">
+            {% block print_filters %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Screen-only title -->
+    <div class="col-12 d-print-none">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">{% block report_title %}{% endblock %}</h2>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i>
+                طباعة التقرير
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card filter-section">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-funnel"></i>
+                    تصفية البيانات
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="GET">
+                    {{ form.hidden_tag() }}
+                    {% block filter_fields %}{% endblock %}
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        {% block report_content %}{% endblock %}
+    </div>
+</div>
+
+{{ print_styles() }}
+{% endblock %} 

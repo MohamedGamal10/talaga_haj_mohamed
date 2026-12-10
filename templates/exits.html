@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4">إدارة خروج البطاطس</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إضافة خروج جديد</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="exitForm" action="{{ url_for('exits') }}">
+                    {{ form.hidden_tag() }}
+                    <input type="hidden" name="exit_id" id="exit_id">
+                    
+                    <div class="mb-3">
+                        {{ form.buyer.label(class="form-label") }}
+                        {{ form.buyer(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.seller.label(class="form-label") }}
+                        {{ form.seller(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.potato_type.label(class="form-label") }}
+                        {{ form.potato_type(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.weight.label(class="form-label") }}
+                        {{ form.weight(class="form-control", id="weight") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.price_per_unit.label(class="form-label") }}
+                        {{ form.price_per_unit(class="form-control", id="price") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">السعر الإجمالي</label>
+                        <input type="text" class="form-control" id="total" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.sacks_count.label(class="form-label") }}
+                        {{ form.sacks_count(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.chamber_number.label(class="form-label") }}
+                        {{ form.chamber_number(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.date.label(class="form-label") }}
+                        {{ form.date(class="form-control", type="date") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control") }}
+                    </div>
+                    
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <button type="button" class="btn btn-secondary mt-2" onclick="resetForm()">إلغاء التعديل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">قائمة خروج البطاطس</h5>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearAllFilters()">
+                        <i class="bi bi-x-circle"></i> مسح الفلاتر
+                    </button>
+
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="exitsTable">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>المشتري</th>
+                                <th>العميل</th>
+                                <th>نوع البطاطس</th>
+                                <th>الوزن</th>
+                                <th>السعر للكيلو</th>
+                                <th>السعر الإجمالي</th>
+                                <th>عدد الشكاير</th>
+                                <th>رقم العنبر</th>
+                                <th>ملاحظات</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                            <!-- Filter Row -->
+                            <tr class="filter-row">
+                                <th>
+                                    <input type="date" class="form-control form-control-sm filter-input" id="dateFilter" placeholder="التاريخ">
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-input" id="buyerFilter">
+                                        <option value="">جميع المشترين</option>
+                                        {% for buyer in form.buyer.choices %}
+                                        <option value="{{ buyer[1] }}">{{ buyer[1] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-input" id="clientFilter">
+                                        <option value="">جميع العملاء</option>
+                                        {% for seller in form.seller.choices %}
+                                        <option value="{{ seller[1] }}">{{ seller[1] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-input" id="typeFilter">
+                                        <option value="">جميع الأنواع</option>
+                                        {% for type in form.potato_type.choices %}
+                                        <option value="{{ type[1] }}">{{ type[1] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </th>
+                                <th>
+                                    <input type="number" class="form-control form-control-sm filter-input" id="weightFilter" placeholder="الوزن">
+                                </th>
+                                <th>
+                                    <input type="number" class="form-control form-control-sm filter-input" id="priceFilter" placeholder="السعر">
+                                </th>
+                                <th>
+                                    <input type="number" class="form-control form-control-sm filter-input" id="totalPriceFilter" placeholder="السعر الإجمالي">
+                                </th>
+                                <th>
+                                    <input type="number" class="form-control form-control-sm filter-input" id="sacksFilter" placeholder="الشكاير">
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-input" id="chamberFilter">
+                                        <option value="">جميع العنابر</option>
+                                        {% for i in range(1, 21) %}
+                                        <option value="{{ i }}">{{ i|arabic_numerals }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-input" id="notesFilter" placeholder="البحث في الملاحظات">
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm" id="globalSearch" placeholder="بحث عام">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exit in exits %}
+                            <tr class="data-row" 
+                                data-date="{{ exit.date.strftime('%Y-%m-%d') }}"
+                                data-buyer="{{ exit.buyer.name }}"
+                                data-client="{{ exit.seller.name }}"
+                                data-type="{{ exit.potato_type.name }}"
+                                data-weight="{{ exit.weight }}"
+                                data-price="{{ exit.price_per_unit }}"
+                                data-total-price="{{ exit.total_price }}"
+                                data-sacks="{{ exit.sacks_count }}"
+                                data-chamber="{{ exit.chamber_number }}"
+                                data-notes="{{ exit.notes|default('') }}">
+                                <td>{{ exit.date.strftime('%d-%m-%Y')|arabic_numerals }}</td>
+                                <td>{{ exit.buyer.name }}</td>
+                                <td>{{ exit.seller.name }}</td>
+                                <td>{{ exit.potato_type.name }}</td>
+                                <td>{{ exit.weight|arabic_numerals }}</td>
+                                <td>{{ exit.price_per_unit|arabic_numerals }}</td>
+                                <td>{{ exit.total_price|arabic_numerals }}</td>
+                                <td>{{ exit.sacks_count|arabic_numerals }}</td>
+                                <td>{{ exit.chamber_number|arabic_numerals }}</td>
+                                <td>{{ exit.notes }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-sm btn-warning edit-exit-btn"
+                                            data-id="{{ exit.id }}"
+                                            data-date="{{ exit.date.strftime('%Y-%m-%d') }}"
+                                            data-buyer="{{ exit.buyer_id }}"
+                                            data-seller="{{ exit.seller_id }}"
+                                            data-type="{{ exit.potato_type_id }}"
+                                            data-weight="{{ exit.weight }}"
+                                            data-price="{{ exit.price_per_unit }}"
+                                            data-sacks="{{ exit.sacks_count }}"
+                                            data-chamber="{{ exit.chamber_number }}"
+                                            data-notes="{{ exit.notes|default('') }}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger delete-exit-btn" data-id="{{ exit.id }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span id="filteredCount">{{ exits|length }}</span> من أصل <span id="totalCount">{{ exits|length }}</span> سجل
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.filter-row {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.filter-row th {
+    padding: 8px 4px;
+    border: none;
+}
+
+.filter-input {
+    font-size: 0.875rem;
+    border: 1px solid #ced4da;
+}
+
+.filter-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.data-row.hidden {
+    display: none;
+}
+
+.btn-group .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+.table th {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.table td {
+    vertical-align: middle;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const weightInput = document.getElementById('weight');
+    const priceInput = document.getElementById('price');
+    const totalInput = document.getElementById('total');
+    
+    function calculateTotal() {
+        const weight = parseFloat(weightInput.value) || 0;
+        const price = parseFloat(priceInput.value) || 0;
+        const total = weight * price;
+        totalInput.value = total.toFixed(2);
+    }
+    
+    weightInput.addEventListener('input', calculateTotal);
+    priceInput.addEventListener('input', calculateTotal);
+
+    // Initialize filters
+    initializeFilters();
+
+    // Edit exit button click handler
+    document.querySelectorAll('.edit-exit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const data = this.dataset;
+            editExit(
+                data.id,
+                data.date,
+                data.buyer,
+                data.seller,
+                data.type,
+                data.weight,
+                data.price,
+                data.sacks,
+                data.chamber,
+                data.notes
+            );
+        });
+    });
+
+    // Delete exit button click handler
+    document.querySelectorAll('.delete-exit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            deleteExit(this.dataset.id);
+        });
+    });
+});
+
+function initializeFilters() {
+    const filterInputs = document.querySelectorAll('.filter-input, #globalSearch');
+    
+    filterInputs.forEach(input => {
+        input.addEventListener('input', applyFilters);
+        input.addEventListener('change', applyFilters);
+    });
+}
+
+function applyFilters() {
+    const dateFilter = document.getElementById('dateFilter').value;
+    const buyerFilter = document.getElementById('buyerFilter').value.toLowerCase();
+    const clientFilter = document.getElementById('clientFilter').value.toLowerCase();
+    const typeFilter = document.getElementById('typeFilter').value.toLowerCase();
+    const weightFilter = document.getElementById('weightFilter').value;
+    const priceFilter = document.getElementById('priceFilter').value;
+    const totalPriceFilter = document.getElementById('totalPriceFilter').value;
+    const sacksFilter = document.getElementById('sacksFilter').value;
+    const chamberFilter = document.getElementById('chamberFilter').value;
+    const notesFilter = document.getElementById('notesFilter').value.toLowerCase();
+    const globalSearch = document.getElementById('globalSearch').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('.data-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const date = row.dataset.date;
+        const buyer = row.dataset.buyer.toLowerCase();
+        const client = row.dataset.client.toLowerCase();
+        const type = row.dataset.type.toLowerCase();
+        const weight = row.dataset.weight;
+        const price = row.dataset.price;
+        const totalPrice = row.dataset.totalPrice;
+        const sacks = row.dataset.sacks;
+        const chamber = row.dataset.chamber;
+        const notes = row.dataset.notes.toLowerCase();
+        
+        // Check individual filters
+        const dateMatch = !dateFilter || date === dateFilter;
+        const buyerMatch = !buyerFilter || buyer.includes(buyerFilter);
+        const clientMatch = !clientFilter || client.includes(clientFilter);
+        const typeMatch = !typeFilter || type.includes(typeFilter);
+        const weightMatch = !weightFilter || weight.includes(weightFilter);
+        const priceMatch = !priceFilter || price.includes(priceFilter);
+        const totalPriceMatch = !totalPriceFilter || totalPrice.includes(totalPriceFilter);
+        const sacksMatch = !sacksFilter || sacks.includes(sacksFilter);
+        const chamberMatch = !chamberFilter || chamber === chamberFilter;
+        const notesMatch = !notesFilter || notes.includes(notesFilter);
+        
+        // Check global search
+        const globalMatch = !globalSearch || 
+            buyer.includes(globalSearch) || 
+            client.includes(globalSearch) || 
+            type.includes(globalSearch) || 
+            weight.includes(globalSearch) || 
+            price.includes(globalSearch) || 
+            totalPrice.includes(globalSearch) || 
+            sacks.includes(globalSearch) || 
+            chamber.includes(globalSearch) || 
+            notes.includes(globalSearch);
+        
+        const isVisible = dateMatch && buyerMatch && clientMatch && typeMatch && weightMatch && 
+                         priceMatch && totalPriceMatch && sacksMatch && chamberMatch && notesMatch && globalMatch;
+        
+        if (isVisible) {
+            row.classList.remove('hidden');
+            visibleCount++;
+        } else {
+            row.classList.add('hidden');
+        }
+    });
+    
+    // Update counter
+    document.getElementById('filteredCount').textContent = visibleCount;
+}
+
+function clearAllFilters() {
+    document.getElementById('dateFilter').value = '';
+    document.getElementById('buyerFilter').value = '';
+    document.getElementById('clientFilter').value = '';
+    document.getElementById('typeFilter').value = '';
+    document.getElementById('weightFilter').value = '';
+    document.getElementById('priceFilter').value = '';
+    document.getElementById('totalPriceFilter').value = '';
+    document.getElementById('sacksFilter').value = '';
+    document.getElementById('chamberFilter').value = '';
+    document.getElementById('notesFilter').value = '';
+    document.getElementById('globalSearch').value = '';
+    
+    applyFilters();
+}
+
+function exportFilteredData() {
+    const visibleRows = document.querySelectorAll('.data-row:not(.hidden)');
+    let csvContent = "data:text/csv;charset=utf-8,";
+    
+    // Add headers
+    csvContent += "التاريخ,المشتري,العميل,نوع البطاطس,الوزن,السعر للكيلو,السعر الإجمالي,عدد الشكاير,رقم العنبر,ملاحظات\n";
+    
+    // Add data rows
+    visibleRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const rowData = [];
+        
+        // Skip the actions column (last column)
+        for (let i = 0; i < cells.length - 1; i++) {
+            rowData.push('"' + cells[i].textContent.trim() + '"');
+        }
+        
+        csvContent += rowData.join(',') + '\n';
+    });
+    
+    // Create download link
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "exits_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function editExit(id, date, buyer_id, seller_id, potato_type_id, weight, price_per_unit, sacks_count, chamber_number, notes) {
+    const form = document.getElementById('exitForm');
+    document.getElementById('exit_id').value = id;
+    form.elements['date'].value = date;
+    form.elements['buyer'].value = buyer_id;
+    form.elements['seller'].value = seller_id;
+    form.elements['potato_type'].value = potato_type_id;
+    form.elements['weight'].value = weight;
+    form.elements['price_per_unit'].value = price_per_unit;
+    form.elements['sacks_count'].value = sacks_count;
+    form.elements['chamber_number'].value = chamber_number;
+    form.elements['notes'].value = notes;
+    
+    calculateTotal();
+    form.action = "{{ url_for('edit_exit') }}";
+    form.querySelector('button[type="submit"]').textContent = 'تعديل';
+}
+
+function deleteExit(id) {
+    if (confirm('هل أنت متأكد من حذف هذا المخرج؟')) {
+        window.location.href = "{{ url_for('delete_exit', exit_id=0) }}".replace('0', id);
+    }
+}
+
+function resetForm() {
+    document.getElementById('exit_id').value = '';
+    const form = document.getElementById('exitForm');
+    form.reset();
+    form.action = "{{ url_for('exits') }}";
+    form.querySelector('button[type="submit"]').textContent = 'حفظ';
+    document.getElementById('total').value = '';
+}
+
+function calculateTotal() {
+    const weight = parseFloat(document.getElementById('weight').value) || 0;
+    const price = parseFloat(document.getElementById('price').value) || 0;
+    const total = weight * price;
+    document.getElementById('total').value = total.toFixed(2);
+}
+</script>
+{% endblock %} 

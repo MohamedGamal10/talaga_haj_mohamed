@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4">إدارة دخول البطاطس</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إضافة دخول جديد</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="entryForm" action="{{ url_for('entries') }}">
+                    {{ form.hidden_tag() }}
+                    <input type="hidden" name="entry_id" id="entry_id">
+                    
+                    <div class="mb-3">
+                        {{ form.seller.label(class="form-label") }}
+                        {{ form.seller(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.potato_type.label(class="form-label") }}
+                        {{ form.potato_type(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.weight.label(class="form-label") }}
+                        {{ form.weight(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.sacks_count.label(class="form-label") }}
+                        {{ form.sacks_count(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.truck_number.label(class="form-label") }}
+                        {{ form.truck_number(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.chamber_number.label(class="form-label") }}
+                        {{ form.chamber_number(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.date.label(class="form-label") }}
+                        {{ form.date(class="form-control", type="date") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control") }}
+                    </div>
+                    
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <button type="button" class="btn btn-secondary mt-2" onclick="resetForm()">إلغاء التعديل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">قائمة المدخلات</h5>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearAllFilters()">
+                        <i class="bi bi-x-circle"></i> مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="entriesTable">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>العميل</th>
+                                <th>نوع البطاطس</th>
+                                <th>الوزن</th>
+                                <th>عدد الشكاير</th>
+                                <th>رقم السيارة</th>
+                                <th>رقم العنبر</th>
+                                <th>ملاحظات</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                            <!-- Filter Row -->
+                            <tr class="filter-row">
+                                <th>
+                                    <input type="date" class="form-control form-control-sm filter-input" id="dateFilter" placeholder="التاريخ">
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-input" id="clientFilter">
+                                        <option value="">جميع العملاء</option>
+                                        {% for seller in form.seller.choices %}
+                                        <option value="{{ seller[1] }}">{{ seller[1] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-input" id="typeFilter">
+                                        <option value="">جميع الأنواع</option>
+                                        {% for type in form.potato_type.choices %}
+                                        <option value="{{ type[1] }}">{{ type[1] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </th>
+                                <th>
+                                    <input type="number" class="form-control form-control-sm filter-input" id="weightFilter" placeholder="الوزن">
+                                </th>
+                                <th>
+                                    <input type="number" class="form-control form-control-sm filter-input" id="sacksFilter" placeholder="الشكاير">
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-input" id="truckFilter" placeholder="رقم السيارة">
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-input" id="chamberFilter">
+                                        <option value="">جميع العنابر</option>
+                                        {% for i in range(1, 21) %}
+                                        <option value="{{ i }}">{{ i|arabic_numerals }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-input" id="notesFilter" placeholder="البحث في الملاحظات">
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm" id="globalSearch" placeholder="بحث عام">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in entries %}
+                            <tr class="data-row" 
+                                data-date="{{ entry.date.strftime('%Y-%m-%d') }}"
+                                data-client="{{ entry.seller.name }}"
+                                data-type="{{ entry.potato_type.name }}"
+                                data-weight="{{ entry.weight }}"
+                                data-sacks="{{ entry.sacks_count }}"
+                                data-truck="{{ entry.truck_number|default('') }}"
+                                data-chamber="{{ entry.chamber_number }}"
+                                data-notes="{{ entry.notes|default('') }}">
+                                <td>{{ entry.date.strftime('%d-%m-%Y')|arabic_numerals }}</td>
+                                <td>{{ entry.seller.name }}</td>
+                                <td>{{ entry.potato_type.name }}</td>
+                                <td>{{ entry.weight|arabic_numerals }}</td>
+                                <td>{{ entry.sacks_count|arabic_numerals }}</td>
+                                <td>{{ entry.truck_number|arabic_numerals }}</td>
+                                <td>{{ entry.chamber_number|arabic_numerals }}</td>
+                                <td>{{ entry.notes }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-sm btn-warning edit-entry-btn" 
+                                            data-id="{{ entry.id }}"
+                                            data-date="{{ entry.date.strftime('%Y-%m-%d') }}"
+                                            data-seller="{{ entry.seller_id }}"
+                                            data-type="{{ entry.potato_type_id }}"
+                                            data-weight="{{ entry.weight }}"
+                                            data-sacks="{{ entry.sacks_count }}"
+                                            data-truck="{{ entry.truck_number|default('') }}"
+                                            data-chamber="{{ entry.chamber_number }}"
+                                            data-notes="{{ entry.notes|default('') }}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger delete-entry-btn" data-id="{{ entry.id }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span id="filteredCount">{{ entries|length }}</span> من أصل <span id="totalCount">{{ entries|length }}</span> سجل
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.filter-row {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.filter-row th {
+    padding: 8px 4px;
+    border: none;
+}
+
+.filter-input {
+    font-size: 0.875rem;
+    border: 1px solid #ced4da;
+}
+
+.filter-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.data-row.hidden {
+    display: none;
+}
+
+.btn-group .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+.table th {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.table td {
+    vertical-align: middle;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize filters
+    initializeFilters();
+    
+    // Edit entry button click handler
+    document.querySelectorAll('.edit-entry-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const data = this.dataset;
+            editEntry(
+                data.id,
+                data.date,
+                data.seller,
+                data.type,
+                data.weight,
+                data.sacks,
+                data.truck,
+                data.chamber,
+                data.notes
+            );
+        });
+    });
+
+    // Delete entry button click handler
+    document.querySelectorAll('.delete-entry-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            deleteEntry(this.dataset.id);
+        });
+    });
+});
+
+function initializeFilters() {
+    const filterInputs = document.querySelectorAll('.filter-input, #globalSearch');
+    
+    filterInputs.forEach(input => {
+        input.addEventListener('input', applyFilters);
+        input.addEventListener('change', applyFilters);
+    });
+}
+
+function applyFilters() {
+    const dateFilter = document.getElementById('dateFilter').value;
+    const clientFilter = document.getElementById('clientFilter').value.toLowerCase();
+    const typeFilter = document.getElementById('typeFilter').value.toLowerCase();
+    const weightFilter = document.getElementById('weightFilter').value;
+    const sacksFilter = document.getElementById('sacksFilter').value;
+    const truckFilter = document.getElementById('truckFilter').value.toLowerCase();
+    const chamberFilter = document.getElementById('chamberFilter').value;
+    const notesFilter = document.getElementById('notesFilter').value.toLowerCase();
+    const globalSearch = document.getElementById('globalSearch').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('.data-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const date = row.dataset.date;
+        const client = row.dataset.client.toLowerCase();
+        const type = row.dataset.type.toLowerCase();
+        const weight = row.dataset.weight;
+        const sacks = row.dataset.sacks;
+        const truck = row.dataset.truck.toLowerCase();
+        const chamber = row.dataset.chamber;
+        const notes = row.dataset.notes.toLowerCase();
+        
+        // Check individual filters
+        const dateMatch = !dateFilter || date === dateFilter;
+        const clientMatch = !clientFilter || client.includes(clientFilter);
+        const typeMatch = !typeFilter || type.includes(typeFilter);
+        const weightMatch = !weightFilter || weight.includes(weightFilter);
+        const sacksMatch = !sacksFilter || sacks.includes(sacksFilter);
+        const truckMatch = !truckFilter || truck.includes(truckFilter);
+        const chamberMatch = !chamberFilter || chamber === chamberFilter;
+        const notesMatch = !notesFilter || notes.includes(notesFilter);
+        
+        // Check global search
+        const globalMatch = !globalSearch || 
+            client.includes(globalSearch) || 
+            type.includes(globalSearch) || 
+            weight.includes(globalSearch) || 
+            sacks.includes(globalSearch) || 
+            truck.includes(globalSearch) || 
+            chamber.includes(globalSearch) || 
+            notes.includes(globalSearch);
+        
+        const isVisible = dateMatch && clientMatch && typeMatch && weightMatch && 
+                         sacksMatch && truckMatch && chamberMatch && notesMatch && globalMatch;
+        
+        if (isVisible) {
+            row.classList.remove('hidden');
+            visibleCount++;
+        } else {
+            row.classList.add('hidden');
+        }
+    });
+    
+    // Update counter
+    document.getElementById('filteredCount').textContent = visibleCount;
+}
+
+function clearAllFilters() {
+    document.getElementById('dateFilter').value = '';
+    document.getElementById('clientFilter').value = '';
+    document.getElementById('typeFilter').value = '';
+    document.getElementById('weightFilter').value = '';
+    document.getElementById('sacksFilter').value = '';
+    document.getElementById('truckFilter').value = '';
+    document.getElementById('chamberFilter').value = '';
+    document.getElementById('notesFilter').value = '';
+    document.getElementById('globalSearch').value = '';
+    
+    applyFilters();
+}
+
+function exportFilteredData() {
+    const visibleRows = document.querySelectorAll('.data-row:not(.hidden)');
+    let csvContent = "data:text/csv;charset=utf-8,";
+    
+    // Add headers
+    csvContent += "التاريخ,العميل,نوع البطاطس,الوزن,عدد الشكاير,رقم السيارة,رقم العنبر,ملاحظات\n";
+    
+    // Add data rows
+    visibleRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const rowData = [];
+        
+        // Skip the actions column (last column)
+        for (let i = 0; i < cells.length - 1; i++) {
+            rowData.push('"' + cells[i].textContent.trim() + '"');
+        }
+        
+        csvContent += rowData.join(',') + '\n';
+    });
+    
+    // Create download link
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "entries_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function editEntry(id, date, seller_id, potato_type_id, weight, sacks_count, truck_number, chamber_number, notes) {
+    document.getElementById('entry_id').value = id || '';
+    document.getElementById('entryForm').elements['date'].value = date || '';
+    document.getElementById('entryForm').elements['seller'].value = seller_id || '';
+    document.getElementById('entryForm').elements['potato_type'].value = potato_type_id || '';
+    document.getElementById('entryForm').elements['weight'].value = weight || '';
+    document.getElementById('entryForm').elements['sacks_count'].value = sacks_count || '';
+    document.getElementById('entryForm').elements['truck_number'].value = truck_number || '';
+    document.getElementById('entryForm').elements['chamber_number'].value = chamber_number || '';
+    document.getElementById('entryForm').elements['notes'].value = notes || '';
+    
+    const form = document.getElementById('entryForm');
+    form.action = "{{ url_for('edit_entry') }}";
+    form.querySelector('button[type="submit"]').textContent = 'تعديل';
+}
+
+function deleteEntry(id) {
+    if (confirm('هل أنت متأكد من حذف هذا المدخل؟')) {
+        window.location.href = "{{ url_for('delete_entry', entry_id=0) }}".replace('0', id);
+    }
+}
+
+function resetForm() {
+    document.getElementById('entry_id').value = '';
+    const form = document.getElementById('entryForm');
+    form.reset();
+    form.action = "{{ url_for('entries') }}";
+    form.querySelector('button[type="submit"]').textContent = 'حفظ';
+}
+</script>
+{% endblock %} 
