@@ -51,3 +51,10 @@ def install_handlers(app: FastAPI) -> None:
         known = {404: ("not_found", "غير موجود"), 405: ("method_not_allowed", "الطريقة غير مسموحة")}
         code, detail = known.get(exc.status_code, ("http_error", "حدث خطأ"))
         return error_response(exc.status_code, code, detail)
+
+# Entries
+WEIGHT_POSITIVE = "الوزن يجب أن يكون أكبر من صفر"
+SACKS_POSITIVE = "عدد الأكياس يجب أن يكون أكبر من صفر"
+CHAMBER_POSITIVE = "رقم العنبر يجب أن يكون أكبر من صفر"
+UNKNOWN_SELLER = "البائع غير موجود"
+UNKNOWN_POTATO_TYPE = "نوع البطاطس غير موجود"
