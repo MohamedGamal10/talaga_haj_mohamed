@@ -8,13 +8,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 class AppError(Exception):
-    def __init__(self, status: int, code: str, detail: str, headers: dict[str, str] | None = None) -> None:
+    def __init__(self, status: int, code: str, detail: str, headers: dict[str, str] | None = None,
+                 extra: dict[str, object] | None = None) -> None:
         super().__init__(detail)
-        self.status, self.code, self.detail, self.headers = status, code, detail, headers
+        self.status, self.code, self.detail, self.headers, self.extra = status, code, detail, headers, extra
 
 
-def error_response(status: int, code: str, detail: str, headers: dict[str, str] | None = None) -> JSONResponse:
-    return JSONResponse({"detail": detail, "code": code}, status_code=status, headers=headers)
+def error_response(status: int, code: str, detail: str, headers: dict[str, str] | None = None,
+                   extra: dict[str, object] | None = None) -> JSONResponse:
+    return JSONResponse({"detail": detail, "code": code, **(extra or {})}, status_code=status, headers=headers)
 
 
 NOT_AUTHENTICATED = ("not_authenticated", "يجب تسجيل الدخول أولاً")
@@ -36,7 +38,7 @@ def too_many_attempts(retry_after: int) -> AppError:
 def install_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_request: Request, exc: AppError) -> JSONResponse:
-        return error_response(exc.status, exc.code, exc.detail, exc.headers)
+        return error_response(exc.status, exc.code, exc.detail, exc.headers, exc.extra)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -52,9 +54,17 @@ def install_handlers(app: FastAPI) -> None:
         code, detail = known.get(exc.status_code, ("http_error", "حدث خطأ"))
         return error_response(exc.status_code, code, detail)
 
+
 # Entries
 WEIGHT_POSITIVE = "الوزن يجب أن يكون أكبر من صفر"
 SACKS_POSITIVE = "عدد الأكياس يجب أن يكون أكبر من صفر"
 CHAMBER_POSITIVE = "رقم العنبر يجب أن يكون أكبر من صفر"
 UNKNOWN_SELLER = "البائع غير موجود"
 UNKNOWN_POTATO_TYPE = "نوع البطاطس غير موجود"
+
+# Exits (ticket #9); the three "positive" messages above are shared
+INSUFFICIENT_STOCK = ("insufficient_stock", "الكمية المطلوبة أكبر من المخزون المتاح")
+STOCK_SACKS_WARNING = "عدد الشكاير أكبر من المتاح في المخزون"
+PRICE_POSITIVE = "السعر يجب أن يكون أكبر من صفر"
+PRICE_REQUIRED = ("price_required", "السعر مطلوب")
+UNKNOWN_REFERENCE = ("unknown_reference", "البائع أو المشتري أو النوع غير موجود")
