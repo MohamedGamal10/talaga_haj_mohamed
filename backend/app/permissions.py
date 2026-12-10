@@ -98,3 +98,7 @@ class RoleSchemas:
 
     def dump(self, user: User, obj: Any) -> dict[str, Any]:
         return self.for_user(user).model_validate(obj, from_attributes=True).model_dump()
+
+
+# --- users management (#7): Admin only ---
+RULES["user"] = {ADMIN: _ALL}
