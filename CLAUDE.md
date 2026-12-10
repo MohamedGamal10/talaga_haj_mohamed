@@ -127,3 +127,13 @@ legacy/venv/Scripts/python -m pip install -r parity/requirements.txt
 legacy/venv/Scripts/python -m pytest parity          # goldens reproduce, pages render, quirks pinned
 legacy/venv/Scripts/python parity/capture_legacy.py  # regenerate goldens after changing a fixture; review the diff
 ```
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `MohamedGamal10/talaga_haj_mohamed`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
