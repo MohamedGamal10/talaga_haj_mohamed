@@ -3,11 +3,13 @@
 Column names and types match the migrated schema (alembic revisions 0001 + 0002)."""
 from __future__ import annotations
 
+import uuid as uuid_lib
 from datetime import UTC, datetime
+from datetime import date as date_type
 
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, text
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 def utcnow() -> datetime:
@@ -97,3 +99,22 @@ class Exit(Base):
     uuid: Mapped[str] = mapped_column(String(36), unique=True, default=lambda: str(_uuid.uuid4()))
     source: Mapped[str] = mapped_column(String(10), default="server", server_default="server")
     review_status: Mapped[str] = mapped_column(String(20), default="none", server_default="none", index=True)
+
+
+class Entry(Base):
+    """Goods in (دخول). Matches the migrated `entry` table (revisions 0001 + 0002)."""
+    __tablename__ = "entry"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    seller_id: Mapped[int] = mapped_column(Integer, ForeignKey("seller.id", ondelete="RESTRICT"))
+    potato_type_id: Mapped[int] = mapped_column(Integer, ForeignKey("potato_type.id", ondelete="RESTRICT"))
+    weight: Mapped[float] = mapped_column(Float)
+    sacks_count: Mapped[int] = mapped_column(Integer)
+    truck_number: Mapped[str | None] = mapped_column(String(20))
+    chamber_number: Mapped[int] = mapped_column(Integer)
+    date: Mapped[date_type] = mapped_column(Date)
+    notes: Mapped[str | None] = mapped_column(Text)
+    uuid: Mapped[str] = mapped_column(String(36), unique=True, default=lambda: str(uuid_lib.uuid4()))
+    created_by: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id", ondelete="RESTRICT"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+    source: Mapped[str] = mapped_column(String(10), default="server", server_default="server")

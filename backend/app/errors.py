@@ -54,6 +54,7 @@ def install_handlers(app: FastAPI) -> None:
         code, detail = known.get(exc.status_code, ("http_error", "حدث خطأ"))
         return error_response(exc.status_code, code, detail)
 
+<<<<<<< HEAD
 
 # Exits (ticket #9)
 INSUFFICIENT_STOCK = ("insufficient_stock", "الكمية المطلوبة أكبر من المخزون المتاح")
@@ -64,3 +65,11 @@ PRICE_POSITIVE = "السعر يجب أن يكون أكبر من صفر"
 PRICE_REQUIRED = ("price_required", "السعر مطلوب")
 CHAMBER_POSITIVE = "رقم العنبر يجب أن يكون أكبر من صفر"
 UNKNOWN_REFERENCE = ("unknown_reference", "البائع أو المشتري أو النوع غير موجود")
+=======
+# Entries
+WEIGHT_POSITIVE = "الوزن يجب أن يكون أكبر من صفر"
+SACKS_POSITIVE = "عدد الأكياس يجب أن يكون أكبر من صفر"
+CHAMBER_POSITIVE = "رقم العنبر يجب أن يكون أكبر من صفر"
+UNKNOWN_SELLER = "البائع غير موجود"
+UNKNOWN_POTATO_TYPE = "نوع البطاطس غير موجود"
+>>>>>>> phase-1-crud
