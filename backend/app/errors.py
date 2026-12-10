@@ -20,6 +20,7 @@ def error_response(status: int, code: str, detail: str, headers: dict[str, str] 
 NOT_AUTHENTICATED = ("not_authenticated", "يجب تسجيل الدخول أولاً")
 CSRF_FAILED = ("csrf_failed", "فشل التحقق الأمني. أعد تحميل الصفحة وحاول مرة أخرى")
 TOO_MANY_ATTEMPTS = ("too_many_attempts", "محاولات كثيرة فاشلة. حاول مرة أخرى بعد قليل")
+FORBIDDEN = ("forbidden", "ليست لديك صلاحية لهذا الإجراء")
 MUST_CHANGE_PASSWORD = ("must_change_password", "يجب تغيير كلمة المرور قبل المتابعة")
 
 

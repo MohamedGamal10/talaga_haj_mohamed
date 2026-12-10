@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
+from app.audit import record
 from app.auth.cookies import CSRF_COOKIE, SESSION_COOKIE
 from app.auth.deps import DbSession, current_user, password_version
 from app.auth.passwords import (MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, burn_time, hash_password,
@@ -106,11 +107,14 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession) ->
     else:
         ok, new_hash = verify_password(user.password_hash, body.password)
     if not ok or user is None:
+        record(db, user, "login_failed", "user", user.id if user else None, new={"username": username})
+        db.commit()  # the failure is logged even though the request ends in an error
         raise AppError(401, "invalid_credentials", "اسم المستخدم أو كلمة المرور غير صحيحة")
     state.rate_limiter.clear(key)
     if new_hash:
         user.password_hash = new_hash
     user.last_login = utcnow()
+    record(db, user, "login", "user", user.id, new={"username": user.username})
     db.commit()
     _start_session(request, response, user, body.remember_me)
     _set_csrf_cookie(request, response)  # a fresh token for the new session
