@@ -104,26 +104,40 @@ def test_stock_per_seller_type_and_chamber_is_unchanged(migrated):
 
 
 def test_stock_matches_the_legacy_golden_reports(migrated, fixture_name):
+    """Compares every golden seller report (per seller, no dates), chamber report (per chamber, and
+    per chamber + seller). The goldens hold no Seller x Type x Chamber figure, so that one is covered
+    by the pre-migration SQL comparison above."""
     _, after = migrated
     golden = json.loads((PARITY / "golden" / f"{fixture_name}.json").read_text(encoding="utf-8"))["reports"]
-    by_name = {}  # (seller, type NAME) -> remaining weight; the legacy report groups by type name
-    for (seller, type_id), (weight, _sacks) in stock(after, by_chamber=False).items():
+    per_type, per_chamber = stock(after, by_chamber=False), stock(after, by_chamber=True)
+    by_name: dict[tuple, float] = {}  # (seller, type NAME) -> remaining weight; legacy groups by name
+    for (seller, type_id), (weight, _sacks) in per_type.items():
         (name,) = rows(after, "SELECT name FROM potato_type WHERE id=?", type_id)[0]
         by_name[(seller, name)] = by_name.get((seller, name), 0) + weight
-    checked = 0
-    for report in golden:
-        if report["path"] == "/reports/seller" and set(report["params"]) == {"seller_id"}:
-            seller = report["params"]["seller_id"]
-            for name, summary in report["context"]["potato_summary"].items():
-                assert by_name.get((seller, name), 0) == pytest.approx(summary["remaining_weight"]), (seller, name)
-                checked += 1
-        if report["path"] == "/reports/chamber" and set(report["params"]) == {"chamber"}:
-            ctx = report["context"]
-            chamber = report["params"]["chamber"]
-            net = sum(w for (_s, _t, c), (w, _) in stock(after, by_chamber=True).items() if c == chamber)
-            assert net == pytest.approx(ctx["total_entry_weight"] - ctx["total_exit_weight"]), chamber
-            checked += 1
-    assert checked or fixture_name == "empty"
+
+    seller_reports = [r for r in golden if r["path"] == "/reports/seller" and set(r["params"]) == {"seller_id"}]
+    chamber_reports = [r for r in golden if r["path"] == "/reports/chamber" and set(r["params"]) <= {"chamber", "seller_id"}
+                       and "chamber" in r["params"]]
+    sellers = rows(after, "SELECT id FROM seller")
+    chambers = {c for (_s, _t, c) in per_chamber}
+    # every seller has a golden report, and every chamber with stock rows has one with and without a seller
+    assert len(seller_reports) == len(sellers)
+    assert {r["params"]["chamber"] for r in chamber_reports} >= chambers
+    assert len(chamber_reports) >= len(chambers) * (1 + len(sellers))
+
+    compared = 0
+    for report in seller_reports:
+        seller = report["params"]["seller_id"]
+        for name, summary in report["context"]["potato_summary"].items():
+            assert by_name.get((seller, name), 0) == pytest.approx(summary["remaining_weight"]), (seller, name)
+            compared += 1
+    for report in chamber_reports:
+        ctx, chamber = report["context"], report["params"]["chamber"]
+        seller = report["params"].get("seller_id")
+        net = sum(w for (s, _t, c), (w, _) in per_chamber.items() if c == chamber and seller in (None, s))
+        assert net == pytest.approx(ctx["total_entry_weight"] - ctx["total_exit_weight"]), (chamber, seller)
+        compared += 1
+    assert compared >= len(seller_reports) + len(chamber_reports) - (len(seller_reports) if fixture_name == "empty" else 0)
 
 
 def test_real_data_still_has_3600_kg_sponta_and_900_kg_kara(legacy_db, monkeypatch):
@@ -303,3 +317,46 @@ def test_the_module_entry_point_works(legacy_db, tmp_path):
     assert done.returncode == 0, done.stderr
     assert "Backup written" in done.stdout
     assert current_revision(f"sqlite:///{db.as_posix()}") == head_revision()
+
+
+def test_a_database_with_only_some_legacy_tables_is_refused_with_nothing_changed(tmp_path, monkeypatch, capsys):
+    db = tmp_path / "odd.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE seller (id INTEGER PRIMARY KEY, name VARCHAR(100) NOT NULL, phone VARCHAR(20))")
+    con.commit()
+    con.close()
+    assert run_migrate(db, monkeypatch) == 1
+    err = capsys.readouterr().err
+    assert "only some of the legacy tables" in err and "users" in err
+    assert not (tmp_path / "backups").exists()
+    assert [r[0] for r in rows(db, "SELECT name FROM sqlite_master")] == ["seller"]
+
+
+def test_a_legacy_database_with_no_users_rows_is_still_stamped_and_migrated(legacy_db, monkeypatch):
+    db = legacy_db("empty")
+    con = sqlite3.connect(db)
+    con.execute("DELETE FROM users")
+    con.commit()
+    con.close()
+    assert run_migrate(db, monkeypatch) == 0
+    assert current_revision(f"sqlite:///{db.as_posix()}") == head_revision()
+
+
+def test_a_fresh_database_says_it_was_created_at_head(tmp_path, monkeypatch, capsys):
+    assert run_migrate(tmp_path / "new.db", monkeypatch) == 0
+    out = capsys.readouterr().out
+    assert "New database created" in out and "legacy" not in out
+
+
+def test_a_failed_migration_names_the_backup(legacy_db, monkeypatch, capsys):
+    import app.migrations as migrations
+
+    def boom(url, revision="head"):
+        raise RuntimeError("disk on fire")
+
+    monkeypatch.setattr(migrations, "upgrade", boom)
+    db = legacy_db("real_anonymized")
+    assert run_migrate(db, monkeypatch) == 1
+    err = capsys.readouterr().err
+    backup = next((db.parent / "backups").glob("*.db"))
+    assert "disk on fire" in err and str(backup) in err

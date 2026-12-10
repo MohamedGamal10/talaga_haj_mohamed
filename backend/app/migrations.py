@@ -61,12 +61,12 @@ def database_path(database_url: str) -> Path:
 def backup_database(db: Path, backup_dir: Path) -> Path:
     """A consistent snapshot through the SQLite backup API (never a raw file copy)."""
     backup_dir.mkdir(parents=True, exist_ok=True)
-    stamp_text = datetime.now().strftime("%Y%m%d-%H%M%S")
-    target = backup_dir / f"{db.stem}-pre-migrate-{stamp_text}{db.suffix}"
-    n = 1
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    target = backup_dir / f"{db.stem}-pre-migrate-{timestamp}{db.suffix}"
+    attempt = 1
     while target.exists():
-        n += 1
-        target = backup_dir / f"{db.stem}-pre-migrate-{stamp_text}-{n}{db.suffix}"
+        attempt += 1
+        target = backup_dir / f"{db.stem}-pre-migrate-{timestamp}-{attempt}{db.suffix}"
     source = sqlite3.connect(db)
     dest = sqlite3.connect(target)
     try:
@@ -77,12 +77,20 @@ def backup_database(db: Path, backup_dir: Path) -> Path:
     return target
 
 
-def _has_table(db: Path, name: str) -> bool:
+BASELINE_TABLES = ("users", "seller", "buyer", "potato_type", "entry", "exit")
+
+
+def _existing_baseline_tables(db: Path) -> list[str]:
     con = sqlite3.connect(db)
     try:
-        return con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+        names = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     finally:
         con.close()
+    return [t for t in BASELINE_TABLES if t in names]
+
+
+class MigrationError(RuntimeError):
+    pass
 
 
 @dataclass
@@ -90,6 +98,7 @@ class MigrationResult:
     before: str | None
     after: str
     backup: Path | None  # None when nothing was changed or the database did not exist yet
+    fresh: bool = False  # the database had no tables and was created at head
 
 
 def migrate(settings: Settings) -> MigrationResult:
@@ -105,10 +114,22 @@ def migrate(settings: Settings) -> MigrationResult:
     if before == head:
         return MigrationResult(before, head, None)
 
+    legacy_tables = _existing_baseline_tables(db) if before is None and db.exists() else []
+    if legacy_tables and len(legacy_tables) != len(BASELINE_TABLES):
+        missing = [t for t in BASELINE_TABLES if t not in legacy_tables]
+        raise MigrationError(
+            f"{db} has only some of the legacy tables (missing {', '.join(missing)}) and no recorded "
+            "revision, so it is not a database this app can migrate. Nothing was changed.")
+
     backup: Path | None = None
     if db.exists() and db.stat().st_size > 0:
         backup = backup_database(db, settings.backup_dir or db.resolve().parent / "backups")
-    if before is None and db.exists() and _has_table(db, "users"):
-        stamp(url, BASELINE)
-    upgrade(url, "head")
-    return MigrationResult(before, head, backup)
+    try:
+        if legacy_tables:
+            stamp(url, BASELINE)
+        upgrade(url, "head")
+    except Exception as exc:
+        # SQLite DDL is not transactional here, so the file may be half migrated.
+        where = f" Restore from the backup {backup}." if backup else ""
+        raise MigrationError(f"{exc}{where}") from exc
+    return MigrationResult(before, head, backup, fresh=before is None and not legacy_tables)

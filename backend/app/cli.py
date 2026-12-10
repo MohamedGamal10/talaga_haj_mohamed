@@ -16,6 +16,8 @@ def cmd_migrate(settings: Settings) -> int:
     result = migrate(settings)
     if result.backup is None and result.before == result.after:
         print(f"Already at {result.after}; nothing to do.")
+    elif result.fresh:
+        print(f"New database created at {result.after}.")
     else:
         if result.backup:
             print(f"Backup written: {result.backup}")

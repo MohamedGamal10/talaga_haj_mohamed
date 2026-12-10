@@ -45,7 +45,7 @@ def _refuse_bad_dates(bind) -> None:
             raise RuntimeError(f"{table} rows {[r[0] for r in bad]} have a date that is not YYYY-MM-DD...; fix them first")
 
 
-def _prepare(bind, table: str) -> None:
+def _fill_new_columns_and_trim_dates(bind, table: str) -> None:
     """Plain ADD COLUMNs plus the data fill, so the rebuild below can make them NOT NULL."""
     op.add_column(table, sa.Column("uuid", sa.String(36)))
     op.add_column(table, sa.Column("created_by", sa.Integer()))
@@ -88,7 +88,7 @@ def upgrade() -> None:
     _refuse_bad_dates(bind)
 
     for table in ("entry", "exit"):
-        _prepare(bind, table)
+        _fill_new_columns_and_trim_dates(bind, table)
 
     bind.execute(sa.text("UPDATE users SET role = 'clerk' WHERE role = 'viewer'"))
     op.add_column("users", sa.Column("must_change_password", sa.Boolean(), nullable=False, server_default=sa.text("0")))
