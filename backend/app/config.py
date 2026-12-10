@@ -19,3 +19,4 @@ class Settings(BaseSettings):
     mode: Literal["server", "offline"] = "server"
     cookie_secure: bool = True
     debug: bool = False
+    backup_dir: Path | None = None  # default: a "backups" folder next to the database file

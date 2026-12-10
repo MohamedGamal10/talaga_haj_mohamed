@@ -131,7 +131,10 @@ python -m venv venv && venv/Scripts/python -m pip install -r requirements-dev.tx
 venv/Scripts/python -m pytest                     # API tests on DBs built from parity/fixtures
 venv/Scripts/python -m mypy app --ignore-missing-imports
 TALAGA_SECRET_KEY=dev TALAGA_COOKIE_SECURE=false venv/Scripts/python -m uvicorn app.main:create_app --factory --reload   # http://localhost:8000/docs
+TALAGA_DATABASE_URL=sqlite:///../legacy/instance/potato_storage.db venv/Scripts/python -m app.cli migrate   # upgrade the real DB
 ```
+
+`python -m app.cli migrate` upgrades a legacy or older database to the latest revision (`0002_clerk_workflow_and_audit`): it writes a snapshot with the SQLite backup API first (to `backups/` next to the DB, or `TALAGA_BACKUP_DIR`), stamps the baseline if `alembic_version` is empty, then upgrades. Already at head: it does nothing and makes no backup. Revision 2 also turns `viewer` into `clerk`, makes dates date-only, and sets `created_by` to the user `admin` (NULL if there is none). New commands go in `COMMANDS` in `app/cli.py`.
 
 ## Parity tests (legacy behaviour the rewrite must match)
 

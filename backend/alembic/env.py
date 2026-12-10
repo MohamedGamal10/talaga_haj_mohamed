@@ -12,10 +12,18 @@ def run_migrations_online() -> None:
         url = Settings().database_url
     engine = make_engine(url)
     with engine.connect() as connection:
+        if connection.dialect.name == "sqlite":
+            # Table rebuilds need FK enforcement off; it cannot change once a transaction has begun.
+            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            connection.commit()  # end SQLAlchemy's autobegun transaction so the migration's own commits stick
         # render_as_batch: SQLite can only change constraints by rebuilding a table.
         context.configure(connection=connection, render_as_batch=True)
         with context.begin_transaction():
             context.run_migrations()
+            if connection.dialect.name == "sqlite":
+                broken = connection.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+                if broken:
+                    raise RuntimeError(f"migration left foreign key violations: {broken[:5]}")
     engine.dispose()
 
 
