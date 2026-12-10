@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.auth.cookies import SESSION_COOKIE
 from app.auth.tokens import unsign
 from app.config import Settings
-from app.errors import MUST_CHANGE_PASSWORD, NOT_AUTHENTICATED, AppError
+from app.errors import FORBIDDEN, MUST_CHANGE_PASSWORD, NOT_AUTHENTICATED, AppError
 from app.models import User
 
 def password_version(password_hash: str) -> str:
@@ -49,6 +49,13 @@ def current_user(request: Request, db: DbSession) -> User:
 def active_user(user: Annotated[User, Depends(current_user)]) -> User:
     if user.must_change_password:
         raise AppError(403, *MUST_CHANGE_PASSWORD)
+    return user
+
+
+def admin_only(user: Annotated[User, Depends(active_user)]) -> User:
+    """Admin-only endpoints depend on this. The permissions module (#6) replaces its body with can()."""
+    if user.role != "admin":
+        raise AppError(403, *FORBIDDEN)
     return user
 
 
