@@ -30,6 +30,7 @@ The legacy app lives in `legacy/` (moved there in phase 0). It stays runnable an
 | `legacy/static/css/` | `style.css`, `print.css` |
 | `legacy/migrations/` | One Alembic revision (`users` table). **It was never applied:** `alembic_version` is empty and the tables were made by `db.create_all()` |
 | `parity/` | Parity harness: `schema.sql` (exact legacy schema), `fixtures/*.sql` (anonymised real data, edge cases, empty), `capture_legacy.py` (runs the legacy app on each fixture), `golden/*.json` (what legacy computes), `test_legacy_golden.py` |
+| `backend/` | The rewrite's FastAPI backend: `app/` (config, db, routers), `alembic/` (revisions), `tests/` (API tests on fixture DBs) |
 | `backups/` | Local DB backups (git-ignored) |
 
 ## Data model (SQLite table names)
@@ -118,6 +119,18 @@ cd legacy
 python -m venv venv && source venv/bin/activate   # Windows: legacy\run_app.bat
 pip install -r requirements.txt
 python app.py                                      # http://localhost:5000
+```
+
+## Backend (rewrite, phase 1)
+
+FastAPI app in `backend/` (factory `app.main:create_app`). Settings come from `ALOMDA_*` env vars or `backend/.env` (see `backend/.env.example`); `ALOMDA_SECRET_KEY` is required outside tests. Alembic revisions are in `backend/alembic/versions/`; `0001_legacy_baseline` matches `parity/schema.sql`, so the real DB is stamped at it, not upgraded through it. Write code that runs on Python 3.12 (the VM) as well as 3.15 (this PC).
+
+```bash
+cd backend
+python -m venv venv && venv/Scripts/python -m pip install -r requirements-dev.txt
+venv/Scripts/python -m pytest                     # API tests on DBs built from parity/fixtures
+venv/Scripts/python -m mypy app --ignore-missing-imports
+ALOMDA_SECRET_KEY=dev ALOMDA_COOKIE_SECURE=false venv/Scripts/python -m uvicorn app.main:create_app --factory --reload   # http://localhost:8000/docs
 ```
 
 ## Parity tests (legacy behaviour the rewrite must match)
