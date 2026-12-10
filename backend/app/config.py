@@ -1,4 +1,4 @@
-"""Settings come from environment variables (prefix ALOMDA_) or a .env file.
+"""Settings come from environment variables (prefix TALAGA_) or a .env file.
 
 Server and offline differ only here (MODE), never in separate code."""
 from __future__ import annotations
@@ -12,7 +12,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="ALOMDA_", env_file=BACKEND_DIR / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="TALAGA_", env_file=BACKEND_DIR / ".env", extra="ignore")
 
     database_url: str = "sqlite:///./potato_storage.db"
     secret_key: str = ""

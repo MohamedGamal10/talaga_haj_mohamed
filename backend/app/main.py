@@ -13,7 +13,7 @@ from app.routers import health
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     if not settings.secret_key:
-        raise RuntimeError("ALOMDA_SECRET_KEY must be set (a long random string kept out of git).")
+        raise RuntimeError("TALAGA_SECRET_KEY must be set (a long random string kept out of git).")
     engine = make_engine(settings.database_url)
 
     @asynccontextmanager
