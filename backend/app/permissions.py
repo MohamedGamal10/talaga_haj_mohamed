@@ -51,6 +51,14 @@ RULES: dict[str, dict[str, dict[str, Grant]]] = {
     "audit_log": {ADMIN: {"view": True}},
 }
 
+# --- Exits and stock (ticket #9). Clerk rules arrive with ticket #10. ---
+# "price": may set the price per kg. "override_stock": may sell more than the stock (and it is logged).
+RULES["exit"] = {
+    ADMIN: {**_ALL, "price": True, "override_stock": True},
+    ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True},
+}
+RULES["stock"] = {ADMIN: {"view": True}, ACCOUNTANT: {"view": True}}  # "view" also gates stock figures in error bodies
+
 
 def can(user: User, action: str, resource: str, record: Any = None) -> bool:
     grant = RULES.get(resource, {}).get(user.role, {}).get(action, False)
