@@ -8,10 +8,11 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from app.auth.deps import DbSession, admin_only
+from app.auth.deps import DbSession
 from app.models import AuditLog, User
+from app.permissions import require
 
-router = APIRouter(prefix="/audit-log", tags=["audit-log"], dependencies=[Depends(admin_only)])
+router = APIRouter(prefix="/audit-log", tags=["audit-log"], dependencies=[Depends(require("view", "audit_log"))])
 
 
 class AuditLineOut(BaseModel):

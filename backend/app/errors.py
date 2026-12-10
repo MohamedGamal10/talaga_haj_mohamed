@@ -22,6 +22,11 @@ CSRF_FAILED = ("csrf_failed", "فشل التحقق الأمني. أعد تحمي
 TOO_MANY_ATTEMPTS = ("too_many_attempts", "محاولات كثيرة فاشلة. حاول مرة أخرى بعد قليل")
 FORBIDDEN = ("forbidden", "ليست لديك صلاحية لهذا الإجراء")
 MUST_CHANGE_PASSWORD = ("must_change_password", "يجب تغيير كلمة المرور قبل المتابعة")
+NAME_REQUIRED = "الاسم مطلوب"  # raised as ValueError inside validators; the 422 handler shows it as `detail`
+NOT_FOUND = ("not_found", "غير موجود")
+IN_USE_SELLER = ("in_use", "لا يمكن حذف البائع لأنه مستخدم في حركات دخول أو خروج")
+IN_USE_BUYER = ("in_use", "لا يمكن حذف المشتري لأنه مستخدم في حركات خروج")
+IN_USE_POTATO_TYPE = ("in_use", "لا يمكن حذف النوع لأنه مستخدم في حركات دخول أو خروج")
 
 
 def too_many_attempts(retry_after: int) -> AppError:
@@ -36,7 +41,9 @@ def install_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation(_request: Request, exc: RequestValidationError) -> JSONResponse:
         fields = [".".join(str(p) for p in e["loc"][1:]) for e in exc.errors()]
-        body = {"detail": "البيانات المدخلة غير صالحة", "code": "validation_error", "fields": fields}
+        # A validator that raises ValueError("<Arabic message>") has its own message shown.
+        own = [str(e["ctx"]["error"]) for e in exc.errors() if isinstance(e.get("ctx", {}).get("error"), ValueError)]
+        body = {"detail": own[0] if own else "البيانات المدخلة غير صالحة", "code": "validation_error", "fields": fields}
         return JSONResponse(body, status_code=422)
 
     @app.exception_handler(StarletteHTTPException)
