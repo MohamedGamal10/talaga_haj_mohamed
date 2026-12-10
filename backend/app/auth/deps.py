@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.auth.cookies import SESSION_COOKIE
 from app.auth.tokens import unsign
 from app.config import Settings
-from app.errors import FORBIDDEN, MUST_CHANGE_PASSWORD, NOT_AUTHENTICATED, AppError
+from app.errors import MUST_CHANGE_PASSWORD, NOT_AUTHENTICATED, AppError
 from app.models import User
 
 def password_version(password_hash: str) -> str:
@@ -53,9 +53,11 @@ def active_user(user: Annotated[User, Depends(current_user)]) -> User:
 
 
 def admin_only(user: Annotated[User, Depends(active_user)]) -> User:
-    """Admin-only endpoints depend on this. The permissions module (#6) replaces its body with can()."""
-    if user.role != "admin":
-        raise AppError(403, *FORBIDDEN)
+    """Admin-only endpoints (the audit log) depend on this. The rule itself lives in app.permissions
+    (new code should use permissions.require(action, resource) directly)."""
+    from app.permissions import ensure  # late: permissions builds on this module
+
+    ensure(user, "view", "audit_log")
     return user
 
 

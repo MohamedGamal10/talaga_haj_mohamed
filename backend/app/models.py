@@ -43,3 +43,26 @@ class AuditLog(Base):
     record_id: Mapped[int | None] = mapped_column(Integer)
     old_values: Mapped[Any | None] = mapped_column(JSON)
     new_values: Mapped[Any | None] = mapped_column(JSON)
+
+
+class PotatoType(Base):
+    __tablename__ = "potato_type"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+
+
+class Seller(Base):
+    __tablename__ = "seller"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(20))
+
+
+class Buyer(Base):
+    __tablename__ = "buyer"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(20))
