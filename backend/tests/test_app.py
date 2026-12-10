@@ -1,6 +1,7 @@
 import pytest
 
-from tests.conftest import FIXTURES
+from app.main import create_app
+from tests.conftest import FIXTURES, make_settings
 
 
 @pytest.mark.parametrize("fixture", FIXTURES)
@@ -34,23 +35,15 @@ def test_every_connection_uses_wal_and_enforces_foreign_keys(client_for):
         engine.dispose()
 
 
-def test_refuses_to_start_without_a_secret_key_outside_tests(legacy_db, monkeypatch):
-    from app.config import Settings
-    from app.main import create_app
-
+def test_refuses_to_start_without_a_secret_key(legacy_db, monkeypatch):
     monkeypatch.delenv("ALOMDA_SECRET_KEY", raising=False)
-    db = legacy_db("empty")
+    monkeypatch.setenv("ALOMDA_TESTING", "true")  # no environment switch can skip the check
 
     with pytest.raises(RuntimeError, match="ALOMDA_SECRET_KEY"):
-        create_app(Settings(_env_file=None, database_url=f"sqlite:///{db.as_posix()}"))
+        create_app(make_settings(legacy_db("empty"), secret_key=""))
 
 
 def test_debug_is_off_unless_asked_for(legacy_db, monkeypatch):
-    from app.config import Settings
-    from app.main import create_app
-
     monkeypatch.delenv("ALOMDA_DEBUG", raising=False)
-    db = legacy_db("empty")
-    app = create_app(Settings(_env_file=None, database_url=f"sqlite:///{db.as_posix()}", secret_key="x"))
 
-    assert app.debug is False
+    assert create_app(make_settings(legacy_db("empty"))).debug is False

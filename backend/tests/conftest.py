@@ -31,9 +31,9 @@ def build_legacy_db(path: Path, fixture: str) -> Path:
 
 
 def make_settings(db: Path, **overrides) -> Settings:
-    values = {"database_url": f"sqlite:///{db.as_posix()}", "secret_key": "test-secret", "testing": True}
+    values = {"database_url": f"sqlite:///{db.as_posix()}", "secret_key": "test-secret"}
     values.update(overrides)
-    return Settings(**values)
+    return Settings(_env_file=None, **values)
 
 
 @pytest.fixture

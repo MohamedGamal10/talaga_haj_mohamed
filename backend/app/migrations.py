@@ -6,7 +6,8 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import create_engine
+
+from app.db import make_engine
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -27,7 +28,7 @@ def stamp(database_url: str, revision: str) -> None:
 
 
 def current_revision(database_url: str) -> str | None:
-    engine = create_engine(database_url)
+    engine = make_engine(database_url)
     try:
         with engine.connect() as con:
             return MigrationContext.configure(con).get_current_revision()

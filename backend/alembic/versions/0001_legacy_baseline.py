@@ -28,13 +28,12 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("username"),
     )
-    for name in ("potato_type",):
-        op.create_table(
-            name,
-            sa.Column("id", sa.Integer(), nullable=False),
-            sa.Column("name", sa.String(100), nullable=False),
-            sa.PrimaryKeyConstraint("id"),
-        )
+    op.create_table(
+        "potato_type",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("name", sa.String(100), nullable=False),
+        sa.PrimaryKeyConstraint("id"),
+    )
     for name in ("seller", "buyer"):
         op.create_table(
             name,

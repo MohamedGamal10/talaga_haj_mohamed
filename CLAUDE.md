@@ -127,7 +127,7 @@ FastAPI app in `backend/` (factory `app.main:create_app`). Settings come from `A
 
 ```bash
 cd backend
-python -m venv venv && venv/Scripts/python -m pip install -r requirements-dev.txt
+python -m venv venv && venv/Scripts/python -m pip install -r requirements-dev.txt -c constraints.txt
 venv/Scripts/python -m pytest                     # API tests on DBs built from parity/fixtures
 venv/Scripts/python -m mypy app --ignore-missing-imports
 ALOMDA_SECRET_KEY=dev ALOMDA_COOKIE_SECURE=false venv/Scripts/python -m uvicorn app.main:create_app --factory --reload   # http://localhost:8000/docs

@@ -1,5 +1,5 @@
 from alembic import context
-from sqlalchemy import create_engine
+from app.db import make_engine
 
 config = context.config
 
@@ -10,7 +10,7 @@ def run_migrations_online() -> None:
         from app.config import Settings
 
         url = Settings().database_url
-    engine = create_engine(url)
+    engine = make_engine(url)
     with engine.connect() as connection:
         # render_as_batch: SQLite can only change constraints by rebuilding a table.
         context.configure(connection=connection, render_as_batch=True)
