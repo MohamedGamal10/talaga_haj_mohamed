@@ -53,11 +53,18 @@ RULES: dict[str, dict[str, dict[str, Grant]]] = {
     "audit_log": {ADMIN: {"view": True}},
 }
 
-# --- Exits and stock (ticket #9). Clerk rules arrive with ticket #10. ---
+def own_unpriced(user: User, record: Any) -> bool:
+    """A clerk may delete their own Exit only before its first price (ADR 0002)."""
+    return own_record(user, record) and getattr(record, "price_per_unit", None) is None
+
+
+# --- Exits and stock (tickets #9, #10). ---
 # "price": may set the price per kg. "override_stock": may sell more than the stock (and it is logged).
+# "review": may see the review queue and price / confirm queued exits.
 RULES["exit"] = {
-    ADMIN: {**_ALL, "price": True, "override_stock": True},
-    ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True},
+    ADMIN: {**_ALL, "price": True, "override_stock": True, "review": True},
+    ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True, "review": True},
+    CLERK: {"view": True, "add": True, "edit": own_record, "delete": own_unpriced},
 }
 RULES["stock"] = {ADMIN: {"view": True}, ACCOUNTANT: {"view": True}}  # "view" also gates stock figures in error bodies
 

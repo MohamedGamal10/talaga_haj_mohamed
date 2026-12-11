@@ -68,3 +68,6 @@ STOCK_SACKS_WARNING = "عدد الشكاير أكبر من المتاح في ا�
 PRICE_POSITIVE = "السعر يجب أن يكون أكبر من صفر"
 PRICE_REQUIRED = ("price_required", "السعر مطلوب")
 UNKNOWN_REFERENCE = ("unknown_reference", "البائع أو المشتري أو النوع غير موجود")
+
+# Review queue (ticket #10)
+NOT_IN_QUEUE = ("not_in_queue", "هذه العملية ليست في قائمة المراجعة")

@@ -13,7 +13,8 @@ from sqlalchemy import Select, func, select
 
 from app.auth.deps import DbSession, protected_router
 from app.errors import (CHAMBER_POSITIVE, NOT_FOUND, PRICE_POSITIVE, SACKS_POSITIVE, WEIGHT_POSITIVE, AppError)
-from app.exits_service import ExitData, create_exit, delete_exit, money, update_exit
+from app.exits_service import (QUEUED, ExitData, confirm_exit, create_exit, delete_exit, latest_changes, money, price_exit,
+                               update_exit)
 from app.models import Buyer, Exit, PotatoType, Seller, User
 from app.permissions import RoleSchemas, ensure, require
 from app.routers.reference_data import Page
@@ -109,13 +110,17 @@ def _query() -> Select[Any]:
             .join(PotatoType, PotatoType.id == Exit.potato_type_id))
 
 
-def _view(user: User, row: Any, warnings: list[str] | None = None) -> dict[str, Any]:
+def _view(user: User, row: Any, warnings: list[str] | None = None, db: Any = None) -> dict[str, Any]:
     exit_, buyer, seller, ptype = row
     flat = {c.key: getattr(exit_, c.key) for c in Exit.__table__.columns}
     flat.update(buyer_name=buyer, seller_name=seller, potato_type_name=ptype)
     out = SCHEMAS.dump(user, flat)
     if warnings is not None:
         out["warnings"] = warnings
+    if db is not None:
+        changes = latest_changes(db, user, exit_)
+        if changes is not None:
+            out["changes"] = changes
     return out
 
 
@@ -147,16 +152,64 @@ def list_exits(db: DbSession, user: A[User, Depends(require("view", "exit"))],
     return Page(items=[_view(user, r) for r in rows], total=total, page=page, page_size=page_size)
 
 
+class PriceIn(BaseModel):
+    price_per_unit: Decimal
+
+    @field_validator("price_per_unit")
+    @classmethod
+    def _price(cls, v: Decimal) -> Decimal:
+        if not v.is_finite() or v <= 0:
+            raise ValueError(PRICE_POSITIVE)
+        return v
+
+
+@router.get("/review-queue")
+def review_queue(db: DbSession, user: A[User, Depends(require("review", "exit"))],
+                 page: A[int, Query(ge=1)] = 1, page_size: A[int, Query(ge=1, le=200)] = 50) -> Page[dict[str, Any]]:
+    """Exits waiting for the Accountant (عمليات تحتاج مراجعة), oldest first."""
+    where = Exit.review_status.in_(QUEUED)
+    total = db.scalar(select(func.count()).select_from(Exit).where(where)) or 0
+    rows = db.execute(_query().where(where).order_by(Exit.date, Exit.id)
+                      .limit(page_size).offset((page - 1) * page_size)).all()
+    return Page(items=[_view(user, r, db=db) for r in rows], total=total, page=page, page_size=page_size)
+
+
+@router.get("/review-queue/count")
+def review_queue_count(db: DbSession, _user: A[User, Depends(require("review", "exit"))]) -> dict[str, int]:
+    return {"count": db.scalar(select(func.count()).select_from(Exit).where(Exit.review_status.in_(QUEUED))) or 0}
+
+
+@router.post("/{exit_id}/price")
+def price_queued_exit(exit_id: int, data: PriceIn, db: DbSession,
+                      user: A[User, Depends(require("review", "exit"))]) -> dict[str, Any]:
+    row = db.get(Exit, exit_id)
+    if row is None:
+        raise AppError(404, *NOT_FOUND)
+    price_exit(db, user, row, data.price_per_unit)
+    db.commit()
+    return _view(user, _one(db, exit_id), db=db)
+
+
+@router.post("/{exit_id}/confirm")
+def confirm_queued_exit(exit_id: int, db: DbSession, user: A[User, Depends(require("review", "exit"))]) -> dict[str, Any]:
+    row = db.get(Exit, exit_id)
+    if row is None:
+        raise AppError(404, *NOT_FOUND)
+    confirm_exit(db, user, row)
+    db.commit()
+    return _view(user, _one(db, exit_id), db=db)
+
+
 @router.get("/{exit_id}")
 def get_exit(exit_id: int, db: DbSession, user: A[User, Depends(require("view", "exit"))]) -> dict[str, Any]:
-    return _view(user, _one(db, exit_id))
+    return _view(user, _one(db, exit_id), db=db)
 
 
 @router.post("", status_code=201)
 def add_exit(data: ExitIn, db: DbSession, user: A[User, Depends(require("add", "exit"))]) -> dict[str, Any]:
     outcome = create_exit(db, user, data.data(), override_stock=data.override_stock)
     db.commit()
-    return _view(user, _one(db, outcome.exit.id), outcome.warnings)
+    return _view(user, _one(db, outcome.exit.id), outcome.warnings, db)
 
 
 @router.put("/{exit_id}")
@@ -168,7 +221,7 @@ def edit_exit(exit_id: int, data: ExitIn, db: DbSession,
     ensure(user, "edit", "exit", row)
     outcome = update_exit(db, user, row, data.data(), override_stock=data.override_stock)
     db.commit()
-    return _view(user, _one(db, exit_id), outcome.warnings)
+    return _view(user, _one(db, exit_id), outcome.warnings, db)
 
 
 @router.delete("/{exit_id}", status_code=204)
