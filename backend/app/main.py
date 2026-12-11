@@ -12,8 +12,7 @@ from app.auth.ratelimit import LoginRateLimiter
 from app.config import Settings
 from app.db import make_engine, make_sessionmaker
 from app.errors import install_handlers
-from app.routers import users
-from app.routers import audit_log, auth, entries, health, reference_data
+from app.routers import audit_log, auth, entries, exits, health, reference_data, users
 
 
 def create_app(settings: Settings | None = None, clock: Callable[[], float] = time.time) -> FastAPI:
@@ -43,7 +42,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], float] = ti
         app.include_router(router, prefix="/api")
     app.include_router(users.router, prefix="/api")
     app.include_router(entries.router, prefix="/api")
-    from app.routers import exits  # ticket #9
     app.include_router(exits.router, prefix="/api")
     app.include_router(exits.stock_router, prefix="/api")
+    app.include_router(exits.queue_router, prefix="/api")
     return app

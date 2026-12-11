@@ -1,19 +1,15 @@
 """Stock for one Seller x Potato type x Chamber: entries minus exits, in SQL.
 
 Exits awaiting review count (the goods have left). `exclude_exit_id` leaves one exit out, for
-re-checking an edit against everything except that exit's own old amount. `entry` is referenced as
-a table object so this module does not depend on the Entry model."""
+re-checking an edit against everything except that exit's own old amount."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sqlalchemy import column, func, select, table
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Exit
-
-_entry = table("entry", column("seller_id"), column("potato_type_id"), column("chamber_number"),
-               column("weight"), column("sacks_count"))
+from app.models import Entry, Exit
 
 
 @dataclass(frozen=True)
@@ -24,10 +20,9 @@ class Stock:
 
 def stock_for(db: Session, seller_id: int, potato_type_id: int, chamber_number: int,
               exclude_exit_id: int | None = None) -> Stock:
-    e = _entry.c
-    entered = db.execute(select(func.coalesce(func.sum(e.weight), 0.0), func.coalesce(func.sum(e.sacks_count), 0))
-                         .where(e.seller_id == seller_id, e.potato_type_id == potato_type_id,
-                                e.chamber_number == chamber_number)).one()
+    entered = db.execute(select(func.coalesce(func.sum(Entry.weight), 0.0), func.coalesce(func.sum(Entry.sacks_count), 0))
+                         .where(Entry.seller_id == seller_id, Entry.potato_type_id == potato_type_id,
+                                Entry.chamber_number == chamber_number)).one()
     out = select(func.coalesce(func.sum(Exit.weight), 0.0), func.coalesce(func.sum(Exit.sacks_count), 0)).where(
         Exit.seller_id == seller_id, Exit.potato_type_id == potato_type_id, Exit.chamber_number == chamber_number)
     if exclude_exit_id is not None:

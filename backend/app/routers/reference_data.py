@@ -3,27 +3,18 @@
 The three resources are identical apart from the phone column and the in-use check, so one factory
 builds each router. Every role rule goes through app.permissions."""
 from typing import Annotated as A
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from fastapi import Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, field_validator
-from sqlalchemy import column, exists, func, select, table
+from sqlalchemy import func, select
 
 from app.audit import record
 from app.auth.deps import DbSession, protected_router
-from app.errors import IN_USE_BUYER, IN_USE_POTATO_TYPE, IN_USE_SELLER, NAME_REQUIRED, NOT_FOUND, AppError
-from app.models import Buyer, PotatoType, Seller, User
-from app.permissions import ensure, require
-
-T = TypeVar("T")
-
-
-class Page(BaseModel, Generic[T]):
-    items: list[T]
-    total: int
-    page: int
-    page_size: int
-
+from app.common import Page, get_or_404, used_by
+from app.errors import IN_USE_BUYER, IN_USE_POTATO_TYPE, IN_USE_SELLER, NAME_REQUIRED, AppError
+from app.models import Buyer, Entry, Exit, PotatoType, Seller, User
+from app.permissions import require
 
 def _trimmed(value: str | None) -> str | None:
     value = value.strip() if isinstance(value, str) else value
@@ -61,30 +52,12 @@ class PersonOut(TypeOut):
     phone: str | None
 
 
-def _used_by(column_name: str, tables: tuple[str, ...]):
-    """EXISTS checks against entry / exit, without needing their ORM models."""
-    def check(db, record_id: int) -> bool:
-        for name in tables:
-            t = table(name, column(column_name))
-            if db.scalar(select(exists().where(t.c[column_name] == record_id))):
-                return True
-        return False
-
-    return check
-
-
 def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], out: type[TypeOut],
-                in_use_error: tuple[str, str], used_by) -> Any:
+                in_use_error: tuple[str, str], in_use) -> Any:
     router = protected_router(prefix=prefix, tags=[prefix.strip("/")])
 
     def snapshot(row: Any) -> dict[str, Any]:
         return out.model_validate(row).model_dump()
-
-    def load(db, record_id: int) -> Any:
-        row = db.get(model, record_id)
-        if row is None:
-            raise AppError(404, *NOT_FOUND)
-        return row
 
     @router.get("")
     def list_(db: DbSession, _user: A[User, Depends(require("view", resource))],
@@ -106,8 +79,7 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
     @router.put("/{record_id}")
     def edit(record_id: int, data: body, db: DbSession,  # type: ignore[valid-type]
              user: A[User, Depends(require("edit", resource))]) -> out:  # type: ignore[valid-type]
-        row = load(db, record_id)
-        ensure(user, "edit", resource, row)
+        row = get_or_404(db, model, record_id)
         old = snapshot(row)
         for key, value in data.model_dump().items():  # type: ignore[attr-defined]
             setattr(row, key, value)
@@ -117,9 +89,8 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
 
     @router.delete("/{record_id}", status_code=204)
     def delete(record_id: int, db: DbSession, user: A[User, Depends(require("delete", resource))]) -> Response:
-        row = load(db, record_id)
-        ensure(user, "delete", resource, row)
-        if used_by(db, record_id):
+        row = get_or_404(db, model, record_id)
+        if in_use(db, record_id):
             raise AppError(409, *in_use_error)
         record(db, user, "delete", resource, row.id, old=snapshot(row))
         db.delete(row)
@@ -130,9 +101,9 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
 
 
 sellers = make_router(prefix="/sellers", resource="seller", model=Seller, body=NameAndPhoneIn, out=PersonOut,
-                      in_use_error=IN_USE_SELLER, used_by=_used_by("seller_id", ("entry", "exit")))
+                      in_use_error=IN_USE_SELLER, in_use=used_by("seller_id", (Entry, Exit)))
 buyers = make_router(prefix="/buyers", resource="buyer", model=Buyer, body=NameAndPhoneIn, out=PersonOut,
-                     in_use_error=IN_USE_BUYER, used_by=_used_by("buyer_id", ("exit",)))
+                     in_use_error=IN_USE_BUYER, in_use=used_by("buyer_id", (Exit,)))
 potato_types = make_router(prefix="/potato-types", resource="potato_type", model=PotatoType, body=NameIn,
                            out=TypeOut, in_use_error=IN_USE_POTATO_TYPE,
-                           used_by=_used_by("potato_type_id", ("entry", "exit")))
+                           in_use=used_by("potato_type_id", (Entry, Exit)))

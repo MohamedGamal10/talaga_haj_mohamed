@@ -62,13 +62,14 @@ def test_total_is_weight_times_price_half_up_and_edit_recomputes(edge):
     out = r.json()
     assert Decimal(out["total_price"]) == Decimal("2589.97")
     assert Decimal(out["price_per_unit"]) == Decimal("7.77")
+    assert sql(edge, 'SELECT price_per_unit, total_price FROM "exit" WHERE id=?', (out["id"],)) == [(7.77, 333.33 * 7.77)]
     assert out["review_status"] == "none"
     assert out["warnings"] == []
     r = call(edge, "PUT", f"/api/exits/{out['id']}", body(weight=100, price_per_unit="12.345", sacks_count=1))
     assert r.status_code == 200
-    assert Decimal(r.json()["price_per_unit"]) == Decimal("12.35")
-    assert Decimal(r.json()["total_price"]) == Decimal("1235.00")
-    assert Decimal(call(edge, "GET", f"/api/exits/{out['id']}").json()["total_price"]) == Decimal("1235.00")
+    assert Decimal(r.json()["price_per_unit"]) == Decimal("12.35")  # stored as sent (12.345), shown half-up
+    assert Decimal(r.json()["total_price"]) == Decimal("1234.50")
+    assert Decimal(call(edge, "GET", f"/api/exits/{out['id']}").json()["total_price"]) == Decimal("1234.50")
 
 
 def test_legacy_exit_total_is_shown_to_two_places(edge):
@@ -150,11 +151,29 @@ def test_edit_ignores_own_old_amount_and_allows_exactly_used_up(edge):
     assert r.status_code == 409 and r.json()["available_weight"] == 500
 
 
-def test_stock_lookup_matches_golden_numbers(real):
+def test_stock_lookup_matches_every_cell_of_the_pre_migration_data(real, tmp_path):
+    """Every seller x type x chamber cell, summed straight from the legacy-shaped SQL before migration."""
+    from tests.conftest import build_legacy_db
+
+    con = sqlite3.connect(build_legacy_db(tmp_path / "pre.db", "real_anonymized"))
+    try:
+        cells = con.execute("""
+            SELECT seller_id, potato_type_id, chamber_number FROM entry
+            UNION SELECT seller_id, potato_type_id, chamber_number FROM "exit" """).fetchall()
+        expected = {}
+        for seller, ptype, chamber in cells:
+            w_in, s_in = con.execute("SELECT COALESCE(SUM(weight),0), COALESCE(SUM(sacks_count),0) FROM entry WHERE"
+                                     " seller_id=? AND potato_type_id=? AND chamber_number=?", (seller, ptype, chamber)).fetchone()
+            w_out, s_out = con.execute('SELECT COALESCE(SUM(weight),0), COALESCE(SUM(sacks_count),0) FROM "exit" WHERE'
+                                       " seller_id=? AND potato_type_id=? AND chamber_number=?", (seller, ptype, chamber)).fetchone()
+            expected[(seller, ptype, chamber)] = (round(w_in - w_out, 4), s_in - s_out)
+    finally:
+        con.close()
+    assert len(expected) >= 3 and expected[(1, 1, 1)] == (3600, 20) and expected[(2, 2, 3)] == (900, 3)  # golden figures
     login_as(real, "accountant")
-    # parity/golden/real_anonymized.json: seller 1 سبونتا 3600 kg / 20 sacks; seller 2 كارا 900 kg / 3 sacks
-    assert call(real, "GET", "/api/stock?seller_id=1&potato_type_id=1&chamber_number=1").json() == {"weight": 3600, "sacks": 20}
-    assert call(real, "GET", "/api/stock?seller_id=2&potato_type_id=2&chamber_number=3").json() == {"weight": 900, "sacks": 3}
+    for (seller, ptype, chamber), (weight, sacks) in expected.items():
+        got = call(real, "GET", f"/api/stock?seller_id={seller}&potato_type_id={ptype}&chamber_number={chamber}").json()
+        assert (got["weight"], got["sacks"]) == (weight, sacks), (seller, ptype, chamber)
     assert call(real, "GET", "/api/stock?seller_id=1&potato_type_id=2&chamber_number=1").json() == {"weight": 0, "sacks": 0}
 
 

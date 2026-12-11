@@ -14,22 +14,25 @@ ROLES = ("admin", "accountant", "clerk")
 TEST_PASSWORD = "test-password-123"
 
 
-def _username(role: str) -> str:
-    return f"test-{role}"
+def _username(role: str, name: str | None = None) -> str:
+    return name or f"test-{role}"
 
 
-def login_as(client: TestClient, role: str) -> int:
+def login_as(client: TestClient, role: str, name: str | None = None) -> int:
+    """`name` makes a second user of the same role (e.g. a second clerk)."""
     assert role in ROLES, role
+    username = _username(role, name)
+    client.cookies.clear()
     with client.app.state.sessionmaker() as db:
-        user = db.scalar(select(User).where(User.username == _username(role)))
+        user = db.scalar(select(User).where(User.username == username))
         if user is None:
-            user = User(username=_username(role), full_name=f"test {role}", role=role,
+            user = User(username=username, full_name=f"test {role}", role=role,
                         password_hash=hash_password(TEST_PASSWORD), must_change_password=False)
             db.add(user)
             db.commit()
         user_id = user.id
     client.get("/api/auth/csrf")
-    r = call(client, "POST", "/api/auth/login", {"username": _username(role), "password": TEST_PASSWORD})
+    r = call(client, "POST", "/api/auth/login", {"username": username, "password": TEST_PASSWORD})
     assert r.status_code == 200, r.text
     return user_id
 

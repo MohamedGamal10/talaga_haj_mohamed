@@ -59,3 +59,24 @@ def test_role_schemas_give_the_clerk_a_model_without_money():
     assert schemas.dump(user("admin"), Row()) == {"weight": 5.0, "price": 9.0}
     assert schemas.dump(user("accountant"), Row()) == {"weight": 5.0, "price": 9.0}
     assert schemas.dump(user("clerk"), Row()) == {"weight": 5.0}
+
+
+def test_every_router_outside_auth_and_health_declares_a_permission(client_for):
+    from fastapi.routing import APIRoute
+
+    def permission_in(dependant):
+        return any(getattr(d.call, "permission", None) or permission_in(d) for d in dependant.dependencies)
+
+    app = client_for("empty").app
+    checked, missing = 0, []
+    for included in (r for r in app.routes if type(r).__name__ == "_IncludedRouter"):
+        router = included.original_router
+        router_level = any(getattr(d.dependency, "permission", None) for d in router.dependencies)
+        for route in (r for r in router.routes if isinstance(r, APIRoute)):
+            if route.path.startswith(("/auth", "/health")):
+                continue
+            checked += 1
+            if not (router_level or permission_in(route.dependant)):
+                missing.append(f"{sorted(route.methods)} {route.path}")
+    assert checked > 20
+    assert missing == []

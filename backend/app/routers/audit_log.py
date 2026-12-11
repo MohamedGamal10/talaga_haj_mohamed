@@ -4,15 +4,16 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import Depends, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from app.auth.deps import DbSession
+from app.auth.deps import DbSession, protected_router
+from app.common import Page
 from app.models import AuditLog, User
 from app.permissions import require
 
-router = APIRouter(prefix="/audit-log", tags=["audit-log"], dependencies=[Depends(require("view", "audit_log"))])
+router = protected_router(prefix="/audit-log", tags=["audit-log"], dependencies=[Depends(require("view", "audit_log"))])
 
 
 class AuditLineOut(BaseModel):
@@ -27,18 +28,11 @@ class AuditLineOut(BaseModel):
     new_values: Any
 
 
-class AuditPage(BaseModel):
-    items: list[AuditLineOut]
-    total: int
-    page: int
-    page_size: int
-
-
 @router.get("")
 def list_audit_log(db: DbSession, user_id: int | None = None, record_type: str | None = None,
                    date_from: date | None = None, date_to: date | None = None,
                    page: Annotated[int, Query(ge=1)] = 1,
-                   page_size: Annotated[int, Query(ge=1, le=200)] = 50) -> AuditPage:
+                   page_size: Annotated[int, Query(ge=1, le=200)] = 50) -> Page[AuditLineOut]:
     """Newest first. date_to covers the whole day."""
     where = []
     if user_id is not None:
@@ -56,4 +50,4 @@ def list_audit_log(db: DbSession, user_id: int | None = None, record_type: str |
                           record_type=a.record_type, record_id=a.record_id,
                           old_values=a.old_values, new_values=a.new_values)
              for a, name in db.execute(query)]
-    return AuditPage(items=items, total=total, page=page, page_size=page_size)
+    return Page(items=items, total=total, page=page, page_size=page_size)

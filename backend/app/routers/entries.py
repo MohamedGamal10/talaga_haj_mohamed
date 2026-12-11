@@ -10,11 +10,9 @@ from sqlalchemy import func, select
 
 from app.audit import record
 from app.auth.deps import DbSession, protected_router
-from app.errors import (CHAMBER_POSITIVE, NOT_FOUND, SACKS_POSITIVE, UNKNOWN_POTATO_TYPE, UNKNOWN_SELLER,
-                        WEIGHT_POSITIVE, AppError)
-from app.models import Entry, PotatoType, Seller, User
+from app.common import Chamber, Page, Sacks, Weight, check_references, get_or_404
+from app.models import Entry, User
 from app.permissions import ensure, require
-from app.routers.reference_data import Page
 
 router = protected_router(prefix="/entries", tags=["entries"])
 
@@ -22,33 +20,12 @@ router = protected_router(prefix="/entries", tags=["entries"])
 class EntryIn(BaseModel):
     seller_id: int
     potato_type_id: int
-    weight: float
-    sacks_count: int
+    weight: Weight
+    sacks_count: Sacks
     truck_number: str | None = None
-    chamber_number: int
+    chamber_number: Chamber
     date: date
     notes: str | None = None
-
-    @field_validator("weight")
-    @classmethod
-    def _weight(cls, v: float) -> float:
-        if not v > 0 or v == float("inf"):
-            raise ValueError(WEIGHT_POSITIVE)
-        return v
-
-    @field_validator("sacks_count")
-    @classmethod
-    def _sacks(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError(SACKS_POSITIVE)
-        return v
-
-    @field_validator("chamber_number")
-    @classmethod
-    def _chamber(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError(CHAMBER_POSITIVE)
-        return v
 
     @field_validator("truck_number")
     @classmethod
@@ -78,20 +55,6 @@ def _snapshot(row: Entry) -> dict:
     return EntryOut.model_validate(row).model_dump(mode="json")
 
 
-def _load(db, entry_id: int) -> Entry:
-    row = db.get(Entry, entry_id)
-    if row is None:
-        raise AppError(404, *NOT_FOUND)
-    return row
-
-
-def _check_references(db, data: EntryIn) -> None:
-    if db.get(Seller, data.seller_id) is None:
-        raise AppError(422, "validation_error", UNKNOWN_SELLER)
-    if db.get(PotatoType, data.potato_type_id) is None:
-        raise AppError(422, "validation_error", UNKNOWN_POTATO_TYPE)
-
-
 @router.get("")
 def list_entries(db: DbSession, _user: A[User, Depends(require("view", "entry"))],
                  page: A[int, Query(ge=1)] = 1, page_size: A[int, Query(ge=1, le=200)] = 50,
@@ -116,7 +79,7 @@ def list_entries(db: DbSession, _user: A[User, Depends(require("view", "entry"))
 
 @router.post("", status_code=201)
 def add_entry(data: EntryIn, db: DbSession, user: A[User, Depends(require("add", "entry"))]) -> EntryOut:
-    _check_references(db, data)
+    check_references(db, seller_id=data.seller_id, potato_type_id=data.potato_type_id)
     row = Entry(**data.model_dump(), created_by=user.id)
     db.add(row)
     db.flush()
@@ -128,9 +91,9 @@ def add_entry(data: EntryIn, db: DbSession, user: A[User, Depends(require("add",
 @router.put("/{entry_id}")
 def edit_entry(entry_id: int, data: EntryIn, db: DbSession,
                user: A[User, Depends(require("edit", "entry"))]) -> EntryOut:
-    row = _load(db, entry_id)
+    row = get_or_404(db, Entry, entry_id)
     ensure(user, "edit", "entry", row)
-    _check_references(db, data)
+    check_references(db, seller_id=data.seller_id, potato_type_id=data.potato_type_id)
     old = _snapshot(row)
     for key, value in data.model_dump().items():
         setattr(row, key, value)
@@ -142,7 +105,7 @@ def edit_entry(entry_id: int, data: EntryIn, db: DbSession,
 
 @router.delete("/{entry_id}", status_code=204)
 def delete_entry(entry_id: int, db: DbSession, user: A[User, Depends(require("delete", "entry"))]) -> Response:
-    row = _load(db, entry_id)
+    row = get_or_404(db, Entry, entry_id)
     ensure(user, "delete", "entry", row)
     record(db, user, "delete", "entry", row.id, old=_snapshot(row))
     db.delete(row)

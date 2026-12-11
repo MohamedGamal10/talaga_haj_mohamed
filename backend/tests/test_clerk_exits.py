@@ -4,6 +4,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import event
 
 from tests.helpers import call, login_as
 from tests.test_exits import add_entry, body, sql
@@ -58,14 +59,14 @@ def test_full_lifecycle(edge):
     assert r.json()["review_status"] == "awaiting"
 
     as_(edge, "accountant")
-    q = call(edge, "GET", "/api/exits/review-queue").json()
+    q = call(edge, "GET", "/api/review-queue").json()
     assert [i["id"] for i in q["items"]] == [eid]
-    assert call(edge, "GET", "/api/exits/review-queue/count").json() == {"count": 1}
+    assert call(edge, "GET", "/api/review-queue/count").json() == {"count": 1}
     r = call(edge, "POST", f"/api/exits/{eid}/price", {"price_per_unit": "10"})
     assert r.status_code == 200, r.text
     assert r.json()["review_status"] == "none"
     assert Decimal(r.json()["total_price"]) == Decimal("1000.00")
-    assert call(edge, "GET", "/api/exits/review-queue/count").json() == {"count": 0}
+    assert call(edge, "GET", "/api/review-queue/count").json() == {"count": 0}
 
     as_(edge, "clerk")
     r = call(edge, "PUT", f"/api/exits/{eid}", cbody(weight=150))
@@ -76,7 +77,7 @@ def test_full_lifecycle(edge):
     assert r.json()["changes"]["new"]["weight"] == 150
 
     as_(edge, "accountant")
-    q = call(edge, "GET", "/api/exits/review-queue").json()["items"]
+    q = call(edge, "GET", "/api/review-queue").json()["items"]
     assert q[0]["review_status"] == "awaiting_edited"
     assert q[0]["changes"]["old"]["weight"] == 100 and q[0]["changes"]["new"]["weight"] == 150
     assert Decimal(q[0]["price_per_unit"]) == Decimal("10.00")
@@ -84,9 +85,9 @@ def test_full_lifecycle(edge):
     r = call(edge, "POST", f"/api/exits/{eid}/confirm")
     assert r.status_code == 200 and r.json()["review_status"] == "none"
     assert Decimal(r.json()["total_price"]) == Decimal("1500.00")
-    assert call(edge, "GET", "/api/exits/review-queue/count").json() == {"count": 0}
+    assert call(edge, "GET", "/api/review-queue/count").json() == {"count": 0}
     actions = [a[0] for a in sql(edge, "SELECT action FROM audit_log WHERE record_type='exit' ORDER BY id")]
-    assert actions == ["create", "price", "update", "confirm"]
+    assert actions == ["create", "price", "returned_after_edit", "confirm"]
 
 
 def test_clerk_cannot_send_price_or_omit_buyer(edge):
@@ -131,7 +132,7 @@ def test_clerk_list_and_detail_are_clean(edge):
 def test_clerk_cannot_see_queue_or_price(edge):
     as_(edge, "clerk")
     eid = call(edge, "POST", "/api/exits", cbody()).json()["id"]
-    for method, path, b in (("GET", "/api/exits/review-queue", None), ("GET", "/api/exits/review-queue/count", None),
+    for method, path, b in (("GET", "/api/review-queue", None), ("GET", "/api/review-queue/count", None),
                             ("POST", f"/api/exits/{eid}/price", {"price_per_unit": "3"}),
                             ("POST", f"/api/exits/{eid}/confirm", None)):
         r = call(edge, method, path, b)
@@ -172,9 +173,9 @@ def test_staff_exits_never_enter_queue_and_count_matches(edge):
     call(edge, "POST", "/api/exits", cbody(weight=10))
     call(edge, "POST", "/api/exits", cbody(weight=20))
     as_(edge, "admin")
-    items = call(edge, "GET", "/api/exits/review-queue").json()["items"]
+    items = call(edge, "GET", "/api/review-queue").json()["items"]
     assert len(items) == 2 and items == sorted(items, key=lambda i: (i["date"], i["id"]))
-    assert call(edge, "GET", "/api/exits/review-queue/count").json()["count"] == 2
+    assert call(edge, "GET", "/api/review-queue/count").json()["count"] == 2
 
 
 def test_confirm_needs_a_price_and_a_queued_exit(edge):
@@ -187,3 +188,96 @@ def test_confirm_needs_a_price_and_a_queued_exit(edge):
     assert call(edge, "POST", f"/api/exits/{eid}/price", {"price_per_unit": "2"}).status_code == 409
     assert call(edge, "POST", "/api/exits/99999/price", {"price_per_unit": "2"}).status_code == 404
     assert call(edge, "POST", f"/api/exits/{eid}/price", {"price_per_unit": "0"}).status_code == 422
+
+
+def test_a_second_clerk_cannot_oversell_what_the_first_clerk_took(edge):
+    login_as(edge, "clerk", "test-clerk-one")
+    assert call(edge, "POST", "/api/exits", cbody(weight=900, sacks_count=10)).status_code == 201
+    login_as(edge, "clerk", "test-clerk-two")
+    r = call(edge, "POST", "/api/exits", cbody(weight=200, sacks_count=10))
+    assert r.status_code == 409 and r.json()["code"] == "insufficient_stock"
+    assert_clean(r, figures=(100, "100.0", 1000, 900))
+    assert call(edge, "POST", "/api/exits", cbody(weight=100, sacks_count=10)).status_code == 201
+
+
+def test_clerk_price_on_put_is_refused_and_changes_nothing(edge):
+    as_(edge, "clerk")
+    eid = call(edge, "POST", "/api/exits", cbody(weight=30)).json()["id"]
+    before = sql(edge, 'SELECT weight, price_per_unit, total_price, review_status FROM "exit" WHERE id=?', (eid,))
+    r = call(edge, "PUT", f"/api/exits/{eid}", {**cbody(weight=40), "price_per_unit": "5"})
+    assert r.status_code == 403
+    assert_clean(r)
+    assert sql(edge, 'SELECT weight, price_per_unit, total_price, review_status FROM "exit" WHERE id=?', (eid,)) == before
+    assert sql(edge, "SELECT action FROM audit_log WHERE record_type='exit' AND record_id=?", (eid,)) == [("create",)]
+
+
+def test_review_status_filter_is_validated(edge):
+    as_(edge, "accountant")
+    assert call(edge, "GET", "/api/exits?review_status=bogus").status_code == 422
+    assert call(edge, "GET", "/api/exits?review_status=awaiting").status_code == 200
+
+
+def priced_then_edited(edge, weights):
+    """A clerk exit, priced 10/kg by the Accountant, then edited by the clerk once per weight."""
+    as_(edge, "clerk")
+    eid = call(edge, "POST", "/api/exits", cbody(weight=100)).json()["id"]
+    as_(edge, "accountant")
+    call(edge, "POST", f"/api/exits/{eid}/price", {"price_per_unit": "10"})
+    as_(edge, "clerk")
+    for w in weights:
+        assert call(edge, "PUT", f"/api/exits/{eid}", cbody(weight=w)).status_code == 200
+    return eid
+
+
+def test_changes_compare_with_the_state_at_the_last_review_not_the_previous_edit(edge):
+    eid = priced_then_edited(edge, (120, 150))
+    r = call(edge, "GET", f"/api/exits/{eid}")
+    assert_clean(r)
+    assert r.json()["changes"]["old"]["weight"] == 100 and r.json()["changes"]["new"]["weight"] == 150
+    actions = [a[0] for a in sql(edge, "SELECT action FROM audit_log WHERE record_type='exit' ORDER BY id")]
+    assert actions == ["create", "price", "returned_after_edit", "update"]
+    as_(edge, "accountant")
+    changes = call(edge, "GET", "/api/review-queue").json()["items"][0]["changes"]
+    assert changes["old"]["weight"] == 100 and changes["old"]["price_per_unit"] == "10.00"
+    assert changes["new"]["weight"] == 150
+
+
+def test_a_review_resets_the_baseline(edge):
+    eid = priced_then_edited(edge, (150,))
+    as_(edge, "accountant")
+    call(edge, "POST", f"/api/exits/{eid}/confirm")
+    as_(edge, "clerk")
+    call(edge, "PUT", f"/api/exits/{eid}", cbody(weight=170))
+    changes = call(edge, "GET", f"/api/exits/{eid}").json()["changes"]
+    assert changes["old"]["weight"] == 150 and changes["new"]["weight"] == 170
+
+
+def test_an_accountant_put_that_leaves_the_queue_is_logged(edge):
+    eid = priced_then_edited(edge, (150,))
+    as_(edge, "accountant")
+    r = call(edge, "PUT", f"/api/exits/{eid}", body(chamber_number=CH, weight=150, price_per_unit="11"))
+    assert r.status_code == 200 and r.json()["review_status"] == "none" and "changes" not in r.json()
+    actions = [a[0] for a in sql(edge, "SELECT action FROM audit_log WHERE record_type='exit' ORDER BY id")]
+    assert actions[-1] == "reviewed_by_edit"
+    assert call(edge, "GET", "/api/review-queue/count").json() == {"count": 0}
+
+
+def test_queue_and_exit_list_load_changes_without_one_query_per_row(edge):
+    for _ in range(4):
+        priced_then_edited(edge, (150,))
+    audit_selects: list[str] = []
+
+    @event.listens_for(edge.app.state.engine, "before_cursor_execute")
+    def count_queries(_conn, _cursor, statement, *_rest):
+        if "FROM audit_log" in statement and statement.lstrip().upper().startswith("SELECT"):
+            audit_selects.append(statement)
+
+    as_(edge, "accountant")
+    audit_selects.clear()  # the login above may read nothing from audit_log, but start clean
+    items = call(edge, "GET", "/api/review-queue?page_size=50").json()["items"]
+    assert len(items) == 4 and all("changes" in i for i in items)
+    assert len(audit_selects) == 1
+    audit_selects.clear()
+    listed = call(edge, "GET", "/api/exits?review_status=awaiting_edited").json()["items"]
+    assert len(listed) == 4 and all("changes" in i for i in listed)
+    assert len(audit_selects) == 1

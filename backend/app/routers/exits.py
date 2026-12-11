@@ -1,7 +1,7 @@
 """Exits (list, get, add, edit, delete) and the stock lookup used by the exit form."""
 from __future__ import annotations
 
-import math
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Annotated as A
@@ -12,57 +12,29 @@ from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import Select, func, select
 
 from app.auth.deps import DbSession, protected_router
-from app.errors import (CHAMBER_POSITIVE, NOT_FOUND, PRICE_POSITIVE, SACKS_POSITIVE, WEIGHT_POSITIVE, AppError)
-from app.exits_service import (QUEUED, ExitData, confirm_exit, create_exit, delete_exit, latest_changes, money, price_exit,
+from app.common import Chamber, Page, Price, Sacks, Weight, get_or_404
+from app.exits_service import (ExitData, changes_for, confirm_exit, create_exit, delete_exit, money, price_exit,
                                update_exit)
-from app.models import Buyer, Exit, PotatoType, Seller, User
+from app.models import QUEUED, Buyer, Exit, PotatoType, ReviewStatus, Seller, User
 from app.permissions import RoleSchemas, ensure, require
-from app.routers.reference_data import Page
 from app.stock import stock_for
 
 router = protected_router(prefix="/exits", tags=["exits"])
 stock_router = protected_router(prefix="/stock", tags=["stock"])
+queue_router = protected_router(prefix="/review-queue", tags=["review-queue"])
 
 
 class ExitIn(BaseModel):
     buyer_id: int
     seller_id: int
     potato_type_id: int
-    weight: float
-    price_per_unit: Decimal | None = None
-    sacks_count: int
-    chamber_number: int
+    weight: Weight
+    price_per_unit: Price | None = None
+    sacks_count: Sacks
+    chamber_number: Chamber
     date: date
     notes: str | None = None
     override_stock: bool = False
-
-    @field_validator("weight")
-    @classmethod
-    def _weight(cls, v: float) -> float:
-        if not math.isfinite(v) or v <= 0:
-            raise ValueError(WEIGHT_POSITIVE)
-        return v
-
-    @field_validator("sacks_count")
-    @classmethod
-    def _sacks(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError(SACKS_POSITIVE)
-        return v
-
-    @field_validator("chamber_number")
-    @classmethod
-    def _chamber(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError(CHAMBER_POSITIVE)
-        return v
-
-    @field_validator("price_per_unit")
-    @classmethod
-    def _price(cls, v: Decimal | None) -> Decimal | None:
-        if v is not None and (not v.is_finite() or v <= 0):
-            raise ValueError(PRICE_POSITIVE)
-        return v
 
     @field_validator("notes")
     @classmethod
@@ -88,7 +60,7 @@ class ExitClerkOut(BaseModel):
     chamber_number: int
     date: date
     notes: str | None
-    review_status: str
+    review_status: ReviewStatus
 
 
 class ExitOut(ExitClerkOut):
@@ -110,32 +82,34 @@ def _query() -> Select[Any]:
             .join(PotatoType, PotatoType.id == Exit.potato_type_id))
 
 
-def _view(user: User, row: Any, warnings: list[str] | None = None, db: Any = None) -> dict[str, Any]:
-    exit_, buyer, seller, ptype = row
-    flat = {c.key: getattr(exit_, c.key) for c in Exit.__table__.columns}
-    flat.update(buyer_name=buyer, seller_name=seller, potato_type_name=ptype)
-    out = SCHEMAS.dump(user, flat)
-    if warnings is not None:
-        out["warnings"] = warnings
-    if db is not None:
-        changes = latest_changes(db, user, exit_)
-        if changes is not None:
-            out["changes"] = changes
+def _views(db: Any, user: User, rows: Sequence[Any], warnings: list[str] | None = None) -> list[dict[str, Any]]:
+    """Output dicts for a page of (Exit, buyer, seller, type) rows; `changes` is loaded in one query."""
+    changes = changes_for(db, user, [r[0] for r in rows])
+    out = []
+    for exit_, buyer, seller, ptype in rows:
+        flat = {c.key: getattr(exit_, c.key) for c in Exit.__table__.columns}
+        flat.update(buyer_name=buyer, seller_name=seller, potato_type_name=ptype)
+        item = SCHEMAS.dump(user, flat)
+        if warnings is not None:
+            item["warnings"] = warnings
+        if exit_.id in changes:
+            item["changes"] = changes[exit_.id]
+        out.append(item)
     return out
 
 
-def _one(db: Any, exit_id: int) -> Any:
+def _one(db: Any, user: User, exit_id: int, warnings: list[str] | None = None) -> dict[str, Any]:
     row = db.execute(_query().where(Exit.id == exit_id)).first()
     if row is None:
-        raise AppError(404, *NOT_FOUND)
-    return row
+        get_or_404(db, Exit, exit_id)  # raises the 404
+    return _views(db, user, [row], warnings)[0]
 
 
 @router.get("")
 def list_exits(db: DbSession, user: A[User, Depends(require("view", "exit"))],
                buyer_id: int | None = None, seller_id: int | None = None, potato_type_id: int | None = None,
                chamber_number: int | None = None, date_from: date | None = None, date_to: date | None = None,
-               review_status: str | None = None,
+               review_status: ReviewStatus | None = None,
                page: A[int, Query(ge=1)] = 1, page_size: A[int, Query(ge=1, le=200)] = 50) -> Page[dict[str, Any]]:
     filters = []
     for column, value in ((Exit.buyer_id, buyer_id), (Exit.seller_id, seller_id), (Exit.potato_type_id, potato_type_id),
@@ -149,21 +123,14 @@ def list_exits(db: DbSession, user: A[User, Depends(require("view", "exit"))],
     total = db.scalar(select(func.count()).select_from(Exit).where(*filters)) or 0
     rows = db.execute(_query().where(*filters).order_by(Exit.date.desc(), Exit.id.desc())
                       .limit(page_size).offset((page - 1) * page_size)).all()
-    return Page(items=[_view(user, r) for r in rows], total=total, page=page, page_size=page_size)
+    return Page(items=_views(db, user, rows), total=total, page=page, page_size=page_size)
 
 
 class PriceIn(BaseModel):
-    price_per_unit: Decimal
-
-    @field_validator("price_per_unit")
-    @classmethod
-    def _price(cls, v: Decimal) -> Decimal:
-        if not v.is_finite() or v <= 0:
-            raise ValueError(PRICE_POSITIVE)
-        return v
+    price_per_unit: Price
 
 
-@router.get("/review-queue")
+@queue_router.get("")
 def review_queue(db: DbSession, user: A[User, Depends(require("review", "exit"))],
                  page: A[int, Query(ge=1)] = 1, page_size: A[int, Query(ge=1, le=200)] = 50) -> Page[dict[str, Any]]:
     """Exits waiting for the Accountant (عمليات تحتاج مراجعة), oldest first."""
@@ -171,10 +138,10 @@ def review_queue(db: DbSession, user: A[User, Depends(require("review", "exit"))
     total = db.scalar(select(func.count()).select_from(Exit).where(where)) or 0
     rows = db.execute(_query().where(where).order_by(Exit.date, Exit.id)
                       .limit(page_size).offset((page - 1) * page_size)).all()
-    return Page(items=[_view(user, r, db=db) for r in rows], total=total, page=page, page_size=page_size)
+    return Page(items=_views(db, user, rows), total=total, page=page, page_size=page_size)
 
 
-@router.get("/review-queue/count")
+@queue_router.get("/count")
 def review_queue_count(db: DbSession, _user: A[User, Depends(require("review", "exit"))]) -> dict[str, int]:
     return {"count": db.scalar(select(func.count()).select_from(Exit).where(Exit.review_status.in_(QUEUED))) or 0}
 
@@ -182,53 +149,43 @@ def review_queue_count(db: DbSession, _user: A[User, Depends(require("review", "
 @router.post("/{exit_id}/price")
 def price_queued_exit(exit_id: int, data: PriceIn, db: DbSession,
                       user: A[User, Depends(require("review", "exit"))]) -> dict[str, Any]:
-    row = db.get(Exit, exit_id)
-    if row is None:
-        raise AppError(404, *NOT_FOUND)
-    price_exit(db, user, row, data.price_per_unit)
+    price_exit(db, user, get_or_404(db, Exit, exit_id), data.price_per_unit)
     db.commit()
-    return _view(user, _one(db, exit_id), db=db)
+    return _one(db, user, exit_id)
 
 
 @router.post("/{exit_id}/confirm")
 def confirm_queued_exit(exit_id: int, db: DbSession, user: A[User, Depends(require("review", "exit"))]) -> dict[str, Any]:
-    row = db.get(Exit, exit_id)
-    if row is None:
-        raise AppError(404, *NOT_FOUND)
-    confirm_exit(db, user, row)
+    confirm_exit(db, user, get_or_404(db, Exit, exit_id))
     db.commit()
-    return _view(user, _one(db, exit_id), db=db)
+    return _one(db, user, exit_id)
 
 
 @router.get("/{exit_id}")
 def get_exit(exit_id: int, db: DbSession, user: A[User, Depends(require("view", "exit"))]) -> dict[str, Any]:
-    return _view(user, _one(db, exit_id), db=db)
+    return _one(db, user, exit_id)
 
 
 @router.post("", status_code=201)
 def add_exit(data: ExitIn, db: DbSession, user: A[User, Depends(require("add", "exit"))]) -> dict[str, Any]:
     outcome = create_exit(db, user, data.data(), override_stock=data.override_stock)
     db.commit()
-    return _view(user, _one(db, outcome.exit.id), outcome.warnings, db)
+    return _one(db, user, outcome.exit.id, outcome.warnings)
 
 
 @router.put("/{exit_id}")
 def edit_exit(exit_id: int, data: ExitIn, db: DbSession,
               user: A[User, Depends(require("edit", "exit"))]) -> dict[str, Any]:
-    row = db.get(Exit, exit_id)
-    if row is None:
-        raise AppError(404, *NOT_FOUND)
+    row = get_or_404(db, Exit, exit_id)
     ensure(user, "edit", "exit", row)
     outcome = update_exit(db, user, row, data.data(), override_stock=data.override_stock)
     db.commit()
-    return _view(user, _one(db, exit_id), outcome.warnings, db)
+    return _one(db, user, exit_id, outcome.warnings)
 
 
 @router.delete("/{exit_id}", status_code=204)
 def remove_exit(exit_id: int, db: DbSession, user: A[User, Depends(require("delete", "exit"))]) -> Response:
-    row = db.get(Exit, exit_id)
-    if row is None:
-        raise AppError(404, *NOT_FOUND)
+    row = get_or_404(db, Exit, exit_id)
     ensure(user, "delete", "exit", row)
     delete_exit(db, user, row)
     db.commit()

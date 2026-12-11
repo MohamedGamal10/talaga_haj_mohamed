@@ -1,16 +1,26 @@
-"""ORM models. Only what the code reads so far; the other tables join as their routers arrive.
-
-Column names and types match the migrated schema (alembic revisions 0001 + 0002)."""
+"""ORM models. Column names and types match the migrated schema (alembic revisions 0001 + 0002)."""
 from __future__ import annotations
 
 import uuid as uuid_lib
 from datetime import UTC, datetime
 from datetime import date as date_type
-
+from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, text
+from sqlalchemy import (JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, Text,
+                        text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class ReviewStatus(StrEnum):
+    """The one definition of an Exit's review status (ADR 0002)."""
+    NONE = "none"
+    AWAITING = "awaiting"  # a clerk's exit, never priced
+    AWAITING_EDITED = "awaiting_edited"  # a priced exit the clerk edited again
+
+
+QUEUED = (ReviewStatus.AWAITING, ReviewStatus.AWAITING_EDITED)
+
 
 def utcnow() -> datetime:
     """Naive UTC, the format the legacy rows use ('2025-05-12 18:50:23.407915')."""
@@ -70,13 +80,6 @@ class Buyer(Base):
     phone: Mapped[str | None] = mapped_column(String(20))
 
 
-# --- Exit (ticket #9). Matches revision 0002: date-only, nullable prices, review_status. ---
-import uuid as _uuid  # noqa: E402
-from datetime import date as _date  # noqa: E402
-
-from sqlalchemy import CheckConstraint, Date, Float, Numeric, Text  # noqa: E402
-
-
 class Exit(Base):
     __tablename__ = "exit"
     __table_args__ = (CheckConstraint("source IN ('server', 'offline')", name="ck_exit_source"),
@@ -92,13 +95,14 @@ class Exit(Base):
     total_price: Mapped[float | None] = mapped_column(Numeric(14, 4, asdecimal=False))
     sacks_count: Mapped[int] = mapped_column(Integer)
     chamber_number: Mapped[int] = mapped_column(Integer)
-    date: Mapped[_date] = mapped_column(Date, index=True)
+    date: Mapped[date_type] = mapped_column(Date, index=True)
     notes: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
-    uuid: Mapped[str] = mapped_column(String(36), unique=True, default=lambda: str(_uuid.uuid4()))
+    uuid: Mapped[str] = mapped_column(String(36), unique=True, default=lambda: str(uuid_lib.uuid4()))
     source: Mapped[str] = mapped_column(String(10), default="server", server_default="server")
-    review_status: Mapped[str] = mapped_column(String(20), default="none", server_default="none", index=True)
+    review_status: Mapped[str] = mapped_column(String(20), default=ReviewStatus.NONE.value,
+                                               server_default=ReviewStatus.NONE.value, index=True)
 
 
 class Entry(Base):
@@ -106,15 +110,15 @@ class Entry(Base):
     __tablename__ = "entry"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    seller_id: Mapped[int] = mapped_column(Integer, ForeignKey("seller.id", ondelete="RESTRICT"))
-    potato_type_id: Mapped[int] = mapped_column(Integer, ForeignKey("potato_type.id", ondelete="RESTRICT"))
+    seller_id: Mapped[int] = mapped_column(Integer, ForeignKey("seller.id", ondelete="RESTRICT"), index=True)
+    potato_type_id: Mapped[int] = mapped_column(Integer, ForeignKey("potato_type.id", ondelete="RESTRICT"), index=True)
     weight: Mapped[float] = mapped_column(Float)
     sacks_count: Mapped[int] = mapped_column(Integer)
     truck_number: Mapped[str | None] = mapped_column(String(20))
     chamber_number: Mapped[int] = mapped_column(Integer)
-    date: Mapped[date_type] = mapped_column(Date)
+    date: Mapped[date_type] = mapped_column(Date, index=True)
     notes: Mapped[str | None] = mapped_column(Text)
     uuid: Mapped[str] = mapped_column(String(36), unique=True, default=lambda: str(uuid_lib.uuid4()))
-    created_by: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id", ondelete="RESTRICT"))
+    created_by: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
     source: Mapped[str] = mapped_column(String(10), default="server", server_default="server")

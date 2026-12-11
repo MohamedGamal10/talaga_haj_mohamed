@@ -3,36 +3,27 @@
 Password hashes are never returned and never written to the audit log."""
 from datetime import datetime
 from typing import Annotated as A
-from typing import Literal
 
 from fastapi import Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import column, exists, func, select, table
+from sqlalchemy import exists, func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.audit import record
 from app.auth.deps import DbSession, protected_router
 from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
-from app.errors import NAME_REQUIRED, NOT_FOUND, AppError
-from app.models import AuditLog, User
-from app.permissions import ADMIN, require
-from app.routers.reference_data import Page
-
-USERNAME_TAKEN = ("username_taken", "اسم المستخدم مستخدم بالفعل")
-LAST_ADMIN = ("last_admin", "لا يمكن حذف أو تخفيض آخر مدير في النظام")
-IN_USE_USER = ("in_use", "لا يمكن حذف المستخدم لأنه سجّل حركات دخول أو خروج أو عمليات في النظام")
-USERNAME_REQUIRED = "اسم المستخدم مطلوب"
-PASSWORD_TOO_SHORT = f"كلمة المرور قصيرة جداً (الحد الأدنى {MIN_PASSWORD_LENGTH} أحرف)"
-PASSWORD_TOO_LONG = f"كلمة المرور طويلة جداً (الحد الأقصى {MAX_PASSWORD_LENGTH} حرفاً)"
-
-Role = Literal["admin", "accountant", "clerk"]
+from app.common import Page, get_or_404, used_by
+from app.errors import (IN_USE_USER, LAST_ADMIN, NAME_REQUIRED, PASSWORD_TOO_LONG, PASSWORD_TOO_SHORT, USERNAME_REQUIRED,
+                        USERNAME_TAKEN, AppError)
+from app.models import AuditLog, Entry, Exit, User
+from app.permissions import ADMIN, Role, is_admin, require
 
 
 def _password(value: str) -> str:
     if len(value) < MIN_PASSWORD_LENGTH:
-        raise ValueError(PASSWORD_TOO_SHORT)
+        raise ValueError(PASSWORD_TOO_SHORT.format(n=MIN_PASSWORD_LENGTH))
     if len(value) > MAX_PASSWORD_LENGTH:
-        raise ValueError(PASSWORD_TOO_LONG)
+        raise ValueError(PASSWORD_TOO_LONG.format(n=MAX_PASSWORD_LENGTH))
     return value
 
 
@@ -96,13 +87,6 @@ def _snapshot(user: User) -> dict:
             "must_change_password": user.must_change_password}
 
 
-def _load(db, user_id: int) -> User:
-    row = db.get(User, user_id)
-    if row is None:
-        raise AppError(404, *NOT_FOUND)
-    return row
-
-
 def _username_taken(db, username: str, except_id: int | None = None) -> bool:
     query = select(exists().where(User.username == username))
     if except_id is not None:
@@ -114,13 +98,13 @@ def _other_admins(db, user_id: int) -> int:
     return db.scalar(select(func.count()).select_from(User).where(User.role == ADMIN, User.id != user_id)) or 0
 
 
-def _has_records(db, user_id: int) -> bool:
-    for name in ("entry", "exit"):
-        t = table(name, column("created_by"))
-        if db.scalar(select(exists().where(t.c.created_by == user_id))):
-            return True
-    # audit lines point at the user too (RESTRICT): such a user is kept for the history
-    return bool(db.scalar(select(exists().where(AuditLog.user_id == user_id))))
+_created_records = used_by("created_by", (Entry, Exit))
+_audit_lines = used_by("user_id", (AuditLog,))
+
+
+def _has_activity(db, user_id: int) -> bool:
+    """Entries, exits or audit lines point at the user (RESTRICT): such a user is kept for the history."""
+    return _created_records(db, user_id) or _audit_lines(db, user_id)
 
 
 @router.get("")
@@ -152,10 +136,10 @@ def add_user(data: UserCreate, db: DbSession, admin: A[User, Depends(require("ad
 @router.put("/{user_id}")
 def edit_user(user_id: int, data: UserEdit, db: DbSession,
               admin: A[User, Depends(require("edit", "user"))]) -> UserOut:
-    row = _load(db, user_id)
+    row = get_or_404(db, User, user_id)
     if _username_taken(db, data.username, except_id=row.id):
         raise AppError(409, *USERNAME_TAKEN)
-    if row.role == ADMIN and data.role != ADMIN and _other_admins(db, row.id) == 0:
+    if is_admin(row) and data.role != ADMIN and _other_admins(db, row.id) == 0:
         raise AppError(409, *LAST_ADMIN)
     old = _snapshot(row)
     row.full_name, row.username, row.role = data.full_name, data.username, data.role
@@ -167,7 +151,7 @@ def edit_user(user_id: int, data: UserEdit, db: DbSession,
 @router.post("/{user_id}/reset-password", status_code=204)
 def reset_password(user_id: int, data: ResetPassword, db: DbSession,
                    admin: A[User, Depends(require("edit", "user"))]) -> Response:
-    row = _load(db, user_id)
+    row = get_or_404(db, User, user_id)
     old = _snapshot(row)
     row.password_hash = hash_password(data.new_password)
     row.must_change_password = True
@@ -178,10 +162,10 @@ def reset_password(user_id: int, data: ResetPassword, db: DbSession,
 
 @router.delete("/{user_id}", status_code=204)
 def delete_user(user_id: int, db: DbSession, admin: A[User, Depends(require("delete", "user"))]) -> Response:
-    row = _load(db, user_id)
-    if row.role == ADMIN and _other_admins(db, row.id) == 0:
+    row = get_or_404(db, User, user_id)
+    if is_admin(row) and _other_admins(db, row.id) == 0:
         raise AppError(409, *LAST_ADMIN)
-    if _has_records(db, row.id):
+    if _has_activity(db, row.id):
         raise AppError(409, *IN_USE_USER)
     record(db, admin, "delete", "user", row.id, old=_snapshot(row))
     db.delete(row)

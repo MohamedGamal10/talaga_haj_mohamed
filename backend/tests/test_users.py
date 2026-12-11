@@ -148,6 +148,7 @@ def test_user_with_audit_lines_is_409_not_500(client):
         (uid,))
     r = call(client, "DELETE", f"/api/users/{uid}")
     assert r.status_code == 409 and r.json()["code"] == "in_use"
+    assert "نشاطاً مسجلاً" in r.json()["detail"]  # deliberate rule: recorded activity keeps the user
 
 
 def test_missing_user_is_404(client):

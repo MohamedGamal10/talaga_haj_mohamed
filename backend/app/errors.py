@@ -55,19 +55,29 @@ def install_handlers(app: FastAPI) -> None:
         return error_response(exc.status_code, code, detail)
 
 
-# Entries
+# Input rules shared by entries and exits
 WEIGHT_POSITIVE = "الوزن يجب أن يكون أكبر من صفر"
-SACKS_POSITIVE = "عدد الأكياس يجب أن يكون أكبر من صفر"
+SACKS_POSITIVE = "عدد الشكاير يجب أن يكون أكبر من صفر"
 CHAMBER_POSITIVE = "رقم العنبر يجب أن يكون أكبر من صفر"
-UNKNOWN_SELLER = "البائع غير موجود"
-UNKNOWN_POTATO_TYPE = "نوع البطاطس غير موجود"
+PRICE_POSITIVE = "السعر يجب أن يكون أكبر من صفر"
 
-# Exits (ticket #9); the three "positive" messages above are shared
+# Unknown reference (one style: 422, code unknown_reference, a message naming what is missing)
+UNKNOWN_SELLER = ("unknown_reference", "البائع غير موجود")
+UNKNOWN_BUYER = ("unknown_reference", "المشتري غير موجود")
+UNKNOWN_POTATO_TYPE = ("unknown_reference", "نوع البطاطس غير موجود")
+
+# Exits
 INSUFFICIENT_STOCK = ("insufficient_stock", "الكمية المطلوبة أكبر من المخزون المتاح")
 STOCK_SACKS_WARNING = "عدد الشكاير أكبر من المتاح في المخزون"
-PRICE_POSITIVE = "السعر يجب أن يكون أكبر من صفر"
 PRICE_REQUIRED = ("price_required", "السعر مطلوب")
-UNKNOWN_REFERENCE = ("unknown_reference", "البائع أو المشتري أو النوع غير موجود")
 
-# Review queue (ticket #10)
+# Review queue
 NOT_IN_QUEUE = ("not_in_queue", "هذه العملية ليست في قائمة المراجعة")
+
+# Users
+USERNAME_TAKEN = ("username_taken", "اسم المستخدم مستخدم بالفعل")
+LAST_ADMIN = ("last_admin", "لا يمكن حذف أو تخفيض آخر مدير في النظام")
+IN_USE_USER = ("in_use", "لا يمكن حذف المستخدم لأن لديه نشاطاً مسجلاً في النظام")
+USERNAME_REQUIRED = "اسم المستخدم مطلوب"
+PASSWORD_TOO_SHORT = "كلمة المرور قصيرة جداً (الحد الأدنى {n} أحرف)"
+PASSWORD_TOO_LONG = "كلمة المرور طويلة جداً (الحد الأقصى {n} حرفاً)"

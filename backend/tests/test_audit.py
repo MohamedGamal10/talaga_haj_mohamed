@@ -4,29 +4,23 @@ from __future__ import annotations
 import sqlite3
 
 import pytest
-from fastapi import Depends
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
-from app.audit import record
-from app.auth.deps import DbSession, active_user
-from app.errors import AppError
-from app.models import User
+from tests.helpers import call, login_as
 from tests.test_auth import ADMIN, CLERK, NEW_PASSWORD, db_of, login, post
 
 
 @pytest.fixture
 def client(client_for) -> TestClient:
-    c = client_for("real_anonymized")
+    return client_for("real_anonymized")
 
-    @c.app.post("/api/_audited")
-    def audited(db: DbSession, user: User = Depends(active_user), fail: bool = False):
-        record(db, user, "create", "entry", 7, new={"weight": 12.5, "note": "ملاحظة"})
-        if fail:
-            raise AppError(422, "boom", "فشل")
-        db.commit()
-        return {"ok": True}
 
-    return c
+def add_entry(client, notes="ملاحظة"):
+    r = call(client, "POST", "/api/entries", {"seller_id": 1, "potato_type_id": 1, "weight": 12.5, "sacks_count": 1,
+                                               "chamber_number": 1, "date": "2026-03-01", "notes": notes})
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
 
 
 def admin_session(client: TestClient) -> None:
@@ -60,13 +54,23 @@ def test_failed_login_is_logged_for_known_and_unknown_users(client):
     assert "nope" not in str(got)
 
 
-def test_a_failing_change_rolls_back_its_audit_line(client):
-    login(client, CLERK)
-    before = len(rows(client))
-    assert post(client, "/api/_audited?fail=true").status_code == 422
-    assert len(rows(client)) == before
-    assert post(client, "/api/_audited").status_code == 200
-    assert len(rows(client)) == before + 1
+def test_a_failing_change_rolls_back_its_audit_line_and_the_change(client, monkeypatch):
+    login_as(client, "admin")
+    before_log, before_entries = len(rows(client)), len(rows(client, "SELECT id FROM entry"))
+    real_commit = Session.commit
+
+    def failing_commit(self):
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(Session, "commit", failing_commit)
+    with pytest.raises(RuntimeError):
+        add_entry(client)
+    monkeypatch.setattr(Session, "commit", real_commit)
+    assert len(rows(client)) == before_log
+    assert len(rows(client, "SELECT id FROM entry")) == before_entries
+    add_entry(client)
+    assert len(rows(client)) == before_log + 1
+    assert len(rows(client, "SELECT id FROM entry")) == before_entries + 1
 
 
 def list_log(client, **params):
@@ -74,22 +78,22 @@ def list_log(client, **params):
 
 
 def test_admin_lists_with_json_values_returned_as_is(client):
-    login(client, CLERK)
-    post(client, "/api/_audited")
+    login_as(client, "clerk")
+    entry_id = add_entry(client)
     admin_session(client)
     r = list_log(client, record_type="entry")
     assert r.status_code == 200
     body = r.json()
     assert body["total"] == 1
     item = body["items"][0]
-    assert item["new_values"] == {"weight": 12.5, "note": "ملاحظة"}
+    assert item["new_values"]["weight"] == 12.5 and item["new_values"]["notes"] == "ملاحظة"
     assert item["old_values"] is None
-    assert (item["action"], item["record_id"], item["username"]) == ("create", 7, "clerk")
+    assert (item["action"], item["record_id"], item["username"]) == ("create", entry_id, "test-clerk")
 
 
 def test_filters_and_paging(client):
-    login(client, CLERK)
-    post(client, "/api/_audited")
+    login_as(client, "clerk")
+    add_entry(client)
     admin_session(client)
     all_ = list_log(client).json()
     assert all_["total"] >= 3

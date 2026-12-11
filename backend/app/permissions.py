@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import Depends
 from pydantic import BaseModel
@@ -29,7 +29,10 @@ from app.auth.deps import active_user
 from app.errors import FORBIDDEN, AppError
 from app.models import User
 
-ADMIN, ACCOUNTANT, CLERK = "admin", "accountant", "clerk"
+Role = Literal["admin", "accountant", "clerk"]
+ADMIN: Role = "admin"
+ACCOUNTANT: Role = "accountant"
+CLERK: Role = "clerk"
 
 Predicate = Callable[[User, Any], bool]
 Grant = bool | Predicate
@@ -40,33 +43,36 @@ def own_record(user: User, record: Any) -> bool:
     return record is not None and getattr(record, "created_by", None) == user.id
 
 
+def own_unpriced(user: User, record: Any) -> bool:
+    """A clerk may delete their own Exit only before its first price (ADR 0002)."""
+    return own_record(user, record) and getattr(record, "price_per_unit", None) is None
+
+
 _ALL: dict[str, Grant] = {"view": True, "add": True, "edit": True, "delete": True}
 _CLERK_REFERENCE: dict[str, Grant] = {"view": True, "add": True}
 
 # resource -> role -> action -> True | predicate(user, record). Anything not listed is refused.
+# Exit extras: "price" sets the price per kg; "override_stock" sells past the stock (and is logged);
+# "review" sees the review queue and prices / confirms queued exits.
+# Stock "view" also gates stock figures in error bodies.
 RULES: dict[str, dict[str, dict[str, Grant]]] = {
     "seller": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
     "buyer": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
     "potato_type": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
     "entry": {ADMIN: _ALL, ACCOUNTANT: {"view": True, "add": True, "edit": True},
               CLERK: {"view": True, "add": True, "edit": own_record, "delete": own_record}},
+    "exit": {ADMIN: {**_ALL, "price": True, "override_stock": True, "review": True},
+             ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True, "review": True},
+             CLERK: {"view": True, "add": True, "edit": own_record, "delete": own_unpriced}},
+    "stock": {ADMIN: {"view": True}, ACCOUNTANT: {"view": True}},
     "audit_log": {ADMIN: {"view": True}},
+    "user": {ADMIN: _ALL},
 }
 
-def own_unpriced(user: User, record: Any) -> bool:
-    """A clerk may delete their own Exit only before its first price (ADR 0002)."""
-    return own_record(user, record) and getattr(record, "price_per_unit", None) is None
 
-
-# --- Exits and stock (tickets #9, #10). ---
-# "price": may set the price per kg. "override_stock": may sell more than the stock (and it is logged).
-# "review": may see the review queue and price / confirm queued exits.
-RULES["exit"] = {
-    ADMIN: {**_ALL, "price": True, "override_stock": True, "review": True},
-    ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True, "review": True},
-    CLERK: {"view": True, "add": True, "edit": own_record, "delete": own_unpriced},
-}
-RULES["stock"] = {ADMIN: {"view": True}, ACCOUNTANT: {"view": True}}  # "view" also gates stock figures in error bodies
+def is_admin(user: User) -> bool:
+    """For rules about a user as data (protecting the last Admin), not for authorization."""
+    return user.role == ADMIN
 
 
 def can(user: User, action: str, resource: str, record: Any = None) -> bool:
@@ -93,6 +99,7 @@ def require(action: str, resource: str) -> Callable[..., User]:
             raise AppError(403, *FORBIDDEN)
         return user
 
+    dependency.permission = (action, resource)  # type: ignore[attr-defined]  # read by the "every router declares one" test
     return dependency
 
 
@@ -113,7 +120,3 @@ class RoleSchemas:
 
     def dump(self, user: User, obj: Any) -> dict[str, Any]:
         return self.for_user(user).model_validate(obj, from_attributes=True).model_dump()
-
-
-# --- users management (#7): Admin only ---
-RULES["user"] = {ADMIN: _ALL}

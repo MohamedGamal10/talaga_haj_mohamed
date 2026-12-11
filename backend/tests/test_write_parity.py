@@ -2,14 +2,13 @@
 "writes") is replayed against the API on the same fixture.
 
 Cases the legacy app accepted and we accept: the stored row must hold the same values (the total is
-compared to 2 places, see test_deliberate_difference_total_is_rounded_to_two_places).
+stored raw, exactly as legacy stored it; only the API output is rounded to 2 places).
 Cases the legacy app rejected: the API rejects them too.
 Deliberate differences: one named test each, and each is listed in REWRITE_PLAN.md."""
 from __future__ import annotations
 
 import json
 import sqlite3
-from decimal import ROUND_HALF_UP, Decimal
 
 import pytest
 
@@ -61,9 +60,6 @@ def same_stored_values(api_row: dict, legacy_row: dict):
             continue
         if key == "date":
             assert api_row[key][:10] == legacy[:10], key
-        elif key == "total_price":
-            two_places = float(Decimal(str(legacy)).quantize(Decimal("0.01"), ROUND_HALF_UP))
-            assert api_row[key] == pytest.approx(two_places, abs=1e-9)
         else:
             assert api_row[key] == legacy, key
 
@@ -137,11 +133,22 @@ def test_deliberate_difference_overselling_is_blocked(edge):
     assert count(edge, "exit") == before
 
 
-def test_deliberate_difference_total_is_rounded_to_two_places(edge):
-    """Legacy stores the float product (2589.9741); the API stores money to 2 places, half-up."""
+def test_money_is_stored_raw_and_shown_to_two_places(edge):
+    """Not a difference in storage: legacy stores 2589.9741 and so do we; only the API output is rounded."""
     login_as(edge, "accountant")
     case = GOLDEN["add exit (total = weight x price, stored as float)"]
     assert case["created_row"]["total_price"] == 2589.9741
     r = call(edge, "POST", "/api/exits", to_body(case["form"]))
     assert r.json()["total_price"] == "2589.97"
-    assert row(edge, "exit", r.json()["id"])["total_price"] == 2589.97
+    assert row(edge, "exit", r.json()["id"])["total_price"] == 2589.9741
+
+
+def test_deliberate_difference_negative_chamber_is_rejected(edge):
+    """Legacy accepted any integer chamber, even negative; the API requires chamber > 0."""
+    login_as(edge, "accountant")
+    before = count(edge, "exit")
+    assert call(edge, "POST", "/api/exits", {**to_body(GOLDEN["add exit (total = weight x price, stored as float)"]["form"]),
+                                             "chamber_number": -1}).status_code == 422
+    assert call(edge, "POST", "/api/entries", {"seller_id": 1, "potato_type_id": 1, "weight": 5, "sacks_count": 1,
+                                               "chamber_number": -1, "date": "2026-03-01"}).status_code == 422
+    assert count(edge, "exit") == before
