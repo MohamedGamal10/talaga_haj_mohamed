@@ -43,6 +43,13 @@ Status: **agreed (Dec 10, 2026)** for everything in "Decided" below. Sections fu
 2. The seller report shows entries and sales inside the date range, but stock up to the end date.
 3. The potato-type report groups and filters by type id, not by name.
 
+**Deliberate differences from the legacy write rules** (named tests in `backend/tests/test_write_parity.py`)
+1. A negative weight is rejected (legacy stored it).
+2. A negative price is rejected (legacy stored it).
+3. An exit larger than stock is blocked with 409; only the Admin can override, and it is logged (legacy sold anything).
+4. Money is stored to 2 decimals, half-up (legacy stored the raw float, e.g. 2589.9741 for 333.33 x 7.77; the API stores 2589.97).
+Weight 0 and 0 sacks were rejected by both and still are.
+
 **Tests**
 1. **Parity:** run the legacy Flask app (test client) and the new API on the same test databases: the real data with names removed, plus edge cases (a type with no entries, overselling, empty ranges, end-of-day dates, duplicate type names). Compare every report's numbers, allowing only the three differences above.
 2. **Business-rule unit tests:** total = weight × price, rounding, stock per seller × type × chamber, date filters, the review-queue lifecycle.
