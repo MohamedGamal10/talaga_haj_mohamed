@@ -47,8 +47,11 @@ Status: **agreed (Dec 10, 2026)** for everything in "Decided" below. Sections fu
 1. A negative weight is rejected (legacy stored it).
 2. A negative price is rejected (legacy stored it).
 3. An exit larger than stock is blocked with 409; only the Admin can override, and it is logged (legacy sold anything).
-4. Money is stored to 2 decimals, half-up (legacy stored the raw float, e.g. 2589.9741 for 333.33 x 7.77; the API stores 2589.97).
-Weight 0 and 0 sacks were rejected by both and still are.
+4. A chamber number of 0 or below is rejected (legacy accepted negative chambers). Test: `test_deliberate_difference_negative_chamber_is_rejected`.
+Weight 0 and 0 sacks were rejected by both and still are. Money is not a difference: the price is stored as sent and the total as the raw product (2589.9741 for 333.33 x 7.77), like legacy; only the API output is rounded half-up to 2 places (2589.97).
+
+**Deliberate rules of the rewrite** (not legacy differences)
+- A user who has recorded activity (entries, exits or any audit line, a sign-in included) cannot be deleted: `audit_log.user_id` is RESTRICT, so the API answers 409 "لا يمكن حذف المستخدم لأن لديه نشاطاً مسجلاً في النظام" instead of a 500. Test: `test_user_with_audit_lines_is_409_not_500`.
 
 **Tests**
 1. **Parity:** run the legacy Flask app (test client) and the new API on the same test databases: the real data with names removed, plus edge cases (a type with no entries, overselling, empty ranges, end-of-day dates, duplicate type names). Compare every report's numbers, allowing only the three differences above.
