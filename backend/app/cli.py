@@ -19,6 +19,17 @@ from app.migrations import migrate
 from app.models import User, utcnow
 
 
+def has_usable_admin(settings: Settings) -> bool:
+    """An Admin who can sign in: role admin and an Argon2 hash (add the deactivated check when that flag exists)."""
+    engine = make_engine(settings.database_url)
+    try:
+        with make_sessionmaker(engine)() as db:
+            hashes = db.scalars(select(User.password_hash).where(User.role == "admin"))
+            return any(h.startswith("$argon2") for h in hashes)
+    finally:
+        engine.dispose()
+
+
 def cmd_migrate(settings: Settings, _args: argparse.Namespace) -> int:
     result = migrate(settings)
     if result.backup is None and result.before == result.after:
@@ -29,6 +40,10 @@ def cmd_migrate(settings: Settings, _args: argparse.Namespace) -> int:
         if result.backup:
             print(f"Backup written: {result.backup}")
         print(f"Migrated {result.before or 'legacy database'} -> {result.after}")
+    if not has_usable_admin(settings):
+        print("No Admin with a usable password exists (old passwords are not accepted). "
+              "Run: python -m app.cli create-admin --username NAME --full-name \"NAME\" "
+              "(add --force if the database already holds users).")
     return 0
 
 

@@ -8,12 +8,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from tests.helpers import call, login_as
-from tests.test_auth import ADMIN, CLERK, NEW_PASSWORD, db_of, login, post
+from tests.test_auth import ADMIN, CLERK, NEW_PASSWORD, db_of, login, post, with_argon2_users
 
 
 @pytest.fixture
 def client(client_for) -> TestClient:
-    return client_for("real_anonymized")
+    return with_argon2_users(client_for("real_anonymized"))
 
 
 def add_entry(client, notes="ملاحظة"):

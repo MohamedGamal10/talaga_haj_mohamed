@@ -1,0 +1,391 @@
+{
+ "version": 1,
+ "commit": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+ "scope": [
+  "backend"
+ ],
+ "threat_model": null,
+ "files": {
+  "backend/.env.example": {
+   "blob": "3ede4dfc64f446559caafc0a9c19fd2c266939af",
+   "unit": "u001"
+  },
+  "backend/alembic.ini": {
+   "blob": "39de618572a3a7249059c8472cc7134119024644",
+   "unit": "u001"
+  },
+  "backend/constraints.txt": {
+   "blob": "cfb3bae1f0cba99ddb4a9aeb03407b55129cb671",
+   "unit": "u001"
+  },
+  "backend/pytest.ini": {
+   "blob": "21929bff03a7935a396c2c0c363d65ab773598b8",
+   "unit": "u001"
+  },
+  "backend/requirements-dev.txt": {
+   "blob": "ad4972aa23c10f5a8f66bd40e0f02f2cdcc3519f",
+   "unit": "u001"
+  },
+  "backend/requirements.txt": {
+   "blob": "61154d885d29b9b90724e516db92eeabf9c34725",
+   "unit": "u001"
+  },
+  "backend/alembic/env.py": {
+   "blob": "81b1ae0d8e537217da1a1f872bb6e55ff03cfc4c",
+   "unit": "u001"
+  },
+  "backend/alembic/versions/0001_legacy_baseline.py": {
+   "blob": "c01e4b2616b4b7b26f950768431af7acc31a110a",
+   "unit": "u001"
+  },
+  "backend/alembic/versions/0002_clerk_workflow_and_audit.py": {
+   "blob": "286f97c86b2a2871d58aff76fe3a0338d29c9c51",
+   "unit": "u001"
+  },
+  "backend/app/audit.py": {
+   "blob": "1902eefd2e20e5b828bd30b96c6dacc3f3aed12d",
+   "unit": "u002"
+  },
+  "backend/app/cli.py": {
+   "blob": "e4b7622b449c58efdc87c759b0d750fe46ffed57",
+   "unit": "u002"
+  },
+  "backend/app/common.py": {
+   "blob": "d492bbad12e3ac6baa5d238a96c89fc1c813275d",
+   "unit": "u002"
+  },
+  "backend/app/config.py": {
+   "blob": "7cd178aa93a88b9ab271a6d0e9a9170d2b433933",
+   "unit": "u002"
+  },
+  "backend/app/db.py": {
+   "blob": "2f542df6553999b16468c25f957d3dd69b6e9b00",
+   "unit": "u002"
+  },
+  "backend/app/errors.py": {
+   "blob": "ef79bba0863bfec3ab5bca8dd2e9daff944526fe",
+   "unit": "u002"
+  },
+  "backend/app/exits_service.py": {
+   "blob": "d6c0bbd899dc277932e716dfe64b7c53914b7f43",
+   "unit": "u002"
+  },
+  "backend/app/main.py": {
+   "blob": "03c6f3da67bb40bb7183b0397211d26049d7fe92",
+   "unit": "u002"
+  },
+  "backend/app/migrations.py": {
+   "blob": "66a3c1c07ab9f0e5967c8ccd7fa8a08e6697877c",
+   "unit": "u002"
+  },
+  "backend/app/models.py": {
+   "blob": "59d03cce0ee6a31c3247ec318ad3622287c58df2",
+   "unit": "u002"
+  },
+  "backend/app/permissions.py": {
+   "blob": "30cc0f6112f80f48870630c1811378cd0883570a",
+   "unit": "u002"
+  },
+  "backend/app/stock.py": {
+   "blob": "6f2713598b1d70f93231526c7118a18fbf2be551",
+   "unit": "u002"
+  },
+  "backend/app/auth/cookies.py": {
+   "blob": "16b1c1614b8e10227dd60cf3bdc60bd4e2c60129",
+   "unit": "u003"
+  },
+  "backend/app/auth/csrf.py": {
+   "blob": "0c9972255f8d0d26163b9b72d792bed70c4e20bb",
+   "unit": "u003"
+  },
+  "backend/app/auth/deps.py": {
+   "blob": "7b4d0952556199c9c520049134ea309d89f93a6d",
+   "unit": "u003"
+  },
+  "backend/app/auth/passwords.py": {
+   "blob": "9dd5a05b3b9f972a4b4aef1d17b412c0dfb8cf9f",
+   "unit": "u003"
+  },
+  "backend/app/auth/ratelimit.py": {
+   "blob": "1a897c89980954bf2707c15a3b533eaf5426dbef",
+   "unit": "u003"
+  },
+  "backend/app/auth/tokens.py": {
+   "blob": "a736ccc294e6ff9b539f27e9d4c21f9454263a1f",
+   "unit": "u003"
+  },
+  "backend/app/routers/audit_log.py": {
+   "blob": "9fde5b67dd0988d88b4ba4b4d933a340c13a74dc",
+   "unit": "u004"
+  },
+  "backend/app/routers/auth.py": {
+   "blob": "7038fb58a8ae8269f765f01bb679dfaf87bcc8ca",
+   "unit": "u004"
+  },
+  "backend/app/routers/entries.py": {
+   "blob": "a9a648c8fd651a0282db77e4f87d7191f5c13a3d",
+   "unit": "u004"
+  },
+  "backend/app/routers/exits.py": {
+   "blob": "5bdc31898c6e20c2a38a9898fa2cfe27c76c039f",
+   "unit": "u004"
+  },
+  "backend/app/routers/health.py": {
+   "blob": "f4d8559a6928370a52298d69bb0b7dc431f08eb2",
+   "unit": "u004"
+  },
+  "backend/app/routers/reference_data.py": {
+   "blob": "ad035d3a67fef16dc2d30154cfae55c2210767e6",
+   "unit": "u004"
+  },
+  "backend/app/routers/users.py": {
+   "blob": "c049d11183f5e9c0290fd9bbdc73b1d34c82c9af",
+   "unit": "u004"
+  }
+ },
+ "findings": [
+  {
+   "id": "F-0a77c2d2ee",
+   "file": "backend/app/auth/ratelimit.py",
+   "line": 14,
+   "category": "missing-attempt-limit",
+   "cwe": "CWE-307",
+   "title": "The login limit is per (username, IP) only, with no cap per account, so many source addresses give unlimited guesses",
+   "severity": "medium",
+   "confidence": "high",
+   "attacker": "An unauthenticated remote client that controls many source addresses (an IPv6 prefix, a proxy pool or a botnet) and guesses a known username's password",
+   "path": "POST /api/auth/login -> routers/auth.py:63-64 key = (scope, username.lower(), request.client.host) -> ratelimit.py:34-47 counts attempts only in that key's bucket -> each new IP starts with 5 fresh attempts against the same account -> routers/auth.py:108 verify_password",
+   "missing_control": "Nothing limits the total failed attempts against one account across all source IPs, and no per-IP-prefix limit exists.",
+   "impact": "An attacker with enough addresses can brute-force a staff or admin password online (passwords need only 8 characters, routers/auth.py:148) and take over that account.",
+   "fix": "Add a second bucket keyed on (scope, username) with a higher threshold or progressive delay, and key IPv6 clients by /64, alongside the existing (username, IP) bucket.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "medium",
+    "reason": "The bucket key is (scope, username.lower(), request.client.host). attempt() counts only within that exact key, so each new IP starts with an empty bucket for the same account, and nothing counts failures per account. CLAUDE.md describes the per-IP keying but gives no reason for leaving out a per-account cap.",
+    "evidence": "backend/app/routers/auth.py:63-64; backend/app/auth/ratelimit.py:34-47; backend/app/routers/auth.py:99-108; backend/.env.example:10",
+    "input_controller": "An anonymous remote client that sends POST /api/auth/login. The system does not trust it.",
+    "before": "Without the defect, each source IP gets 5 guesses per 15 minutes against one username. Each guess costs one Argon2 verification on the server.",
+    "gain": "An attacker with many source IPs (a botnet, a proxy pool or an IPv6 prefix) gets 5 more guesses per account for each new IP. No per-account or per-prefix cap exists. This allows online guessing of a weak staff or Admin password, limited only by the Argon2 cost on the server.",
+    "preconditions": "The attacker controls many source addresses and knows a username. The target password is guessable (the minimum length is 8). In the documented deployment behind Caddy, uvicorn runs with --proxy-headers, so the real client IP is the key.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-06d6549737",
+   "file": "backend/app/routers/entries.py",
+   "line": 98,
+   "category": "business-logic-bypass",
+   "cwe": "CWE-840",
+   "title": "Entry edit/delete has no stock check, so a clerk or accountant can leave exits above stock without the admin-only override",
+   "severity": "medium",
+   "confidence": "high",
+   "attacker": "A signed-in clerk (who can edit or delete their own entries) or an accountant (who can edit any entry). Neither role has the override_stock grant.",
+   "path": "PUT /api/entries/{id} changes weight, seller, type or chamber (entries.py:98-99), or DELETE removes the entry (entries.py:111). Stock is computed as entries minus exits (stock.py:23-31), and exits_service.check_stock (exits_service.py:93-104) runs only on exits, so the existing exits now exceed stock.",
+   "missing_control": "Before an entry is lowered, moved or deleted, nothing checks that the remaining stock for the old seller x type x chamber still covers the exits. Nothing requires can(user,'override_stock','exit') when it does not.",
+   "impact": "A non-admin can reach the state that only an Admin override may create: exits above recorded stock, for example by adding an entry, selling against it, then deleting or shrinking it. No stock_override audit line is written, which breaks the rule in CLAUDE.md:82 and REWRITE_PLAN.md:49.",
+   "fix": "In edit_entry and delete_entry, recompute stock_for for the old key without this entry (or with its new values). Refuse with 409 when it falls below 0, unless the caller has override_stock, and log a stock_override line when they do.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "edit_entry and delete_entry run only the role and ownership checks, then change or delete the row. Stock is entries minus exits, and check_stock runs only in the exit paths, so nothing re-checks the remaining stock. The gain is small because the same users can already add phantom entries to get past the check, and the entry change stays in the audit log.",
+    "evidence": "backend/app/routers/entries.py:91-113; backend/app/stock.py:21-31; backend/app/exits_service.py:89-107; backend/app/permissions.py:62-66",
+    "input_controller": "A signed-in clerk (own entries only) or an accountant (any entry). Both are internal staff that the app trusts to record entries.",
+    "before": "A clerk or accountant can already add entries of any weight. They can raise stock at will to pass the exit stock check, and every entry add, edit and delete is audit-logged.",
+    "gain": "Without the override_stock grant, they can lower or delete an entry so that existing exits exceed stock. This reaches the oversold state that only the Admin override should create, and no stock_override line is written. The entry update or delete is still logged.",
+    "preconditions": "A clerk role (on their own entry) or an accountant role.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-1b768b98fc",
+   "file": "backend/app/exits_service.py",
+   "line": 95,
+   "category": "race-condition",
+   "cwe": "CWE-367",
+   "title": "Stock check and exit insert are not atomic, so concurrent exits can sell past stock without the admin override",
+   "severity": "medium",
+   "confidence": "medium",
+   "attacker": "An authenticated clerk or accountant (no override_stock grant) who sends two or more POST /api/exits (or PUT /api/exits/{id}) requests at the same time for the same seller, potato type and chamber.",
+   "path": "POST /api/exits body -> add_exit (routers/exits.py:170-172, a sync handler run in the thread pool with its own session) -> create_exit (exits_service.py:126) -> check_stock reads stock_for with a plain SELECT (exits_service.py:95, stock.py:23-31) -> weight compared to stale stock (exits_service.py:98) -> INSERT and flush (exits_service.py:129-130) -> commit (routers/exits.py:172). Inferred step: pysqlite starts its transaction only at the first DML, so both requests read the same stock before either one inserts, and nothing locks the row (no BEGIN IMMEDIATE, with_for_update or isolation_level setting anywhere in backend/).",
+   "missing_control": "Nothing serialises the check-then-insert. The stock read and the write need to happen inside one write-locked transaction (BEGIN IMMEDIATE on SQLite), or stock needs to be re-checked after the insert before commit.",
+   "impact": "A principal without the admin-only override_stock permission can push stock below zero. This skips the 409 refusal and the stock_override audit line that permissions.py:64 and exits_service.py:117-120 reserve for an Admin.",
+   "fix": "Run create_exit/update_exit in a transaction that takes the SQLite write lock before stock_for (for example BEGIN IMMEDIATE through a connect/begin event or isolation_level), or re-check stock_for after flush and before commit and roll back when it is negative.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "check_stock runs a plain SELECT through stock_for, then create_exit inserts, and the router commits. The engine is created with no isolation_level setting and no BEGIN IMMEDIATE, and nothing in the code uses with_for_update. Under pysqlite's default deferred transactions, both reads happen before either write, so both inserts commit. The gain is small because the same users can add entries to create stock.",
+    "evidence": "backend/app/exits_service.py:95-130; backend/app/db.py:8-22; backend/app/routers/exits.py:169-173; backend/app/stock.py:21-31",
+    "input_controller": "A signed-in clerk or accountant without the override_stock grant, who sends parallel exit requests.",
+    "before": "They can create exits up to the stock they can see. They can also add entries to create stock, and each exit is audit-logged.",
+    "gain": "Two parallel exits can both pass the stock check against the same stale stock figure. This oversells without the Admin override and without a stock_override audit line.",
+    "preconditions": "A clerk or accountant role, and two requests in the same small time window.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-d9a56c3c12",
+   "file": "backend/app/auth/deps.py",
+   "line": 41,
+   "category": "insufficient-session-expiration",
+   "cwe": "CWE-613",
+   "title": "Session tokens cannot be revoked: a cookie stays valid after logout until it expires (up to 30 days)",
+   "severity": "low",
+   "confidence": "high",
+   "attacker": "A party that got a victim's session cookie (shared or public computer, a copied browser profile, or a leaked request log) after the victim signed out",
+   "path": "stolen session cookie -> deps.py:40 unsign checks only the HMAC -> deps.py:41 checks only exp -> deps.py:44 checks only the password version -> request is authenticated; logout at routers/auth.py:124-128 only deletes the cookie in the victim's browser",
+   "missing_control": "Tokens hold no session id or server-side state that logout can invalidate, so current_user accepts any signed token that has not expired.",
+   "impact": "The holder of the cookie keeps the victim's access after the victim logs out, for up to 12 hours (30 days with remember_me), unless the victim changes their password.",
+   "fix": "Add a per-user session generation counter (or a server-side session id table) to the token and to current_user, and increment it or delete the session in logout.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "current_user checks only the HMAC, exp, and the pv password version. Logout only deletes the cookie in the victim's browser, and no server-side state exists that logout could invalidate.",
+    "evidence": "backend/app/auth/deps.py:38-47; backend/app/routers/auth.py:124-128; backend/app/routers/auth.py:21-22",
+    "input_controller": "A party that already holds a copy of a victim's httpOnly session cookie.",
+    "before": "With the stolen cookie, they already have the victim's full access until the victim logs out or changes their password.",
+    "gain": "The access continues after the victim logs out, until the token expires: up to 12 h, or 30 days with remember_me. Only a password change revokes it.",
+    "preconditions": "The session cookie was already stolen or copied, which is a strong precondition.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-2f3159a9ab",
+   "file": "backend/app/auth/ratelimit.py",
+   "line": 44,
+   "category": "rate-limit-bypass",
+   "cwe": "CWE-307",
+   "title": "A client can empty its own login rate-limit bucket by filling the key table with new usernames",
+   "severity": "low",
+   "confidence": "high",
+   "attacker": "An unauthenticated remote client that sends POST /api/auth/login with a username and password of its choice",
+   "path": "POST /api/auth/login body.username -> routers/auth.py:99 _rate_key -> ratelimit.py:46 adds one key for each new username -> when the table holds max_keys (10,000) live keys, ratelimit.py:44-45 deletes the oldest key in insertion order, which is the target account's bucket that the attacker created first -> the attacker gets 5 new guesses against the target",
+   "missing_control": "When the table is full of live keys, it evicts the oldest bucket, even one that is blocked, so a client can reset its own limit. It should refuse new keys, or the client, instead of forgetting counted attempts.",
+   "impact": "The limit of 5 guesses per 15 minutes per (username, IP) becomes 5 guesses per about 10,000 junk requests. That allows much faster online guessing of another user's password than the design intends.",
+   "fix": "Do not evict live buckets that are at or over max_attempts. When the table is full of live keys, refuse the attempt (return a wait), or add a coarser per-IP bucket that the junk usernames also count against.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "When 10,000 live keys exist, attempt() deletes the oldest key in insertion order, whether or not that bucket is blocked. A client can therefore reset its own counted attempts by filling the table. The throughput gain is bounded by the server's cost per request.",
+    "evidence": "backend/app/auth/ratelimit.py:41-46",
+    "input_controller": "An anonymous remote client that sends POST /api/auth/login with usernames of its choice.",
+    "before": "Without the defect, one IP gets 5 guesses per 15 minutes against a target username. Each request costs one Argon2 verification.",
+    "gain": "After about 10,000 junk-username requests, the oldest bucket (the target's) is evicted, which gives 5 new guesses. Each junk request also costs an Argon2 burn and writes an audit row. On a 1 vCPU VM this speeds up guessing only modestly, and it can also evict other users' buckets.",
+    "preconditions": "The attacker sends about 10,000 requests per 5 extra guesses, and the target's bucket is the oldest key in the table.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-5827df76e8",
+   "file": "backend/app/routers/auth.py",
+   "line": 64,
+   "category": "missing-rate-limit",
+   "cwe": "CWE-307",
+   "title": "Login rate limit is keyed per (username, client IP), so rotating source addresses gives unlimited password guesses and unlimited audit rows",
+   "severity": "low",
+   "confidence": "high",
+   "attacker": "An unauthenticated remote party who controls many source addresses, for example an IPv6 /64 or a botnet, and sends POST /api/auth/login.",
+   "path": "login body.username -> _rate_key(scope, username.lower(), request.client.host) (auth.py:63-64) -> rate_limiter.attempt counts per exact key (ratelimit.py:34-47) -> verify_password (auth.py:108). Each failure commits a login_failed audit row (auth.py:110-111).",
+   "missing_control": "The limit is only per username per exact IP. There is no per-account limit across IPs and no per-IP or global limit across usernames, which also leaves failed-login audit writes unbounded.",
+   "impact": "Online brute force against a known account such as an admin is not bounded by the 5-per-15-minute limit. An attacker can also fill the audit_log table with unauthenticated rows.",
+   "fix": "Add a per-username limit that ignores the IP, or limit by IPv6 /64 prefix, and add a per-IP limit across usernames before the password check and the audit write.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "This is the same keying as F-0a77c2d2ee: the key is (scope, username, IP), with no per-account or global limit, and every failure commits a login_failed audit row. It mostly duplicates that finding, so it is rated lower here.",
+    "evidence": "backend/app/routers/auth.py:63-64; backend/app/routers/auth.py:99-112; backend/app/auth/ratelimit.py:34-47",
+    "input_controller": "An anonymous remote client that controls many source addresses.",
+    "before": "Without the defect, each source IP gets 5 guesses per 15 minutes per username. Each failed login writes one audit row.",
+    "gain": "Guessing across rotated IPs is not bounded per account, which duplicates F-0a77c2d2ee. One IP can also try unlimited distinct usernames, and each failure commits an unauthenticated login_failed audit row, so audit_log grows at the rate the server's Argon2 cost allows.",
+    "preconditions": "Many source IPs for the brute force. For audit growth, sustained traffic is enough.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-f1d4d4937c",
+   "file": "backend/app/routers/auth.py",
+   "line": 110,
+   "category": "business-logic",
+   "cwe": "CWE-840",
+   "title": "A failed login for an existing user writes an audit line owned by that user, which makes the account undeletable",
+   "severity": "low",
+   "confidence": "high",
+   "attacker": "An unauthenticated remote party who knows or guesses a username, for example one the admin has just created.",
+   "path": "POST /api/auth/login with a wrong password -> record(db, user, 'login_failed', ...) sets AuditLog.user_id to the victim's id (auth.py:110, audit.py:18). delete_user then refuses because _has_activity finds an audit line (users.py:102-107, users.py:168-169).",
+   "missing_control": "Failed-login lines are attributed to the target account through user_id, the same column that delete_user treats as activity by that user.",
+   "impact": "With one request, an outsider can stop the Admin from deleting an account, for example one created by mistake. The account then stays in the system with its password.",
+   "fix": "Store failed-login lines with user_id=None and keep the target id in record_id or new_values, or have _has_activity ignore login_failed lines.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "The failed login calls record(db, user, 'login_failed', ...), which stores user_id as the target's id. delete_user refuses any user whose id appears in AuditLog.user_id. The impact is minor because the Admin can neutralise the account with reset-password.",
+    "evidence": "backend/app/routers/auth.py:109-111; backend/app/audit.py:18; backend/app/routers/users.py:102-107; backend/app/routers/users.py:168-169",
+    "input_controller": "An anonymous remote client that knows a username.",
+    "before": "The client can send failed logins that are audit-logged. Also, any user who ever signed in successfully already has a 'login' audit line, so that user cannot be deleted anyway.",
+    "gain": "With one request, the attacker can make an account that has never signed in undeletable by the Admin. The Admin can still reset its password or change its role.",
+    "preconditions": "The attacker knows the username of an account that has never signed in and has no other activity.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-3a286ae5da",
+   "file": "backend/app/routers/auth.py",
+   "line": 127,
+   "category": "session-invalidation",
+   "cwe": "CWE-613",
+   "title": "Logout only deletes the cookie; the stateless session token stays valid until it expires (up to 30 days)",
+   "severity": "low",
+   "confidence": "high",
+   "attacker": "A party who got a copy of a victim's session cookie, for example from a shared machine, a proxy log or malware, before the victim signed out.",
+   "path": "POST /api/auth/logout only calls response.delete_cookie (auth.py:127). current_user accepts any token with a valid HMAC, exp and pv (deps.py:40-47), and pv changes only with the password hash (deps.py:22-24).",
+   "missing_control": "Logout does not revoke the token on the server: there is no session id or denylist, and no per-user session version is bumped on logout.",
+   "impact": "A captured session, including a 30-day remember-me token (auth.py:22), still works after the user signs out. The user's only way to revoke it is to change their password.",
+   "fix": "Store a per-user session counter, include it in the token, and increment it on logout, or keep a server-side session id that logout deletes.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "Logout only calls response.delete_cookie. current_user accepts any token with a valid HMAC, an exp that has not passed, and the current pv, so no server-side revocation exists. This is a duplicate of F-d9a56c3c12.",
+    "evidence": "backend/app/routers/auth.py:124-128; backend/app/auth/deps.py:38-47",
+    "input_controller": "A party that already holds a copy of a victim's session cookie.",
+    "before": "With the cookie, they already have the victim's access until the victim logs out or changes their password.",
+    "gain": "The access continues after logout until exp: 12 h, or 30 days with remember me. This duplicates F-d9a56c3c12.",
+    "preconditions": "The session cookie was already stolen.",
+    "blast_radius": "other-users"
+   }
+  },
+  {
+   "id": "F-3c70a4e70b",
+   "file": "backend/app/routers/auth.py",
+   "line": 156,
+   "category": "missing-audit",
+   "cwe": "CWE-778",
+   "title": "Self-service password change is not written to the audit log",
+   "severity": "low",
+   "confidence": "high",
+   "attacker": "A party who holds a user's session and current password, for example a coworker who learned it. They change the password to lock the owner out.",
+   "path": "POST /api/auth/change-password -> user.password_hash = hash_password(new) (auth.py:156) -> db.commit() (auth.py:158), with no record() call. The admin sibling reset_password does log (users.py:158).",
+   "missing_control": "There is no record(db, user, 'change_password', 'user', user.id) call. audit.py:1 says every sensitive action calls record().",
+   "impact": "An account takeover by password change, and the logout of every other session that it causes, leaves no trace in the audit log.",
+   "fix": "Call record(db, user, 'change_password', 'user', user.id) before db.commit() at auth.py:158.",
+   "first_seen": "878babf1449ea2efa29e5fd61340559bcc2f0171",
+   "check": {
+    "verdict": "confirmed",
+    "severity": "low",
+    "reason": "change_password sets password_hash and commits without calling record(). The Admin reset_password path does log. audit.py:1 states that every sensitive action calls record().",
+    "evidence": "backend/app/routers/auth.py:156-158; backend/app/routers/users.py:158; backend/app/audit.py:1",
+    "input_controller": "A signed-in user, or a party that holds that user's session and current password.",
+    "before": "That party can already act as the user, and the user's other actions (and the login itself) are audit-logged.",
+    "gain": "A self-service password change, which logs out the owner's other sessions, leaves no audit line.",
+    "preconditions": "The party holds a valid session and the current password.",
+    "blast_radius": "other-users"
+   }
+  }
+ ]
+}
