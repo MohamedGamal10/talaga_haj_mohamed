@@ -516,3 +516,17 @@ def test_timestamps_are_written_like_the_legacy_ones(client):
     assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}", last_login)  # naive UTC, like legacy rows
     from datetime import UTC
     assert abs(datetime.fromisoformat(last_login).replace(tzinfo=UTC) - datetime.now(UTC)) < timedelta(minutes=1)
+
+
+# --- usernames ignore letter case ---------------------------------------------------------------
+
+def test_sign_in_works_with_any_letter_case(client):
+    assert login(client, {"username": "CLERK", "password": CLERK["password"]}).status_code == 200
+    assert login(client, {"username": " Clerk ", "password": CLERK["password"]}).status_code == 200
+
+
+def test_a_success_of_another_account_does_not_clear_failures(client):
+    fail(client, 4, "clerk")
+    assert login(client, ADMIN).status_code == 200
+    assert fail(client, 1, "clerk") == [401]
+    assert login(client, CLERK).status_code == 429

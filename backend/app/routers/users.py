@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from app.audit import record
 from app.auth.deps import DbSession, protected_router
 from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
+from app.auth.ratelimit import normalize_username
 from app.common import Page, get_or_404, used_by
 from app.errors import (IN_USE_USER, LAST_ADMIN, NAME_REQUIRED, PASSWORD_TOO_LONG, PASSWORD_TOO_SHORT, USERNAME_REQUIRED,
                         USERNAME_TAKEN, AppError)
@@ -88,9 +89,10 @@ def _snapshot(user: User) -> dict:
 
 
 def _username_taken(db, username: str, except_id: int | None = None) -> bool:
-    query = select(exists().where(User.username == username))
+    same = func.lower(User.username) == normalize_username(username)  # letter case does not make a new name
+    query = select(exists().where(same))
     if except_id is not None:
-        query = select(exists().where(User.username == username, User.id != except_id))
+        query = select(exists().where(same, User.id != except_id))
     return bool(db.scalar(query))
 
 
@@ -144,7 +146,11 @@ def edit_user(user_id: int, data: UserEdit, db: DbSession,
     old = _snapshot(row)
     row.full_name, row.username, row.role = data.full_name, data.username, data.role
     record(db, admin, "update", "user", row.id, old=old, new=_snapshot(row))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise AppError(409, *USERNAME_TAKEN) from None
     return UserOut.model_validate(row)
 
 

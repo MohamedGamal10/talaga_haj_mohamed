@@ -12,6 +12,7 @@ from collections.abc import Callable, Sequence
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 
+from app.auth.ratelimit import normalize_username
 from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.config import Settings
 from app.db import make_engine, make_sessionmaker
@@ -71,7 +72,7 @@ def cmd_create_admin(settings: Settings, args: argparse.Namespace) -> int:
         with make_sessionmaker(engine)() as db:
             try:
                 admins = db.scalar(select(func.count()).select_from(User).where(User.role == "admin"))
-                taken = db.scalar(select(func.count()).select_from(User).where(User.username == username))
+                taken = db.scalar(select(func.count()).select_from(User).where(func.lower(User.username) == normalize_username(username)))
             except OperationalError as exc:
                 raise RuntimeError("the database is not set up yet; run the migrate command first") from exc
             if admins and not args.force:
