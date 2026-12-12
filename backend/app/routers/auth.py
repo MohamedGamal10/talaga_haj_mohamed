@@ -4,9 +4,11 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy import func
 from pydantic import BaseModel, Field
 
 from app.audit import record
+from app.auth.ratelimit import keys_for, normalize_username
 from app.auth.cookies import CSRF_COOKIE, SESSION_COOKIE
 from app.auth.deps import DbSession, current_user, password_version
 from app.auth.passwords import (MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, burn_time, hash_password,
@@ -60,8 +62,8 @@ def _user_out(user: User) -> UserOut:
                    must_change_password=user.must_change_password)
 
 
-def _rate_key(request: Request, scope: str, username: str) -> tuple[str, str, str]:
-    return (scope, username.lower(), request.client.host if request.client else "")
+def _rate_keys(request: Request, scope: str, username: str):
+    return keys_for(scope, username, request.client.host if request.client else "")
 
 
 def _cookie_args(settings: Settings) -> dict:
@@ -96,21 +98,21 @@ def csrf(request: Request, response: Response) -> dict[str, str]:
 def login(body: LoginIn, request: Request, response: Response, db: DbSession) -> LoginOut:
     state = request.app.state
     username = body.username.strip()
-    key = _rate_key(request, "login", username)
-    wait = state.rate_limiter.attempt(key)  # counted up front, cleared on success
+    keys = _rate_keys(request, "login", username)
+    wait = state.rate_limiter.attempt(keys)  # counted up front, cleared on success
     if wait:  # refused even when the password is right: guessing must not get a free last try
         raise too_many_attempts(wait)
-    user = db.query(User).filter(User.username == username).one_or_none()
+    user = db.query(User).filter(func.lower(User.username) == normalize_username(username)).one_or_none()
     if user is None:
         burn_time()
         ok = False
     else:
         ok = verify_password(user.password_hash, body.password)
     if not ok or user is None:
-        record(db, user, "login_failed", "user", user.id if user else None, new={"username": username})
+        record(db, None, "login_failed", "user", None, new={"username": username})  # no owner: it must not pin the account
         db.commit()  # the failure is logged even though the request ends in an error
         raise AppError(401, "invalid_credentials", "اسم المستخدم أو كلمة المرور غير صحيحة")
-    state.rate_limiter.clear(key)
+    state.rate_limiter.succeed(keys[0], keys[1:])
     user.last_login = utcnow()
     record(db, user, "login", "user", user.id, new={"username": user.username})
     db.commit()
@@ -135,13 +137,13 @@ def me(user: Annotated[User, Depends(current_user)]) -> UserOut:
 def change_password(body: ChangePasswordIn, request: Request, response: Response, db: DbSession,
                     user: Annotated[User, Depends(current_user)]) -> UserOut:
     state = request.app.state
-    key = _rate_key(request, "change-password", user.username)
-    wait = state.rate_limiter.attempt(key)
+    keys = _rate_keys(request, "change-password", user.username)
+    wait = state.rate_limiter.attempt(keys)
     if wait:
         raise too_many_attempts(wait)
     if not verify_password(user.password_hash, body.current_password):
         raise AppError(422, "invalid_current_password", "كلمة المرور الحالية غير صحيحة")
-    state.rate_limiter.clear(key)
+    state.rate_limiter.succeed(keys[0], keys[1:])
     new = body.new_password
     if len(new) < MIN_PASSWORD_LENGTH:
         raise AppError(422, "password_too_short",

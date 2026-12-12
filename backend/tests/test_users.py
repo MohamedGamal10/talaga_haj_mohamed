@@ -192,3 +192,24 @@ def test_changes_are_audited_without_password_hashes(client):
     for secret in ("argon2", "password_hash", "brand-new-pass-9", "first-password-1"):
         assert secret not in blob
     assert json.loads(rows[1][2])["role"] == "accountant" and json.loads(rows[1][3])["role"] == "clerk"
+
+
+def test_a_case_variant_of_a_username_is_taken(client):
+    login_as(client, "admin")
+    new_user(client, username="Boss")
+    r = new_user(client, username="bOSS")
+    assert r.status_code == 409 and r.json()["code"] == "username_taken"
+    other = new_user(client, username="someone").json()
+    r = call(client, "PUT", f"/api/users/{other['id']}", {"full_name": "x", "username": "BOSS", "role": "clerk"})
+    assert r.status_code == 409 and r.json()["code"] == "username_taken"
+    r = call(client, "PUT", f"/api/users/{other['id']}", {"full_name": "x", "username": "SomeOne", "role": "clerk"})
+    assert r.status_code == 200  # a user may change the case of their own name
+
+
+def test_a_user_with_only_failed_sign_ins_can_be_deleted(client):
+    login_as(client, "admin")
+    uid = new_user(client, username="target").json()["id"]
+    login_c = client.__class__(client.app)
+    call(login_c, "POST", "/api/auth/login", {"username": "target", "password": "wrong-password-1"})
+    assert sql(client, "select count(*) from audit_log where new_values like '%target%' and action='login_failed'") == [(1,)]
+    assert call(client, "DELETE", f"/api/users/{uid}").status_code == 204
