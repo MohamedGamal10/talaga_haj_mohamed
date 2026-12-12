@@ -133,3 +133,7 @@ def migrate(settings: Settings) -> MigrationResult:
         where = f" Restore from the backup {backup}." if backup else ""
         raise MigrationError(f"{exc}{where}") from exc
     return MigrationResult(before, head, backup, fresh=before is None and not legacy_tables)
+
+
+def downgrade(database_url: str, revision: str) -> None:
+    command.downgrade(alembic_config(database_url), revision)
