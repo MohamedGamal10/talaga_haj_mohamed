@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 
 from app.audit import record
 from app.auth.deps import DbSession, protected_router
-from app.common import Chamber, Page, Sacks, Weight, check_references, get_or_404
+from app.common import Chamber, Page, Sacks, Weight, check_references, check_version, get_or_404
 from app.models import Entry, User
 from app.permissions import ensure, require
 from app.stock import check_entry_change, log_entry_override
@@ -35,6 +35,10 @@ class EntryIn(BaseModel):
         return (v.strip() or None) if v else None
 
 
+class EntryEdit(EntryIn):
+    version: int  # the version the user loaded (ADR 0004)
+
+
 class EntryOut(BaseModel):
     """No money or stock fields exist on an Entry, so every role gets the same shape."""
     model_config = ConfigDict(from_attributes=True)
@@ -48,6 +52,7 @@ class EntryOut(BaseModel):
     date: date
     notes: str | None
     uuid: str
+    version: int
     created_by: int | None
     updated_at: datetime
     source: str
@@ -55,7 +60,7 @@ class EntryOut(BaseModel):
 
 
 def _snapshot(row: Entry) -> dict:
-    return EntryOut.model_validate(row).model_dump(mode="json", exclude={"warnings"})
+    return EntryOut.model_validate(row).model_dump(mode="json", exclude={"warnings", "version"})
 
 
 @router.get("")
@@ -92,12 +97,13 @@ def add_entry(data: EntryIn, db: DbSession, user: A[User, Depends(require("add",
 
 
 @router.put("/{entry_id}")
-def edit_entry(entry_id: int, data: EntryIn, db: DbSession,
+def edit_entry(entry_id: int, data: EntryEdit, db: DbSession,
                user: A[User, Depends(require("edit", "entry"))]) -> EntryOut:
     row = get_or_404(db, Entry, entry_id)
     ensure(user, "edit", "entry", row)
+    check_version(row, data.version)
     check_references(db, seller_id=data.seller_id, potato_type_id=data.potato_type_id)
-    fields = data.model_dump(exclude={"override_stock"})
+    fields = data.model_dump(exclude={"override_stock", "version"})
     warnings, overridden = check_entry_change(db, user, row, new=fields, override_stock=data.override_stock)
     old = _snapshot(row)
     for key, value in fields.items():
