@@ -103,16 +103,14 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession) ->
     user = db.query(User).filter(User.username == username).one_or_none()
     if user is None:
         burn_time()
-        ok, new_hash = False, None
+        ok = False
     else:
-        ok, new_hash = verify_password(user.password_hash, body.password)
+        ok = verify_password(user.password_hash, body.password)
     if not ok or user is None:
         record(db, user, "login_failed", "user", user.id if user else None, new={"username": username})
         db.commit()  # the failure is logged even though the request ends in an error
         raise AppError(401, "invalid_credentials", "اسم المستخدم أو كلمة المرور غير صحيحة")
     state.rate_limiter.clear(key)
-    if new_hash:
-        user.password_hash = new_hash
     user.last_login = utcnow()
     record(db, user, "login", "user", user.id, new={"username": user.username})
     db.commit()
@@ -141,7 +139,7 @@ def change_password(body: ChangePasswordIn, request: Request, response: Response
     wait = state.rate_limiter.attempt(key)
     if wait:
         raise too_many_attempts(wait)
-    if not verify_password(user.password_hash, body.current_password)[0]:
+    if not verify_password(user.password_hash, body.current_password):
         raise AppError(422, "invalid_current_password", "كلمة المرور الحالية غير صحيحة")
     state.rate_limiter.clear(key)
     new = body.new_password
