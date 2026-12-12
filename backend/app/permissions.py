@@ -59,7 +59,7 @@ RULES: dict[str, dict[str, dict[str, Grant]]] = {
     "seller": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
     "buyer": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
     "potato_type": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
-    "entry": {ADMIN: _ALL, ACCOUNTANT: {"view": True, "add": True, "edit": True},
+    "entry": {ADMIN: {**_ALL, "override_stock": True}, ACCOUNTANT: {"view": True, "add": True, "edit": True},
               CLERK: {"view": True, "add": True, "edit": own_record, "delete": own_record}},
     "exit": {ADMIN: {**_ALL, "price": True, "override_stock": True, "review": True},
              ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True, "review": True},

@@ -123,3 +123,80 @@ def test_filters_on_edge_cases(client):
     assert ids(client, "potato_type_id=2") == [5, 4, 3]
     assert ids(client, "chamber_number=2") == [4, 3, 7]
     assert ids(client, "seller_id=1&chamber_number=2") == [7]
+
+
+# --- Stock rule on entry changes (hardening 08) ---------------------------------------------------
+def _place_with_exit(client, entry_weight=1000.0, sold=800.0, sacks=100, sold_sacks=10):
+    """A fresh seller x type x chamber 77 holding one entry, with one exit sold from it."""
+    login_as(client, "admin")
+    e = call(client, "POST", "/api/entries", body(weight=entry_weight, sacks_count=sacks, chamber_number=77)).json()
+    x = call(client, "POST", "/api/exits", {"buyer_id": 1, "seller_id": 1, "potato_type_id": 1, "weight": sold,
+                                            "sacks_count": sold_sacks, "chamber_number": 77, "date": "2026-02-01",
+                                            "price_per_unit": "5"})
+    assert x.status_code == 201, x.text
+    return e["id"]
+
+
+def _put(client, eid, **over):
+    return call(client, "PUT", f"/api/entries/{eid}", body(chamber_number=77, **over))
+
+
+@pytest.mark.parametrize("role", ["clerk", "accountant", "admin"])
+def test_lowering_entry_below_sold_is_refused(client, role):
+    eid = _place_with_exit(client)
+    if role == "clerk":
+        login_as(client, "clerk")
+        eid = call(client, "POST", "/api/entries", body(weight=1000, chamber_number=88)).json()["id"]
+        call(client, "POST", "/api/exits", {"buyer_id": 1, "seller_id": 1, "potato_type_id": 1, "weight": 800,
+                                            "sacks_count": 10, "chamber_number": 88, "date": "2026-02-01"})
+        r = call(client, "PUT", f"/api/entries/{eid}", body(weight=500, chamber_number=88))
+    else:
+        login_as(client, role)
+        r = _put(client, eid, weight=500)
+    assert r.status_code == 409 and r.json()["code"] == "insufficient_stock"
+    if role == "clerk":
+        assert "available_weight" not in r.json() and "available_sacks" not in r.json()
+    else:
+        assert r.json()["available_weight"] == 200
+
+
+def test_admin_override_lowers_entry_and_logs(client):
+    eid = _place_with_exit(client)
+    r = _put(client, eid, weight=500, override_stock=True)
+    assert r.status_code == 200, r.text
+    assert sql(client, "SELECT count(*) FROM audit_log WHERE action='stock_override' AND record_type='entry' AND record_id=?",
+               (eid,))[0][0] == 1
+
+
+def test_override_is_admin_only(client):
+    eid = _place_with_exit(client)
+    login_as(client, "accountant")
+    assert _put(client, eid, weight=500, override_stock=True).status_code == 403
+
+
+def test_moving_entry_is_checked_against_the_place_it_leaves(client):
+    eid = _place_with_exit(client)
+    login_as(client, "accountant")
+    for over in ({"chamber_number": 78}, {"seller_id": 2}, {"potato_type_id": 2}):
+        data = body(chamber_number=77) | over
+        assert call(client, "PUT", f"/api/entries/{eid}", data).status_code == 409, over
+
+
+def test_deleting_entry_that_exits_depend_on(client):
+    eid = _place_with_exit(client)
+    assert call(client, "DELETE", f"/api/entries/{eid}").status_code == 409
+    assert call(client, "DELETE", f"/api/entries/{eid}?override_stock=true").status_code == 204
+    assert sql(client, "SELECT count(*) FROM audit_log WHERE action='stock_override' AND record_id=?", (eid,))[0][0] == 1
+
+
+def test_sacks_only_shortfall_warns(client):
+    eid = _place_with_exit(client, sacks=100, sold_sacks=90)
+    r = _put(client, eid, weight=900, sacks_count=50)
+    assert r.status_code == 200 and r.json()["warnings"]
+
+
+def test_changes_that_keep_stock_non_negative_work(client):
+    eid = _place_with_exit(client)
+    assert _put(client, eid, weight=900).json()["warnings"] == []
+    assert _put(client, eid, weight=5000).status_code == 200
+    assert _put(client, eid, weight=900, notes="x").status_code == 200
