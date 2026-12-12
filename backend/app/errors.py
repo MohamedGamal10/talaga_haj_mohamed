@@ -68,6 +68,7 @@ UNKNOWN_POTATO_TYPE = ("unknown_reference", "نوع البطاطس غير موج
 
 # Exits
 INSUFFICIENT_STOCK = ("insufficient_stock", "الكمية المطلوبة أكبر من المخزون المتاح")
+INSUFFICIENT_STOCK_ENTRY = ("insufficient_stock", "لا يمكن إتمام هذا التغيير لأن الكميات المباعة من هذا المكان ستصبح أكبر من المخزون")
 STOCK_SACKS_WARNING = "عدد الشكاير أكبر من المتاح في المخزون"
 PRICE_REQUIRED = ("price_required", "السعر مطلوب")
 
