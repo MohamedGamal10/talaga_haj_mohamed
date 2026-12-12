@@ -10,7 +10,7 @@ from pydantic import AfterValidator, BaseModel
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
-from app.errors import (CHAMBER_POSITIVE, NOT_FOUND, PRICE_POSITIVE, SACKS_POSITIVE, UNKNOWN_BUYER, UNKNOWN_POTATO_TYPE,
+from app.errors import (CHAMBER_POSITIVE, NOT_FOUND, PRICE_POSITIVE, SACKS_POSITIVE, STALE_VERSION, UNKNOWN_BUYER, UNKNOWN_POTATO_TYPE,
                         UNKNOWN_SELLER, WEIGHT_POSITIVE, AppError)
 from app.models import Buyer, PotatoType, Seller
 
@@ -78,3 +78,11 @@ def used_by(column_name: str, models: tuple[type[Any], ...]) -> Callable[[Sessio
         return any(db.scalar(select(exists().where(getattr(model, column_name) == record_id))) for model in models)
 
     return check
+
+
+def check_version(row: Any, version: int) -> None:
+    """Refuse (409 stale_version) an edit, price or confirm made on an out-of-date copy of the record
+    (ADR 0004), then bump the version. Call it after the write lock is held, before any change."""
+    if row.version != version:
+        raise AppError(409, *STALE_VERSION)
+    row.version = version + 1

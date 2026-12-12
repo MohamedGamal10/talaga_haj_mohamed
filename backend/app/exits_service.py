@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.audit import record
-from app.common import check_references
+from app.common import check_references, check_version
 from app.errors import FORBIDDEN, INSUFFICIENT_STOCK, NOT_IN_QUEUE, PRICE_REQUIRED, STOCK_SACKS_WARNING, AppError
 from app.models import QUEUED, AuditLog, Exit, ReviewStatus, User
 from app.permissions import RULES, can
@@ -134,7 +134,8 @@ def create_exit(db: Session, user: User, data: ExitData, *, override_stock: bool
     return Outcome(row, warnings)
 
 
-def update_exit(db: Session, user: User, row: Exit, data: ExitData, *, override_stock: bool = False) -> Outcome:
+def update_exit(db: Session, user: User, row: Exit, data: ExitData, version: int, *, override_stock: bool = False) -> Outcome:
+    check_version(row, version)
     check_references(db, seller_id=data.seller_id, buyer_id=data.buyer_id, potato_type_id=data.potato_type_id)
     pricing = resolve_pricing(user, data, row)
     warnings, overridden = check_stock(db, user, data, exclude_exit_id=row.id, override_stock=override_stock)
@@ -168,8 +169,9 @@ REVIEW_ACTIONS = ("price", "confirm", "reviewed_by_edit", "update")
 _MONEY = {"price_per_unit", "total_price"}
 
 
-def price_exit(db: Session, user: User, row: Exit, price_per_unit: Decimal) -> Exit:
+def price_exit(db: Session, user: User, row: Exit, price_per_unit: Decimal, version: int) -> Exit:
     """The Accountant prices a queued exit: sets the price, computes the total, leaves the queue."""
+    check_version(row, version)
     if row.review_status not in QUEUED:
         raise AppError(409, *NOT_IN_QUEUE)
     old = snapshot(row)
@@ -181,8 +183,9 @@ def price_exit(db: Session, user: User, row: Exit, price_per_unit: Decimal) -> E
     return row
 
 
-def confirm_exit(db: Session, user: User, row: Exit) -> Exit:
+def confirm_exit(db: Session, user: User, row: Exit, version: int) -> Exit:
     """The Accountant accepts an edited exit as it is (price per kg kept): it leaves the queue."""
+    check_version(row, version)
     if row.review_status not in QUEUED:
         raise AppError(409, *NOT_IN_QUEUE)
     if row.price_per_unit is None:

@@ -45,10 +45,18 @@ class ExitIn(BaseModel):
         return ExitData(**self.model_dump(exclude={"override_stock"}))
 
 
+class ExitEdit(ExitIn):
+    version: int  # the version the user loaded (ADR 0004)
+
+    def data(self) -> ExitData:
+        return ExitData(**self.model_dump(exclude={"override_stock", "version"}))
+
+
 class ExitClerkOut(BaseModel):
     """What a clerk sees (ticket #10 uses it): no price, no total, no stock."""
     model_config = ConfigDict(from_attributes=True)
     id: int
+    version: int
     buyer_id: int
     buyer_name: str
     seller_id: int
@@ -128,6 +136,11 @@ def list_exits(db: DbSession, user: A[User, Depends(require("view", "exit"))],
 
 class PriceIn(BaseModel):
     price_per_unit: Price
+    version: int
+
+
+class ConfirmIn(BaseModel):
+    version: int
 
 
 @queue_router.get("")
@@ -149,14 +162,14 @@ def review_queue_count(db: DbSession, _user: A[User, Depends(require("review", "
 @router.post("/{exit_id}/price")
 def price_queued_exit(exit_id: int, data: PriceIn, db: DbSession,
                       user: A[User, Depends(require("review", "exit"))]) -> dict[str, Any]:
-    price_exit(db, user, get_or_404(db, Exit, exit_id), data.price_per_unit)
+    price_exit(db, user, get_or_404(db, Exit, exit_id), data.price_per_unit, data.version)
     db.commit()
     return _one(db, user, exit_id)
 
 
 @router.post("/{exit_id}/confirm")
-def confirm_queued_exit(exit_id: int, db: DbSession, user: A[User, Depends(require("review", "exit"))]) -> dict[str, Any]:
-    confirm_exit(db, user, get_or_404(db, Exit, exit_id))
+def confirm_queued_exit(exit_id: int, data: ConfirmIn, db: DbSession, user: A[User, Depends(require("review", "exit"))]) -> dict[str, Any]:
+    confirm_exit(db, user, get_or_404(db, Exit, exit_id), data.version)
     db.commit()
     return _one(db, user, exit_id)
 
@@ -174,11 +187,11 @@ def add_exit(data: ExitIn, db: DbSession, user: A[User, Depends(require("add", "
 
 
 @router.put("/{exit_id}")
-def edit_exit(exit_id: int, data: ExitIn, db: DbSession,
+def edit_exit(exit_id: int, data: ExitEdit, db: DbSession,
               user: A[User, Depends(require("edit", "exit"))]) -> dict[str, Any]:
     row = get_or_404(db, Exit, exit_id)
     ensure(user, "edit", "exit", row)
-    outcome = update_exit(db, user, row, data.data(), override_stock=data.override_stock)
+    outcome = update_exit(db, user, row, data.data(), data.version, override_stock=data.override_stock)
     db.commit()
     return _one(db, user, exit_id, outcome.warnings)
 
