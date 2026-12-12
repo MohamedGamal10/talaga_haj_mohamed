@@ -4,13 +4,13 @@ Password hashes are never returned and never written to the audit log."""
 from datetime import datetime
 from typing import Annotated as A
 
-from fastapi import Depends, Query, Response
+from fastapi import Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import exists, func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.audit import record
-from app.auth.deps import DbSession, protected_router
+from app.auth.deps import DbSession, end_sessions, now_of, protected_router
 from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.auth.ratelimit import normalize_username
 from app.common import Page, get_or_404, used_by
@@ -155,12 +155,13 @@ def edit_user(user_id: int, data: UserEdit, db: DbSession,
 
 
 @router.post("/{user_id}/reset-password", status_code=204)
-def reset_password(user_id: int, data: ResetPassword, db: DbSession,
+def reset_password(user_id: int, data: ResetPassword, request: Request, db: DbSession,
                    admin: A[User, Depends(require("edit", "user"))]) -> Response:
     row = get_or_404(db, User, user_id)
     old = _snapshot(row)
     row.password_hash = hash_password(data.new_password)
     row.must_change_password = True
+    end_sessions(db, row.id, now_of(request))  # whoever had the account is signed out everywhere
     record(db, admin, "reset_password", "user", row.id, old=old, new=_snapshot(row))
     db.commit()
     return Response(status_code=204)

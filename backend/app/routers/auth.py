@@ -1,6 +1,8 @@
 """Sign in, sign out, who am I, change my password, and the CSRF token."""
 from __future__ import annotations
 
+import secrets
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -10,13 +12,13 @@ from pydantic import BaseModel, Field
 from app.audit import record
 from app.auth.ratelimit import keys_for, normalize_username
 from app.auth.cookies import CSRF_COOKIE, SESSION_COOKIE
-from app.auth.deps import DbSession, current_user, password_version
+from app.auth.deps import DbSession, current_user, end_sessions, now_of
 from app.auth.passwords import (MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, burn_time, hash_password,
                                 verify_password)
-from app.auth.tokens import new_csrf_token, sign
+from app.auth.tokens import new_csrf_token, sign, unsign
 from app.config import Settings
 from app.errors import AppError, too_many_attempts
-from app.models import User, utcnow
+from app.models import User, UserSession, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -70,12 +72,20 @@ def _cookie_args(settings: Settings) -> dict:
     return {"httponly": True, "samesite": "lax", "secure": settings.cookie_secure, "path": "/"}
 
 
-def _start_session(request: Request, response: Response, user: User, remember: bool) -> None:
+def _start_session(request: Request, response: Response, db: DbSession, user: User, remember: bool) -> None:
+    """Stores a Session row (added to the caller's transaction) and sets the cookie that carries its id.
+    Also cleans up: this user's ended and expired Sessions, and everyone's expired for more than a day."""
     settings: Settings = request.app.state.settings
+    now = now_of(request)
     lifetime = REMEMBER_SECONDS if remember else SESSION_SECONDS
-    token = sign(settings.secret_key, "session", {
-        "uid": user.id, "pv": password_version(user.password_hash),
-        "exp": int(request.app.state.clock()) + lifetime, "rem": remember})
+    db.query(UserSession).filter(UserSession.user_id == user.id,
+                                 (UserSession.ended_at.is_not(None)) | (UserSession.expires_at <= now)
+                                 ).delete(synchronize_session=False)
+    db.query(UserSession).filter(UserSession.expires_at <= now - timedelta(days=1)).delete(synchronize_session=False)
+    sid = secrets.token_urlsafe(32)
+    db.add(UserSession(id=sid, user_id=user.id, created_at=now, last_seen_at=now,
+                       expires_at=now + timedelta(seconds=lifetime)))
+    token = sign(settings.secret_key, "session", {"sid": sid})
     # remember me: a persistent cookie; otherwise a browser-session cookie (no max-age)
     response.set_cookie(SESSION_COOKIE, token, max_age=lifetime if remember else None, **_cookie_args(settings))
 
@@ -115,15 +125,23 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession) ->
     state.rate_limiter.succeed(keys[0], keys[1:])
     user.last_login = utcnow()
     record(db, user, "login", "user", user.id, new={"username": user.username})
+    _start_session(request, response, db, user, body.remember_me)
     db.commit()
-    _start_session(request, response, user, body.remember_me)
     _set_csrf_cookie(request, response)  # a fresh token for the new session
     return LoginOut(user=_user_out(user), next=safe_next(body.next))
 
 
 @router.post("/logout")
-def logout(request: Request, response: Response) -> dict[str, bool]:
+def logout(request: Request, response: Response, db: DbSession) -> dict[str, bool]:
+    """Ends only this device's Session. Works without a valid one too (it just clears the cookie)."""
     settings: Settings = request.app.state.settings
+    payload = unsign(settings.secret_key, "session", request.cookies.get(SESSION_COOKIE))
+    sid = payload.get("sid") if payload else None
+    session = db.get(UserSession, sid) if isinstance(sid, str) else None
+    if session is not None and session.ended_at is None:
+        session.ended_at = now_of(request)
+        record(db, session.user_id, "logout", "user", session.user_id)
+        db.commit()
     response.delete_cookie(SESSION_COOKIE, **_cookie_args(settings))
     return {"ok": True}
 
@@ -142,6 +160,8 @@ def change_password(body: ChangePasswordIn, request: Request, response: Response
     if wait:
         raise too_many_attempts(wait)
     if not verify_password(user.password_hash, body.current_password):
+        record(db, user, "change_password_failed", "user", user.id)
+        db.commit()  # logged even though the request ends in an error
         raise AppError(422, "invalid_current_password", "كلمة المرور الحالية غير صحيحة")
     state.rate_limiter.succeed(keys[0], keys[1:])
     new = body.new_password
@@ -155,7 +175,7 @@ def change_password(body: ChangePasswordIn, request: Request, response: Response
         raise AppError(422, "password_unchanged", "يجب أن تختلف كلمة المرور الجديدة عن الحالية")
     user.password_hash = hash_password(new)
     user.must_change_password = False
+    end_sessions(db, user.id, now_of(request), except_id=request.state.session.id)  # this device stays signed in
+    record(db, user, "change_password", "user", user.id)
     db.commit()
-    # the old sessions stop working (the password version changed); keep this one signed in
-    _start_session(request, response, user, bool(request.state.session.get("rem")))
     return _user_out(user)
