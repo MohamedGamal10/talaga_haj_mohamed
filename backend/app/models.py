@@ -1,4 +1,4 @@
-"""ORM models. Column names and types match the migrated schema (alembic revisions 0001 + 0002)."""
+"""ORM models. Column names and types match the migrated schema (alembic revisions 0001 to 0003)."""
 from __future__ import annotations
 
 import uuid as uuid_lib
@@ -7,8 +7,8 @@ from datetime import date as date_type
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import (JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, Text,
-                        text)
+from sqlalchemy import (JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String,
+                        Text, func, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -33,6 +33,7 @@ class Base(DeclarativeBase):
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (Index("uq_users_username_lower", func.lower(text("username")), unique=True),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     full_name: Mapped[str] = mapped_column(String(100))
@@ -42,6 +43,19 @@ class User(Base):
     created_at: Mapped[datetime | None] = mapped_column(DateTime)
     last_login: Mapped[datetime | None] = mapped_column(DateTime)
     must_change_password: Mapped[bool] = mapped_column(Boolean, server_default=text("0"), default=False)
+    deactivated: Mapped[bool] = mapped_column(Boolean, server_default=text("0"), default=False)
+
+
+class UserSession(Base):
+    """One signed-in device (ADR 0003). The cookie carries only the signed `id`."""
+    __tablename__ = "user_session"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class AuditLog(Base):
@@ -103,10 +117,11 @@ class Exit(Base):
     source: Mapped[str] = mapped_column(String(10), default="server", server_default="server")
     review_status: Mapped[str] = mapped_column(String(20), default=ReviewStatus.NONE.value,
                                                server_default=ReviewStatus.NONE.value, index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))  # record version (ADR 0004)
 
 
 class Entry(Base):
-    """Goods in (دخول). Matches the migrated `entry` table (revisions 0001 + 0002)."""
+    """Goods in (دخول). Matches the migrated `entry` table (revisions 0001 to 0003)."""
     __tablename__ = "entry"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -122,3 +137,4 @@ class Entry(Base):
     created_by: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
     source: Mapped[str] = mapped_column(String(10), default="server", server_default="server")
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))  # record version (ADR 0004)
