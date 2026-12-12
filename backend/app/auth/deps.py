@@ -25,7 +25,9 @@ def password_version(password_hash: str) -> str:
 
 
 def get_db(request: Request) -> Iterator[Session]:
-    session = request.app.state.sessionmaker()
+    # GET/HEAD never write, so they skip the write lock (ADR 0004); everything else holds it from the first statement
+    read_only = request.method in ("GET", "HEAD", "OPTIONS")
+    session = (request.app.state.read_sessionmaker if read_only else request.app.state.sessionmaker)()
     try:
         yield session
     finally:
