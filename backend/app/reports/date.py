@@ -8,7 +8,8 @@ from typing import Literal
 from pydantic import BaseModel
 
 from app.auth.deps import DbSession
-from app.reports.common import ReportFilter, entry_figures, exit_figures
+from app.filters import ReportFilter
+from app.reports.common import entry_figures, exit_figures
 from app.reports.router import router
 
 

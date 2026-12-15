@@ -127,3 +127,23 @@ def test_overall_remaining_equals_the_stock_lookup(empty):
     stock = [call(empty, "GET", f"/api/stock?seller_id=1&potato_type_id=1&chamber_number={c}").json() for c in (1, 2)]
     assert row["remaining_weight"] == sum(s["weight"] for s in stock)
     assert row["remaining_sacks"] == sum(s["sacks"] for s in stock)
+
+
+def test_sales_and_average_round_half_up_when_the_float_sum_lands_just_below(empty):
+    """39.073 + 18.072 is exactly 57.145, but the float sum is 57.144999999999996: it must still show 57.15."""
+    add_priced_exit(empty, weight=1, price=39.073)
+    add_priced_exit(empty, weight=1, price=18.072)
+    as_role(empty, "accountant")
+    body = get(empty)
+    assert body["total_sales"] == "57.15"
+    # 57.145 kg-price total over 2 kg = 28.5725 -> 28.57
+    assert body["avg_price"] == "28.57"
+
+
+def test_average_rounds_half_up_when_the_exact_quotient_is_x_xx5(empty):
+    """Sales 57.145 over 1 kg priced weight (a 0.5 kg exit at 114.29 gives 57.145): average 57.15 exactly half-up."""
+    add_priced_exit(empty, weight=0.5, price=39.073 * 2)  # total 39.073
+    add_priced_exit(empty, weight=0.5, price=18.072 * 2)  # total 18.072
+    as_role(empty, "accountant")
+    body = get(empty)
+    assert body["total_sales"] == "57.15" and body["avg_price"] == "57.15"

@@ -12,19 +12,18 @@ def legacy_seller(fixture, params):
     return next(g["context"] for g in goldens(fixture) if g["path"] == "/reports/seller" and g["params"] == params)
 
 
-def new_seller(client_for, fixture, params):
-    c = client_for(fixture)
-    login_as(c, "accountant")
+def new_seller(shared_client, fixture, params):
+    c = shared_client(fixture)
     r = c.get("/api/reports/seller", params=params)
     assert r.status_code == 200, r.text
     return r.json()
 
 
-def test_difference_2_remaining_counts_stock_before_the_range(client_for):
+def test_difference_2_remaining_counts_stock_before_the_range(shared_client):
     """edge_cases, seller 1, 2026-01-01..2026-01-31: legacy nets only the range, the API is Stock up to the end date."""
     params = {"seller_id": 1, "start_date": "2026-01-01", "end_date": "2026-01-31"}
     legacy = legacy_seller("edge_cases", params)
-    new = new_seller(client_for, "edge_cases", {"seller_id": 1, "date_from": "2026-01-01", "date_to": "2026-01-31"})
+    new = new_seller(shared_client, "edge_cases", {"seller_id": 1, "date_from": "2026-01-01", "date_to": "2026-01-31"})
     adjusted = s.difference_2_remaining_in_range(new)
     assert new["remaining"] != adjusted["remaining"]  # the value really changes on this fixture
     assert adjusted["remaining"]["weight"] == pytest.approx(legacy["remaining_stats"]["weight"], abs=1e-9)
@@ -49,17 +48,17 @@ def test_difference_2_later_operations_after_the_end_date_are_left_out_of_remain
     assert all_time["remaining"]["weight"] == pytest.approx(7851.73 + 480)  # the fixture already has later operations; ours add 500 - 20
 
 
-def test_difference_2_with_a_start_date_only_remaining_is_all_time(client_for):
+def test_difference_2_with_a_start_date_only_remaining_is_all_time(shared_client):
     params = {"seller_id": 1, "start_date": "2026-01-01"}
     legacy = legacy_seller("edge_cases", params)
-    new = new_seller(client_for, "edge_cases", {"seller_id": 1, "date_from": "2026-01-01"})
+    new = new_seller(shared_client, "edge_cases", {"seller_id": 1, "date_from": "2026-01-01"})
     assert new["remaining"]["weight"] != pytest.approx(legacy["remaining_stats"]["weight"])
     assert s.difference_2_remaining_in_range(new)["remaining"]["weight"] == pytest.approx(
         legacy["remaining_stats"]["weight"], abs=1e-9)
 
 
-def test_difference_2_touches_only_remaining_fields_and_rows_without_operations(client_for):
-    new = new_seller(client_for, "edge_cases", {"seller_id": 1, "date_to": "2026-01-31"})
+def test_difference_2_touches_only_remaining_fields_and_rows_without_operations(shared_client):
+    new = new_seller(shared_client, "edge_cases", {"seller_id": 1, "date_to": "2026-01-31"})
     adjusted = s.difference_2_remaining_in_range(new)
     for key in ("entry_stats", "exit_stats", "awaiting_count", "awaiting_weight"):
         assert adjusted[key] == new[key]
@@ -71,9 +70,9 @@ def test_difference_2_touches_only_remaining_fields_and_rows_without_operations(
     assert {r["potato_type"]["id"] for r in adjusted["potato_types"]} <= set(before)
 
 
-def test_difference_3_two_types_with_one_name_are_two_rows(client_for):
+def test_difference_3_two_types_with_one_name_are_two_rows(shared_client):
     legacy = legacy_seller("edge_cases", {})
-    new = new_seller(client_for, "edge_cases", {})
+    new = new_seller(shared_client, "edge_cases", {})
     same_name = [r for r in new["potato_types"] if r["potato_type"]["name"] == "سبونتا"]
     assert sorted(r["potato_type"]["id"] for r in same_name) == [1, 3]
     merged = s.difference_3_group_by_name(new)

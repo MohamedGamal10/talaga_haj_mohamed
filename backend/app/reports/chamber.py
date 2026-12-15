@@ -1,23 +1,21 @@
 """Chamber report (legacy /reports/chamber) and the list of Chamber numbers."""
 from __future__ import annotations
 
-from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.auth.deps import DbSession
+from app.filters import ReportFilter
 from app.models import Entry, Exit
-from app.reports.common import ReportFilter, entry_figures, exit_figures
+from app.reports.common import AwaitingOut, entry_figures, exit_figures
 from app.reports.router import router
 
 
-class ChamberOut(BaseModel):
+class ChamberOut(AwaitingOut):
     chamber_number: int
     total_entry_weight: float
     total_exit_weight: float
     total_entry_sacks: int
     total_exit_sacks: int
-    awaiting_count: int
-    awaiting_weight: float
 
 
 @router.get("/chamber")
