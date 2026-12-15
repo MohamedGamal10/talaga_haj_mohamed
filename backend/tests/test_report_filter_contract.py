@@ -47,6 +47,15 @@ DATE_FILTERED: dict[str, DateCase] = {}
 ID_FILTERED: dict[str, IdCase] = {}
 
 
+DATE_FILTERED["buyer"] = DateCase(path="/api/reports/buyer", base={}, kind="exit", figure=lambda body: body["total_weight"])
+ID_FILTERED["buyer:buyer_id"] = IdCase(path="/api/reports/buyer", base={}, param="buyer_id",
+                                       figures=lambda body: [body["total_weight"], body["total_sacks"], body["awaiting_count"]],
+                                       prices=lambda body: [body["avg_price"]])
+ID_FILTERED["buyer:seller_id"] = IdCase(path="/api/reports/buyer", base={}, param="seller_id",
+                                        figures=lambda body: [body["total_weight"], body["total_sacks"], body["awaiting_count"]],
+                                        prices=lambda body: [body["avg_price"]])
+
+
 @pytest.fixture
 def world(client_for):
     c = client_for("empty")
@@ -95,3 +104,4 @@ def test_unknown_id_gives_200_with_zeros_and_null_prices(world, name):
 
 def test_contract_tables_only_name_known_kinds():
     assert all(c.kind in ("entry", "exit") for c in DATE_FILTERED.values())
+

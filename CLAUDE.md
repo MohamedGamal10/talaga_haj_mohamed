@@ -148,7 +148,7 @@ One slot per report. **Add a report by adding files only; do not edit a shared f
 |---|---|---|---|---|
 | overall `/api/reports/overall` | `overall.py` | `overall.py` | `tests/test_parity_overall.py`, `tests/test_reports_overall.py` | done (#29) |
 | seller | `seller.py` | `seller.py` | `tests/test_parity_seller.py` | #30 |
-| buyer | `buyer.py` | `buyer.py` | `tests/test_parity_buyer.py` | #31 |
+| buyer `/api/reports/buyer` | `buyer.py` | `buyer.py` | `tests/test_parity_buyer.py`, `tests/test_reports_buyer.py` | done (#31): filters `buyer_id`, `seller_id`, dates; adjustments `difference_3_group_by_name`, `difference_4_null_prices` |
 | date | `date.py` | `date.py` | `tests/test_parity_date.py` | #32 |
 | chamber (+ `/chambers` list) | `chamber.py` | `chamber.py` | `tests/test_parity_chamber.py` | #33 |
 | potato type | `potato_type.py` | `potato_type.py` | `tests/test_parity_potato_type.py` | #34 |
