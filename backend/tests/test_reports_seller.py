@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from tests.reports_helpers import add_awaiting_exit, add_entry, add_priced_exit, as_role, seed_names
+from tests.reports_helpers import add_awaiting_exit, add_entry, add_priced_exit, as_role, seed_names, give_types_one_name
 
 URL = "/api/reports/seller"
 
@@ -140,7 +140,7 @@ def test_without_date_to_seller_type_remaining_equals_sum_of_stock_over_chambers
 
 def test_same_named_types_stay_apart(empty):
     from tests.test_exits import sql
-    sql(empty, "UPDATE potato_type SET name='same' WHERE id IN (1, 2)")
+    give_types_one_name(empty, "id IN (1, 2)")
     add_entry(empty, weight=100, ptype=1)
     add_entry(empty, weight=300, ptype=2)
     as_role(empty, "accountant")

@@ -47,6 +47,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index("uq_potato_type_name_normalized", "potato_type")
+    op.execute("DROP INDEX IF EXISTS uq_potato_type_name_normalized")
     with op.batch_alter_table("potato_type", recreate="always") as batch:
         batch.drop_column("name_normalized")

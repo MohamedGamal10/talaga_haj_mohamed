@@ -119,8 +119,9 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
         return Page(items=[out.model_validate(r) for r in rows], total=total, page=page, page_size=page_size)
 
     @router.post("", status_code=201, response_model=saved_model)
-    def add(data: body, db: DbSession, user: A[User, Depends(require("add", resource))]) -> Any:
-        refuse_duplicate(db, data.name, None)
+    def add(data: body, db: DbSession,  # type: ignore[valid-type]
+            user: A[User, Depends(require("add", resource))]) -> Any:
+        refuse_duplicate(db, data.name, None)  # type: ignore[attr-defined]
         row = model(**data.model_dump())  # type: ignore[attr-defined]
         db.add(row)
         try:
@@ -136,7 +137,7 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
     def edit(record_id: int, data: body, db: DbSession,  # type: ignore[valid-type]
              user: A[User, Depends(require("edit", resource))]) -> Any:
         row = get_or_404(db, model, record_id)
-        refuse_duplicate(db, data.name, row.id)
+        refuse_duplicate(db, data.name, row.id)  # type: ignore[attr-defined]
         old = snapshot(row)
         for key, value in data.model_dump().items():  # type: ignore[attr-defined]
             setattr(row, key, value)

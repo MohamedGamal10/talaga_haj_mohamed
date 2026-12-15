@@ -19,10 +19,16 @@ from tests.conftest import FIXTURES, PARITY
 TABLES = ("users", "potato_type", "seller", "buyer", "entry", "exit")
 
 
-def run_migrate(db: Path, monkeypatch) -> int:
+def run_migrate(db: Path, monkeypatch, strict: bool = False) -> int:
+    """The migrate command. edge_cases holds two Potato types with one name, which `migrate` refuses; unless
+    `strict`, test setup renames the twin first and puts the name back (and drops the index) afterwards."""
+    from tests.conftest import rename_duplicate_types, restore_duplicate_types
+    twins = [] if strict else rename_duplicate_types(db)
     monkeypatch.setenv("TALAGA_DATABASE_URL", f"sqlite:///{db.as_posix()}")
     monkeypatch.delenv("TALAGA_BACKUP_DIR", raising=False)
-    return main(["migrate"])
+    code = main(["migrate"])
+    restore_duplicate_types(db, twins)
+    return code
 
 
 def rows(db: Path, sql: str, *args) -> list[tuple]:
@@ -70,8 +76,8 @@ def test_row_counts_and_original_values_are_unchanged(migrated):
     before, after = migrated
     for table in TABLES:
         assert len(table_rows(after, table)) == len(table_rows(before, table)), table
-    for table in ("potato_type", "seller", "buyer"):
-        assert table_rows(after, table) == table_rows(before, table)
+    for table, columns in (("potato_type", "id, name"), ("seller", "*"), ("buyer", "*")):
+        assert table_rows(after, table, columns) == table_rows(before, table, columns)
     entry = "id, seller_id, potato_type_id, weight, sacks_count, truck_number, chamber_number, notes"
     exit_ = ("id, buyer_id, seller_id, potato_type_id, weight, price_per_unit, total_price, sacks_count, "
              "chamber_number, notes")
@@ -215,9 +221,11 @@ def test_foreign_keys_are_consistent_and_deleting_in_use_parents_is_refused(migr
 
 
 def test_a_backup_with_the_pre_migration_data_is_written_first(legacy_db, fixture_name, monkeypatch):
+    from tests.conftest import rename_duplicate_types
     db = legacy_db(fixture_name)
+    rename_duplicate_types(db)  # the command refuses twin type names; the backup holds this state
     expected = {t: table_rows(db, t) for t in TABLES}
-    assert run_migrate(db, monkeypatch) == 0
+    assert run_migrate(db, monkeypatch, strict=True) == 0
     backups = list((db.parent / "backups").glob("*.db"))
     assert len(backups) == 1
     assert {t: table_rows(backups[0], t) for t in TABLES} == expected  # legacy shape, untouched data

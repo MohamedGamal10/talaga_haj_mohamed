@@ -22,6 +22,8 @@ def normalize_name(name: str) -> str:
 def duplicate_type_groups(con: sqlite3.Connection) -> list[list[tuple[int, str]]]:
     """Potato types whose names normalize to the same name, as groups of (id, original name).
     Works on a plain sqlite3 connection so it can run before anything is migrated."""
+    if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='potato_type'").fetchone():
+        return []
     groups: dict[str, list[tuple[int, str]]] = {}
     for type_id, name in con.execute("SELECT id, name FROM potato_type ORDER BY id"):
         groups.setdefault(normalize_name(name), []).append((type_id, name))

@@ -97,8 +97,6 @@ class MigrationError(RuntimeError):
 def _refuse_duplicate_types(db: Path) -> None:
     """Potato types now have unique names (normalized). Nothing is merged or renamed for the operator:
     a database that already holds two spellings of one name is refused, untouched, with the list."""
-    if "potato_type" not in _existing_baseline_tables(db):
-        return
     con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
     try:
         groups = duplicate_type_groups(con)
