@@ -12,6 +12,7 @@ from app.auth.ratelimit import LoginRateLimiter
 from app.config import Settings
 from app.db import make_engine, make_read_sessionmaker, make_sessionmaker
 from app.errors import install_handlers
+from app.frontend import install_frontend
 from app.reports import load_reports
 from app.routers import audit_log, auth, entries, exits, health, reference_data, users
 
@@ -50,4 +51,5 @@ def create_app(settings: Settings | None = None, clock: Callable[[], float] = ti
     app.include_router(exits.stock_router, prefix="/api")
     app.include_router(exits.queue_router, prefix="/api")
     app.include_router(load_reports(), prefix="/api")
+    install_frontend(app, settings.frontend_dist)  # last: its catch-all must not shadow any route
     return app
