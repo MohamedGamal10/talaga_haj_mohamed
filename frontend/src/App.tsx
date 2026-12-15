@@ -1,5 +1,7 @@
 import { Center, Loader } from '@mantine/core';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
+import { QueryProvider } from './api/query';
+import { EntriesPage } from './entries/EntriesPage';
 import { AuthProvider, landingPath, useAuth } from './auth/AuthProvider';
 import { ChangePasswordPage } from './auth/ChangePasswordPage';
 import { SignInPage } from './auth/SignInPage';
@@ -28,13 +30,15 @@ function Landing() {
 export function App() {
   return (
     <AuthProvider>
+      <QueryProvider>
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/change-password" element={<RequireSignIn><ChangePasswordPage /></RequireSignIn>} />
-        <Route path="/entries" element={<RequireSignIn><Shell title="دخول" /></RequireSignIn>} />
+        <Route path="/entries" element={<RequireSignIn><Shell title="دخول"><EntriesPage /></Shell></RequireSignIn>} />
         <Route path="/review-queue" element={<RequireSignIn><Shell title="قائمة المراجعة" /></RequireSignIn>} />
         <Route path="*" element={<RequireSignIn><Landing /></RequireSignIn>} />
       </Routes>
+      </QueryProvider>
     </AuthProvider>
   );
 }
