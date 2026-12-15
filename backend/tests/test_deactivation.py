@@ -6,8 +6,9 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from app.errors import DEACTIVATE_LAST_ADMIN, DEACTIVATE_SELF, USER_DEACTIVATED
+from app.errors import DEACTIVATE_SELF, LAST_ADMIN, USER_DEACTIVATED
 from tests.helpers import TEST_PASSWORD, call, login_as
+from tests.test_auth import db_of
 from tests.test_clerk_exits import CH, cbody
 from tests.test_exits import add_entry
 
@@ -18,9 +19,12 @@ def client(client_for):
 
 
 def sql(client, query, args=()):
-    con = sqlite3.connect(client.app.state.settings.database_url.removeprefix("sqlite:///"))
+    """Run SQL straight on the test database (committed), returning any rows."""
+    con = sqlite3.connect(db_of(client))
     try:
-        return con.execute(query, args).fetchall()
+        rows = con.execute(query, args).fetchall()
+        con.commit()
+        return rows
     finally:
         con.close()
 
@@ -77,22 +81,26 @@ def test_cannot_deactivate_yourself(client):
     assert other.get("/api/auth/me").status_code == 200
 
 
-def test_cannot_deactivate_the_last_active_admin(client):
+def test_the_last_active_admin_cannot_be_deactivated(client):
+    """Through the API the last active Admin can only be the caller, so this is the self refusal."""
     admin_id = login_as(client, "admin")
-    sql_exec(client, "UPDATE users SET deactivated=1 WHERE role='admin' AND id != ?", (admin_id,))  # only one active
+    sql(client, "UPDATE users SET deactivated=1 WHERE role='admin' AND id != ?", (admin_id,))  # only one active
     r = deactivate(client, admin_id)
-    assert r.status_code == 409 and r.json()["code"] == DEACTIVATE_LAST_ADMIN[0]
-    assert r.json()["detail"] == DEACTIVATE_LAST_ADMIN[1]
+    assert r.status_code == 409 and r.json()["code"] == DEACTIVATE_SELF[0]
     assert sql(client, "SELECT deactivated FROM users WHERE id=?", (admin_id,)) == [(0,)]
 
 
-def sql_exec(client, query, args=()):
-    con = sqlite3.connect(client.app.state.settings.database_url.removeprefix("sqlite:///"))
-    try:
-        con.execute(query, args)
-        con.commit()
-    finally:
-        con.close()
+def test_a_deactivated_admin_does_not_count_for_the_edit_and_delete_guards(client):
+    admin_id = login_as(client, "admin")
+    _, other_id = device(client, "admin", "other-admin")
+    sql(client, "UPDATE users SET deactivated=1 WHERE role='admin' AND id NOT IN (?, ?)", (admin_id, other_id))
+    deactivate(client, other_id)  # now the caller is the only active Admin
+    me = {"full_name": "x", "username": "test-admin", "role": "accountant"}
+    r = call(client, "PUT", f"/api/users/{admin_id}", me)
+    assert r.status_code == 409 and r.json()["code"] == LAST_ADMIN[0]
+    assert call(client, "DELETE", f"/api/users/{admin_id}").status_code == 409
+    other = {"full_name": "x", "username": "other-admin", "role": "accountant"}
+    assert call(client, "PUT", f"/api/users/{other_id}", other).status_code == 200  # a deactivated Admin is not guarded
 
 
 @pytest.mark.parametrize("role", ["accountant", "clerk"])
@@ -141,5 +149,5 @@ def test_a_deactivated_admin_is_not_a_usable_admin(client):
     admin_id = login_as(client, "admin")
     settings = client.app.state.settings
     assert has_usable_admin(settings)
-    sql_exec(client, "UPDATE users SET deactivated=1 WHERE role='admin'")
+    sql(client, "UPDATE users SET deactivated=1 WHERE role='admin'")
     assert not has_usable_admin(settings)

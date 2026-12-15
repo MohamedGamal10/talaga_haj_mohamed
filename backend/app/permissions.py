@@ -75,6 +75,15 @@ def is_admin(user: User) -> bool:
     return user.role == ADMIN
 
 
+def is_active_admin(user: User) -> bool:
+    """An Admin who still counts for the last-Admin guards: not deactivated."""
+    return is_admin(user) and not user.deactivated
+
+
+# The same rule as SQL where-clauses, for counting active Admins: select(...).where(*ACTIVE_ADMINS)
+ACTIVE_ADMINS = (User.role == ADMIN, User.deactivated.is_(False))
+
+
 def can(user: User, action: str, resource: str, record: Any = None) -> bool:
     grant = RULES.get(resource, {}).get(user.role, {}).get(action, False)
     if callable(grant):

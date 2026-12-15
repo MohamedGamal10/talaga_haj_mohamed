@@ -80,6 +80,7 @@ NOT_IN_QUEUE = ("not_in_queue", "هذه العملية ليست في قائمة 
 USERNAME_TAKEN = ("username_taken", "اسم المستخدم مستخدم بالفعل")
 LAST_ADMIN = ("last_admin", "لا يمكن حذف أو تخفيض آخر مدير في النظام")
 DEACTIVATE_SELF = ("deactivate_self", "لا يمكنك إيقاف حسابك بنفسك")
+# Same code as LAST_ADMIN on purpose: clients handle one "last Admin" case; only the wording differs.
 DEACTIVATE_LAST_ADMIN = ("last_admin", "لا يمكن إيقاف آخر مدير نشط في النظام")
 USER_DEACTIVATED = ("user_deactivated", "هذا الحساب موقوف، تواصل مع المدير")
 IN_USE_USER = ("in_use", "لا يمكن حذف المستخدم لأن لديه نشاطاً مسجلاً في النظام")

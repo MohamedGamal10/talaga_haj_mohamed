@@ -14,10 +14,10 @@ from app.auth.deps import DbSession, end_sessions, now_of, protected_router
 from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.auth.ratelimit import normalize_username
 from app.common import Page, get_or_404, used_by
-from app.errors import (DEACTIVATE_LAST_ADMIN, DEACTIVATE_SELF, IN_USE_USER, LAST_ADMIN, NAME_REQUIRED, PASSWORD_TOO_LONG, PASSWORD_TOO_SHORT, USERNAME_REQUIRED,
-                        USERNAME_TAKEN, AppError)
+from app.errors import (DEACTIVATE_LAST_ADMIN, DEACTIVATE_SELF, IN_USE_USER, LAST_ADMIN, NAME_REQUIRED,
+                        PASSWORD_TOO_LONG, PASSWORD_TOO_SHORT, USERNAME_REQUIRED, USERNAME_TAKEN, AppError)
 from app.models import AuditLog, Entry, Exit, User
-from app.permissions import ADMIN, Role, is_admin, require
+from app.permissions import ACTIVE_ADMINS, ADMIN, Role, is_active_admin, require
 
 
 def _password(value: str) -> str:
@@ -100,7 +100,7 @@ def _username_taken(db, username: str, except_id: int | None = None) -> bool:
 def _other_admins(db, user_id: int) -> int:
     """Other Admins who can sign in (a deactivated Admin does not count)."""
     return db.scalar(select(func.count()).select_from(User)
-                     .where(User.role == ADMIN, User.id != user_id, User.deactivated.is_(False))) or 0
+                     .where(*ACTIVE_ADMINS, User.id != user_id)) or 0
 
 
 _created_records = used_by("created_by", (Entry, Exit))
@@ -144,7 +144,7 @@ def edit_user(user_id: int, data: UserEdit, db: DbSession,
     row = get_or_404(db, User, user_id)
     if _username_taken(db, data.username, except_id=row.id):
         raise AppError(409, *USERNAME_TAKEN)
-    if is_admin(row) and not row.deactivated and data.role != ADMIN and _other_admins(db, row.id) == 0:
+    if is_active_admin(row) and data.role != ADMIN and _other_admins(db, row.id) == 0:
         raise AppError(409, *LAST_ADMIN)
     old = _snapshot(row)
     row.full_name, row.username, row.role = data.full_name, data.username, data.role
@@ -177,10 +177,10 @@ def deactivate_user(user_id: int, request: Request, db: DbSession,
     row = get_or_404(db, User, user_id)
     if row.deactivated:
         return UserOut.model_validate(row)  # already done: nothing to change or log
-    if is_admin(row) and _other_admins(db, row.id) == 0:
-        raise AppError(409, *DEACTIVATE_LAST_ADMIN)
     if row.id == admin.id:
         raise AppError(409, *DEACTIVATE_SELF)
+    if is_active_admin(row) and _other_admins(db, row.id) == 0:  # backstop: the caller is an active Admin, so
+        raise AppError(409, *DEACTIVATE_LAST_ADMIN)              # via the API only the self check above fires
     old = _snapshot(row)
     row.deactivated = True
     end_sessions(db, row.id, now_of(request))
@@ -204,7 +204,7 @@ def reactivate_user(user_id: int, db: DbSession, admin: A[User, Depends(require(
 @router.delete("/{user_id}", status_code=204)
 def delete_user(user_id: int, db: DbSession, admin: A[User, Depends(require("delete", "user"))]) -> Response:
     row = get_or_404(db, User, user_id)
-    if is_admin(row) and not row.deactivated and _other_admins(db, row.id) == 0:
+    if is_active_admin(row) and _other_admins(db, row.id) == 0:
         raise AppError(409, *LAST_ADMIN)
     if _has_activity(db, row.id):
         raise AppError(409, *IN_USE_USER)
