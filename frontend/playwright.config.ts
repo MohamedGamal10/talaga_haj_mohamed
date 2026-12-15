@@ -10,7 +10,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   globalSetup: './e2e/global-setup.ts',
-  use: { baseURL: BASE_URL, locale: 'ar-EG', trace: 'retain-on-failure' },
+  // E2E_CHANNEL=chrome (or msedge) uses an installed browser instead of the downloaded Chromium.
+  use: { baseURL: BASE_URL, locale: 'ar-EG', trace: 'retain-on-failure', channel: process.env['E2E_CHANNEL'] },
   webServer: {
     command: 'node e2e/start-backend.ts',
     url: `${BASE_URL}/api/health`,

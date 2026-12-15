@@ -10,6 +10,12 @@ const red: MantineColorsTuple = ['#FEF2F2', '#FEE2E2', '#FECACA', '#FCA5A5', '#F
 
 const FONT = 'Cairo Variable, Cairo, "Segoe UI", Tahoma, Arial, sans-serif';
 const TOUCH = { minBlockSize: 44 } as const; // MASTER.md: every control is at least 44 px tall
+// Mantine's md control is 42 px: raise the size variables on each input's root (they win over the class defaults).
+const FIELD_44 = {
+  root: { '--input-height-md': '2.75rem', '--psi-button-size-md': '2.75rem' },
+  wrapper: { '--input-height-md': '2.75rem' },
+  input: { minBlockSize: 44 },
+} as const;
 
 export const theme = createTheme({
   fontFamily: FONT,
@@ -26,10 +32,10 @@ export const theme = createTheme({
   cursorType: 'pointer',
   components: {
     Button: { defaultProps: { size: 'md' }, styles: { root: TOUCH } },
-    TextInput: { defaultProps: { size: 'md' } },
-    PasswordInput: { defaultProps: { size: 'md' } },
-    NumberInput: { defaultProps: { size: 'md', inputMode: 'decimal' } },
-    Select: { defaultProps: { size: 'md', searchable: true } },
+    TextInput: { defaultProps: { size: 'md' }, styles: FIELD_44 },
+    PasswordInput: { defaultProps: { size: 'md' }, styles: { ...FIELD_44, innerInput: { minBlockSize: 44 } } },
+    NumberInput: { defaultProps: { size: 'md', inputMode: 'decimal' }, styles: FIELD_44 },
+    Select: { defaultProps: { size: 'md', searchable: true }, styles: FIELD_44 },
     ActionIcon: { defaultProps: { size: 44 } },
     Checkbox: { defaultProps: { size: 'md' }, styles: { root: TOUCH, label: { paddingBlock: 10 } } },
     Modal: { defaultProps: { radius: 'lg', overlayProps: { backgroundOpacity: 0.5, blur: 0 } } },

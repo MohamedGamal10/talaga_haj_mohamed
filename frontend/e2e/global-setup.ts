@@ -26,13 +26,13 @@ class Session {
   }
 }
 
-async function createUser(admin: Session, user: { username: string; password: string }, role: string, fullName: string) {
-  await admin.call('POST', '/api/users', { username: user.username, password: user.password, full_name: fullName, role });
-  // A user made by the Admin must change the password first; do it once so the smoke test can sign in directly.
+async function createUser(admin: Session, user: Readonly<{ username: string; password: string }>, role: string, fullName: string) {
+  const first = `${user.password}-first`;
+  await admin.call('POST', '/api/users', { username: user.username, password: first, full_name: fullName, role });
+  // A user made by the Admin must change the password first; do it once so the tests can sign in directly.
   const own = new Session();
-  await own.call('POST', '/api/auth/login', { username: user.username, password: user.password });
-  await own.call('POST', '/api/auth/change-password', { current_password: user.password, new_password: `${user.password}-x` });
-  user.password = `${user.password}-x`;
+  await own.call('POST', '/api/auth/login', { username: user.username, password: first });
+  await own.call('POST', '/api/auth/change-password', { current_password: first, new_password: user.password });
 }
 
 export default async function globalSetup() {
