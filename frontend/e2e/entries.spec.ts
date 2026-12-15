@@ -7,7 +7,7 @@ async function openEntries(page: Page, width: number, path = '/entries') {
   await page.getByLabel('اسم المستخدم').fill(CLERK.username);
   await page.getByLabel('كلمة المرور').fill(CLERK.password);
   await page.getByRole('button', { name: 'دخول', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'تسجيل الخروج' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'دخول', exact: true })).toBeVisible();
   await page.goto(path);
 }
 
