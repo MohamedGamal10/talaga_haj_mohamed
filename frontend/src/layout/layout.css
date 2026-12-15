@@ -18,6 +18,7 @@
   position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 10; display: flex; background: #fff;
   border-block-start: 1px solid var(--mantine-color-slate-2); padding-block-end: env(safe-area-inset-bottom);
 }
+
 .tab {
   flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-block-size: 56px; padding-inline: 4px;
   border-radius: 0; font-size: 0.8125rem; text-align: center;

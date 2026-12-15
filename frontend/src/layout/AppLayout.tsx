@@ -1,5 +1,5 @@
 import { IconLogout, IconMenu2 } from '@tabler/icons-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { landingPath, useAuth } from '../auth/AuthProvider';
 import './layout.css';
@@ -12,8 +12,9 @@ import { labelOf, MORE_TAB, PAGES, pagesFor } from './pages';
 export function AppLayout() {
   const { state, signOut } = useAuth();
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  useEffect(() => { setOpen(false); }, [pathname]);
+  // The page the menu was opened on: moving to another page closes it.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
   if (state.status !== 'signedIn') return null;
 
   const role = state.user.role;
@@ -44,7 +45,7 @@ export function AppLayout() {
         <header className="topbar">
           <button
             type="button" className="burger" aria-label="القائمة" aria-expanded={open} aria-controls="side-menu"
-            onClick={() => { setOpen((v) => !v); }}
+            onClick={() => { setOpenAt(open ? null : pathname); }}
           >
             <IconMenu2 size={20} stroke={1.75} aria-hidden />
           </button>
