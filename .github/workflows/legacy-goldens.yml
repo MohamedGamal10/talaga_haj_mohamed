@@ -3,7 +3,7 @@ name: Legacy goldens
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, ticket-40]
     paths:
       - 'legacy/**'
       - 'parity/**'
