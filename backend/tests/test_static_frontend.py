@@ -82,3 +82,14 @@ def test_without_a_build_the_api_still_works(legacy_db, tmp_path):
 
     assert client.get("/api/health").status_code == 200
     assert client.get("/entries").status_code == 404
+
+
+def test_openapi_command_prints_the_apps_document(capsys, client_for):
+    import json
+
+    from app.cli import main
+
+    assert main(["openapi"]) == 0
+
+    printed = json.loads(capsys.readouterr().out)
+    assert printed == client_for("empty").app.openapi()

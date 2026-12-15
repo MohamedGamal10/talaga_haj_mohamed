@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import json
 import sys
 from collections.abc import Callable, Sequence
 
@@ -90,6 +91,18 @@ def cmd_create_admin(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_openapi(settings: Settings, _args: argparse.Namespace) -> int:
+    """Print the API's OpenAPI document as JSON (the frontend generates its types from it). Needs no database."""
+    from app.main import create_app
+
+    app = create_app(settings.model_copy(update={"database_url": "sqlite://", "secret_key": settings.secret_key or "openapi",
+                                                  "frontend_dist": None}))
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    print(json.dumps(app.openapi(), ensure_ascii=False, indent=2, sort_keys=True))
+    return 0
+
+
 def _migrate_args(_parser: argparse.ArgumentParser) -> None:
     pass
 
@@ -103,6 +116,7 @@ def _create_admin_args(parser: argparse.ArgumentParser) -> None:
 # name -> (help text, function, adds its arguments to the sub-parser)
 COMMANDS: dict[str, tuple[str, Callable[[Settings, argparse.Namespace], int], Callable[[argparse.ArgumentParser], None]]] = {
     "migrate": ("Back up the database, then upgrade it to the latest revision", cmd_migrate, _migrate_args),
+    "openapi": ("Print the OpenAPI document as JSON", cmd_openapi, _migrate_args),
     "create-admin": ("Create the first Admin (the password is asked for twice)", cmd_create_admin, _create_admin_args),
 }
 
