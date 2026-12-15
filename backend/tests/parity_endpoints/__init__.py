@@ -40,7 +40,15 @@ class Endpoint:
     # legacy param name -> /api/entries and /api/exits filter name, for the row-id check (default: `params`)
     row_params: dict[str, str] | None = None
     compare_rows: bool = True
+    # legacy params -> a reason to skip that golden (None = run it), e.g. the API requires a param legacy made optional
+    skip_reason: Callable[[dict[str, Any]], str | None] | None = None
     adjustments: dict[str, Callable[..., Any]] = field(default_factory=dict)  # named, for the docs and the tests
+
+    def skip_if_unsupported(self, legacy: dict[str, Any]) -> None:
+        import pytest
+        reason = self.skip_reason(legacy) if self.skip_reason else None
+        if reason:
+            pytest.skip(reason)
 
     def api_params(self, legacy: dict[str, Any]) -> dict[str, Any]:
         if self.translate is not None:
