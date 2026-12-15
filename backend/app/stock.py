@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -22,25 +23,60 @@ class Stock:
     sacks: int
 
 
+def _filtered(model, stmt, *, seller_id, potato_type_id, chamber_number, up_to):
+    """The one filter set Stock is summed over (entries and exits alike)."""
+    for col, val in ((model.seller_id, seller_id), (model.potato_type_id, potato_type_id),
+                     (model.chamber_number, chamber_number)):
+        if val is not None:
+            stmt = stmt.where(col == val)
+    return stmt.where(model.date <= up_to) if up_to is not None else stmt
+
+
 def stock_for_filters(db: Session, *, seller_id: int | None = None, potato_type_id: int | None = None,
                       chamber_number: int | None = None, up_to: date | None = None,
                       exclude_exit_id: int | None = None) -> Stock:
     """Stock summed over any filter set: each of Seller, Potato type and Chamber is optional (None = all),
     and `up_to` (inclusive, date-only) leaves out later operations. One SQL query."""
-    def where(model, stmt):
-        for col, val in ((model.seller_id, seller_id), (model.potato_type_id, potato_type_id),
-                         (model.chamber_number, chamber_number)):
-            if val is not None:
-                stmt = stmt.where(col == val)
-        return stmt.where(model.date <= up_to) if up_to is not None else stmt
+    f = {"seller_id": seller_id, "potato_type_id": potato_type_id, "chamber_number": chamber_number, "up_to": up_to}
 
     def total(model, col, zero, *extra):
-        return where(model, select(func.coalesce(func.sum(col), zero)).where(*extra)).scalar_subquery()
+        return _filtered(model, select(func.coalesce(func.sum(col), zero)).where(*extra), **f).scalar_subquery()
 
     out_extra = (Exit.id != exclude_exit_id,) if exclude_exit_id is not None else ()
     row = db.execute(select(total(Entry, Entry.weight, 0.0), total(Entry, Entry.sacks_count, 0),
                             total(Exit, Exit.weight, 0.0, *out_extra), total(Exit, Exit.sacks_count, 0, *out_extra))).one()
     return Stock(weight=round(float(row[0]) - float(row[2]), 4), sacks=int(row[1]) - int(row[3]))
+
+
+@dataclass(frozen=True)
+class TypeStock:
+    """Stock of one Potato type with the amounts it comes from (entries in, exits out, awaiting ones included)."""
+    entry_weight: float
+    entry_sacks: int
+    exit_weight: float
+    exit_sacks: int
+
+    @property
+    def weight(self) -> float:
+        return round(self.entry_weight - self.exit_weight, 4)
+
+    @property
+    def sacks(self) -> int:
+        return self.entry_sacks - self.exit_sacks
+
+
+def stock_by_potato_type(db: Session, *, seller_id: int | None = None, chamber_number: int | None = None,
+                         up_to: date | None = None) -> dict[int, TypeStock]:
+    """The same Stock as stock_for_filters, one figure per Potato type id (every type with an entry or an
+    exit), in two grouped queries. Same filters, same 4-place rounding."""
+    f = {"seller_id": seller_id, "potato_type_id": None, "chamber_number": chamber_number, "up_to": up_to}
+    parts: dict[int, dict[str, Any]] = {}
+    for model, kind in ((Entry, "entry"), (Exit, "exit")):
+        stmt = _filtered(model, select(model.potato_type_id, func.sum(model.weight), func.sum(model.sacks_count))
+                         .group_by(model.potato_type_id), **f)
+        for type_id, weight, sacks in db.execute(stmt):
+            parts.setdefault(type_id, {})[kind] = (float(weight), int(sacks))
+    return {t: TypeStock(*p.get("entry", (0.0, 0)), *p.get("exit", (0.0, 0))) for t, p in parts.items()}
 
 
 def stock_for(db: Session, seller_id: int, potato_type_id: int, chamber_number: int,
