@@ -148,6 +148,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/buyers/name-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Name Check
+         * @description Ask before saving: would this name repeat an existing one? Never an error.
+         */
+        get: operations["name_check_api_buyers_name_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/entries": {
         parameters: {
             query?: never;
@@ -498,6 +518,26 @@ export interface paths {
         post?: never;
         /** Delete */
         delete: operations["delete_api_sellers__record_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sellers/name-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Name Check
+         * @description Ask before saving: would this name repeat an existing one? Never an error.
+         */
+        get: operations["name_check_api_sellers_name_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -958,6 +998,13 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** NameCheckOut */
+        NameCheckOut: {
+            /** Duplicate */
+            duplicate: boolean;
+            /** Matches */
+            matches: components["schemas"]["PersonOut"][];
+        };
         /** NameIn */
         NameIn: {
             /** Name */
@@ -1078,6 +1125,30 @@ export interface components {
             name: string;
             /** Phone */
             phone: string | null;
+        };
+        /**
+         * PersonSavedOut
+         * @description The answer to an add or a rename. Two Sellers (or Buyers) may share a name, so a repeat is saved
+         *     and only flagged: `duplicate_name` is true when another record has the same name after normalization,
+         *     and `same_name_ids` lists those records.
+         */
+        PersonSavedOut: {
+            /**
+             * Duplicate Name
+             * @default false
+             */
+            duplicate_name: boolean;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string | null;
+            /**
+             * Same Name Ids
+             * @default []
+             */
+            same_name_ids: number[];
         };
         /** PotatoTypeOut */
         PotatoTypeOut: {
@@ -1452,7 +1523,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PersonOut"];
+                    "application/json": components["schemas"]["PersonSavedOut"];
                 };
             };
             /** @description Validation Error */
@@ -1487,7 +1558,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PersonOut"];
+                    "application/json": components["schemas"]["PersonSavedOut"];
                 };
             };
             /** @description Validation Error */
@@ -1518,6 +1589,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    name_check_api_buyers_name_check_get: {
+        parameters: {
+            query: {
+                exclude_id?: number | null;
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameCheckOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -2372,7 +2475,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PersonOut"];
+                    "application/json": components["schemas"]["PersonSavedOut"];
                 };
             };
             /** @description Validation Error */
@@ -2407,7 +2510,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PersonOut"];
+                    "application/json": components["schemas"]["PersonSavedOut"];
                 };
             };
             /** @description Validation Error */
@@ -2438,6 +2541,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    name_check_api_sellers_name_check_get: {
+        parameters: {
+            query: {
+                exclude_id?: number | null;
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameCheckOut"];
+                };
             };
             /** @description Validation Error */
             422: {
