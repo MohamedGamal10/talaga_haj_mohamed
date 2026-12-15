@@ -9,7 +9,7 @@ async function signedIn(page: Page, path: string) {
   await page.getByLabel('اسم المستخدم').fill(ADMIN.username);
   await page.getByLabel('كلمة المرور').fill(ADMIN.password);
   await page.getByRole('button', { name: 'دخول', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'تسجيل الخروج' })).toBeVisible();
+  await expect(page).toHaveURL(/\/(entries|review-queue)$/);
   await page.goto(path);
 }
 
@@ -36,6 +36,7 @@ for (const width of WIDTHS) {
   for (const [name, open] of [
     ['sign-in', async (p: Page) => { await p.goto('/sign-in'); }],
     ['entries', async (p: Page) => { await signedIn(p, '/entries'); await p.locator('.rt-table, .rt-cards').first().waitFor(); }],
+    ['more', async (p: Page) => { await signedIn(p, '/more'); }],
   ] as const) {
     test(`${name} at ${width}px: no sideways page scroll, no target under 44px`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: 800 });

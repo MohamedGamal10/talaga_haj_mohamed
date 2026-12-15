@@ -1,5 +1,7 @@
-/** First path segments of the app's routes. Add a route here when a ticket adds a page (spec #36, legacy bug 6). */
-export const APP_ROUTES = ['entries', 'exits', 'review-queue', 'change-password'] as const;
+import { PAGES } from '../layout/pages';
+
+/** First path segments of the app's routes, taken from the one PAGES list (spec #36, legacy bug 6). */
+export const APP_ROUTES: readonly string[] = PAGES.map((p) => p.path.split('/')[1] ?? '');
 
 /**
  * `next` is accepted only as an internal path: one leading `/` (never `//`), no backslash or control
@@ -10,5 +12,5 @@ export function safeNext(value: string | null | undefined): string | null {
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(value)) return null;
   const first = value.slice(1).split(/[/?#]/, 1)[0] ?? '';
-  return (APP_ROUTES as readonly string[]).includes(first) ? value : null;
+  return APP_ROUTES.includes(first) ? value : null;
 }

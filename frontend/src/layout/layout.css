@@ -1,0 +1,54 @@
+/* Phone first. Order in the flex row: side menu first = on the right in RTL. Logical properties only. */
+.app { display: flex; min-block-size: 100dvh; }
+.content { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.main { inline-size: 100%; max-inline-size: 82.5rem; margin-inline: auto; padding: 16px; padding-block-end: calc(80px + env(safe-area-inset-bottom)); }
+.page-title { margin: 0 0 16px; font-size: 1.5rem; }
+
+.side, .topbar { display: none; }
+
+.nav-item, .tab {
+  display: flex; align-items: center; gap: 12px; min-block-size: 44px; padding-inline: 12px;
+  border: 0; border-radius: 8px; background: none; color: var(--mantine-color-slate-8);
+  font: inherit; text-decoration: none; cursor: pointer; text-align: start; inline-size: 100%;
+}
+.nav-item:hover { background: var(--mantine-color-slate-1); }
+.nav-item[aria-current='page'] { background: var(--mantine-color-stock-0); color: var(--mantine-color-stock-8); font-weight: 700; }
+
+.tabbar {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 10; display: flex; background: #fff;
+  border-block-start: 1px solid var(--mantine-color-slate-2); padding-block-end: env(safe-area-inset-bottom);
+}
+
+.tab {
+  flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-block-size: 56px; padding-inline: 4px;
+  border-radius: 0; font-size: 0.8125rem; text-align: center;
+}
+.tab[aria-current='page'], .tab.active { color: var(--mantine-color-stock-8); font-weight: 700; }
+
+.burger {
+  display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px;
+  border: 1px solid var(--mantine-color-slate-3); border-radius: 8px; background: #fff; cursor: pointer;
+  color: var(--mantine-color-slate-8);
+}
+
+.side {
+  flex: 0 0 15rem; flex-direction: column; gap: 4px; padding: 16px 12px; background: #fff;
+  border-inline-end: 1px solid var(--mantine-color-slate-2); position: sticky; inset-block-start: 0;
+  block-size: 100dvh; overflow-y: auto;
+}
+.side-user { margin: 0 0 12px; padding-inline: 12px; font-weight: 700; }
+.side-signout { margin-block-start: auto; }
+
+/* Tablet: side menu collapsible, opened with the burger. */
+@media (width >= 48em) {
+  .tabbar { display: none; }
+  .main { padding-block-end: 16px; }
+  .topbar { display: flex; padding: 8px 16px 0; }
+  .side[data-open='true'] { display: flex; }
+}
+
+/* Laptop: fixed side menu, no burger. */
+@media (width >= 75em) {
+  .side { display: flex; }
+  .topbar { display: none; }
+}

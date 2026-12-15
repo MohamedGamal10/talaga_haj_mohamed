@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export const BACKEND = resolve(import.meta.dirname, '../../backend');
-export const PORT = 8123;
+export const PORT = Number(process.env.E2E_PORT ?? 8123);
 export const BASE_URL = `http://127.0.0.1:${PORT}`;
 /** Test-only credentials for a throw-away database. Never used anywhere else. */
 export const ADMIN = { username: 'e2e-admin', password: 'e2e-admin-password-1' };
