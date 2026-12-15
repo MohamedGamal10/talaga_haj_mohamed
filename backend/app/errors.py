@@ -27,6 +27,7 @@ MUST_CHANGE_PASSWORD = ("must_change_password", "يجب تغيير كلمة ال
 NAME_REQUIRED = "الاسم مطلوب"  # raised as ValueError inside validators; the 422 handler shows it as `detail`
 STALE_VERSION = ("stale_version", "هذا السجل تم تعديله من مستخدم آخر، أعد التحميل")
 NOT_FOUND = ("not_found", "غير موجود")
+DUPLICATE_POTATO_TYPE = ("duplicate_name", "هذا النوع موجود بالفعل بنفس الاسم")
 IN_USE_SELLER = ("in_use", "لا يمكن حذف البائع لأنه مستخدم في حركات دخول أو خروج")
 IN_USE_BUYER = ("in_use", "لا يمكن حذف المشتري لأنه مستخدم في حركات خروج")
 IN_USE_POTATO_TYPE = ("in_use", "لا يمكن حذف النوع لأنه مستخدم في حركات دخول أو خروج")
