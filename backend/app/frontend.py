@@ -6,9 +6,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, Response
-from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.errors import error_response
 
 # Explicit map: the Windows registry can give .js or .css a wrong type.
 CONTENT_TYPES = {
@@ -25,17 +26,24 @@ def _file(path: Path, cache: str) -> FileResponse:
 
 
 def install_frontend(app: FastAPI, dist: Path | None) -> None:
+    """A 404 on a GET outside /api falls through to the built files. Done as a 404 handler, not a catch-all route,
+    so it can never shadow a route added after this call."""
     if dist is None or not (dist / "index.html").is_file():
         return
     root = dist.resolve()
 
-    @app.get("/{path:path}", include_in_schema=False)
-    def frontend(path: str) -> Response:
-        if path == "api" or path.startswith("api/"):
-            raise StarletteHTTPException(404)
+    def frontend_response(path: str) -> Response | None:
         candidate = (root / path).resolve()
         if path and candidate.is_relative_to(root) and candidate.is_file():
             return _file(candidate, IMMUTABLE if path.startswith("assets/") else "no-cache")
         if path.startswith("assets/") or Path(path).suffix:
-            raise StarletteHTTPException(404)  # a missing built file is not a client route
+            return None  # a missing built file is not a client route
         return _file(root / "index.html", "no-cache")
+
+    @app.exception_handler(404)
+    async def not_found(request: Request, _exc: Exception) -> Response:
+        path = request.url.path.lstrip("/")
+        is_api = path == "api" or path.startswith("api/")
+        if request.method == "GET" and not is_api and (found := frontend_response(path)) is not None:
+            return found
+        return error_response(404, "not_found", "غير موجود")
