@@ -52,6 +52,12 @@ ID_FILTERED["potato-type:potato_type_id"] = IdCase(
     prices=lambda body: [])
 
 
+ID_FILTERED["chamber:seller_id"] = IdCase(
+    path="/api/reports/chamber", base={"chamber_number": 1}, param="seller_id",
+    figures=lambda body: [body["total_entry_weight"], body["total_exit_weight"], body["awaiting_count"]],
+    prices=lambda body: [])
+
+
 @pytest.fixture
 def world(client_for):
     c = client_for("empty")

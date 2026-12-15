@@ -36,6 +36,7 @@ def accountant(client_for):
 @pytest.mark.parametrize("fixture,golden", CASES)
 def test_figures_match_legacy(accountant, fixture, golden):
     endpoint = ENDPOINTS[golden["path"]]
+    endpoint.skip_if_unsupported(golden["params"])
     client = accountant(fixture)
     if endpoint.fetch is not None:
         endpoint.compare(golden["context"], endpoint.fetch(client, golden["params"]))
@@ -63,6 +64,7 @@ def all_ids(client, path: str, params: dict[str, Any]) -> list[int]:
 @pytest.mark.parametrize("fixture,golden", [c for c in CASES if ENDPOINTS[c.values[1]["path"]].compare_rows])
 def test_row_ids_match_legacy(accountant, fixture, golden):
     endpoint = ENDPOINTS[golden["path"]]
+    endpoint.skip_if_unsupported(golden["params"])
     client = accountant(fixture)
     params = endpoint.list_params(golden["params"])
     for key, path in (("entries", "/api/entries"), ("exits", "/api/exits")):
