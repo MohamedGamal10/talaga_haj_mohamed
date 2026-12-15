@@ -106,3 +106,10 @@ def test_unknown_id_gives_200_with_zeros_and_null_prices(world, name):
 
 def test_contract_tables_only_name_known_kinds():
     assert all(c.kind in ("entry", "exit") for c in DATE_FILTERED.values())
+
+
+# --- date report (#32) -------------------------------------------------------------------------------
+DATE_FILTERED["date:entries"] = DateCase(path="/api/reports/date", base={}, kind="entry",
+                                         figure=lambda body: body["total_weight"])
+DATE_FILTERED["date:exits"] = DateCase(path="/api/reports/date", base={"operation": "exits"}, kind="exit",
+                                       figure=lambda body: body["total_weight"])
