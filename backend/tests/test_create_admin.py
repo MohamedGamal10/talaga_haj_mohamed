@@ -86,3 +86,14 @@ def test_a_password_over_128_characters_is_refused(empty_db, monkeypatch, capsys
     assert run(empty_db, monkeypatch, "--username", "o", "--full-name", "A", password=f"{long}\n{long}\n") == 1
     assert "at most 128" in capsys.readouterr().err
     assert roles(empty_db) == []
+
+
+def test_force_creates_an_admin_on_a_migrated_copy_who_can_sign_in(legacy_db, monkeypatch):
+    db = legacy_db("real_anonymized")
+    migrate(make_settings(db))
+    assert run(db, monkeypatch, "--username", "owner", "--full-name", "A", "--force") == 0
+    with TestClient(create_app(make_settings(db))) as client:
+        token = client.get("/api/auth/csrf").json()["csrf_token"]
+        r = client.post("/api/auth/login", json={"username": "owner", "password": "a-long-password"},
+                        headers={"X-CSRF-Token": token})
+        assert r.status_code == 200 and r.json()["user"]["role"] == "admin"

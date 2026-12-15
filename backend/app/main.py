@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from app.auth.csrf import install_csrf
 from app.auth.ratelimit import LoginRateLimiter
 from app.config import Settings
-from app.db import make_engine, make_sessionmaker
+from app.db import make_engine, make_read_sessionmaker, make_sessionmaker
 from app.errors import install_handlers
 from app.routers import audit_log, auth, entries, exits, health, reference_data, users
 
@@ -31,8 +31,11 @@ def create_app(settings: Settings | None = None, clock: Callable[[], float] = ti
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = make_sessionmaker(engine)
+    app.state.read_sessionmaker = make_read_sessionmaker(engine)
     app.state.clock = clock
-    app.state.rate_limiter = LoginRateLimiter(clock)
+    app.state.rate_limiter = LoginRateLimiter(
+        clock, settings.login_max_attempts, settings.login_window_seconds, settings.login_max_buckets,
+        settings.login_account_max_attempts, settings.login_ip_max_attempts, settings.login_lockout_seconds)
     install_handlers(app)
     install_csrf(app)
     app.include_router(health.router, prefix="/api")

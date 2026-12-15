@@ -24,3 +24,12 @@ node_modules/
 # Local DB backups
 backups/
 .pytest_cache/
+
+# Security audit working files: only the final report and baseline are tracked
+audits/*
+!audits/phase1/
+audits/phase1/*
+!audits/phase1/FINAL-REPORT.md
+!audits/phase1/report/
+audits/phase1/report/*
+!audits/phase1/report/baseline.json

@@ -360,3 +360,43 @@ def test_a_failed_migration_names_the_backup(legacy_db, monkeypatch, capsys):
     err = capsys.readouterr().err
     backup = next((db.parent / "backups").glob("*.db"))
     assert "disk on fire" in err and str(backup) in err
+
+
+def test_legacy_users_of_a_migrated_copy_cannot_sign_in(migrated):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    from tests.conftest import make_settings
+
+    _, db = migrated
+    usernames = [r[0] for r in rows(db, "SELECT username FROM users")]
+    guesses = ("admin", "parity-admin", "parity-viewer", "123456")  # incl. the known legacy passwords
+    with TestClient(create_app(make_settings(db))) as client:
+        for username in usernames:
+            for password in guesses:
+                token = client.get("/api/auth/csrf").json()["csrf_token"]
+                r = client.post("/api/auth/login", json={"username": username, "password": password},
+                                headers={"X-CSRF-Token": token})
+                assert r.status_code == 401, (username, password)
+
+
+def test_migrate_tells_the_operator_to_create_an_admin_when_none_is_usable(legacy_db, monkeypatch, capsys):
+    db = legacy_db("real_anonymized")  # its admin has a legacy hash, so no usable Admin
+    assert run_migrate(db, monkeypatch) == 0
+    assert "create-admin" in capsys.readouterr().out
+    assert run_migrate(db, monkeypatch) == 0  # also when already at head
+    assert "create-admin" in capsys.readouterr().out
+
+
+def test_migrate_stays_quiet_about_create_admin_when_an_argon2_admin_exists(legacy_db, monkeypatch, capsys):
+    from app.auth.passwords import hash_password
+
+    db = legacy_db("real_anonymized")
+    assert run_migrate(db, monkeypatch) == 0
+    con = sqlite3.connect(db)
+    con.execute("UPDATE users SET password_hash=? WHERE role='admin'", (hash_password("a-long-password"),))
+    con.commit()
+    con.close()
+    capsys.readouterr()
+    assert run_migrate(db, monkeypatch) == 0
+    assert "create-admin" not in capsys.readouterr().out

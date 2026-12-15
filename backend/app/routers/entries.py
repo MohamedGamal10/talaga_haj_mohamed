@@ -10,9 +10,10 @@ from sqlalchemy import func, select
 
 from app.audit import record
 from app.auth.deps import DbSession, protected_router
-from app.common import Chamber, Page, Sacks, Weight, check_references, get_or_404
+from app.common import Chamber, Page, Sacks, Weight, check_references, check_version, get_or_404
 from app.models import Entry, User
 from app.permissions import ensure, require
+from app.stock import check_entry_change, log_entry_override
 
 router = protected_router(prefix="/entries", tags=["entries"])
 
@@ -26,11 +27,16 @@ class EntryIn(BaseModel):
     chamber_number: Chamber
     date: date
     notes: str | None = None
+    override_stock: bool = False  # Admin only; used when editing
 
     @field_validator("truck_number")
     @classmethod
     def _truck(cls, v: str | None) -> str | None:
         return (v.strip() or None) if v else None
+
+
+class EntryEdit(EntryIn):
+    version: int  # the version the user loaded (ADR 0004)
 
 
 class EntryOut(BaseModel):
@@ -46,13 +52,15 @@ class EntryOut(BaseModel):
     date: date
     notes: str | None
     uuid: str
+    version: int
     created_by: int | None
     updated_at: datetime
     source: str
+    warnings: list[str] = []
 
 
 def _snapshot(row: Entry) -> dict:
-    return EntryOut.model_validate(row).model_dump(mode="json")
+    return EntryOut.model_validate(row).model_dump(mode="json", exclude={"warnings", "version"})
 
 
 @router.get("")
@@ -80,7 +88,7 @@ def list_entries(db: DbSession, _user: A[User, Depends(require("view", "entry"))
 @router.post("", status_code=201)
 def add_entry(data: EntryIn, db: DbSession, user: A[User, Depends(require("add", "entry"))]) -> EntryOut:
     check_references(db, seller_id=data.seller_id, potato_type_id=data.potato_type_id)
-    row = Entry(**data.model_dump(), created_by=user.id)
+    row = Entry(**data.model_dump(exclude={"override_stock"}), created_by=user.id)
     db.add(row)
     db.flush()
     record(db, user, "create", "entry", row.id, new=_snapshot(row))
@@ -89,24 +97,33 @@ def add_entry(data: EntryIn, db: DbSession, user: A[User, Depends(require("add",
 
 
 @router.put("/{entry_id}")
-def edit_entry(entry_id: int, data: EntryIn, db: DbSession,
+def edit_entry(entry_id: int, data: EntryEdit, db: DbSession,
                user: A[User, Depends(require("edit", "entry"))]) -> EntryOut:
     row = get_or_404(db, Entry, entry_id)
     ensure(user, "edit", "entry", row)
+    check_version(row, data.version)
     check_references(db, seller_id=data.seller_id, potato_type_id=data.potato_type_id)
+    fields = data.model_dump(exclude={"override_stock", "version"})
+    warnings, overridden = check_entry_change(db, user, row, new=fields, override_stock=data.override_stock)
     old = _snapshot(row)
-    for key, value in data.model_dump().items():
+    for key, value in fields.items():
         setattr(row, key, value)
     db.flush()
     record(db, user, "update", "entry", row.id, old=old, new=_snapshot(row))
+    if overridden is not None:
+        log_entry_override(db, user, row.id, overridden)
     db.commit()
-    return EntryOut.model_validate(row)
+    return EntryOut.model_validate(row).model_copy(update={"warnings": warnings})
 
 
 @router.delete("/{entry_id}", status_code=204)
-def delete_entry(entry_id: int, db: DbSession, user: A[User, Depends(require("delete", "entry"))]) -> Response:
+def delete_entry(entry_id: int, db: DbSession, user: A[User, Depends(require("delete", "entry"))],
+                 override_stock: bool = False) -> Response:
     row = get_or_404(db, Entry, entry_id)
     ensure(user, "delete", "entry", row)
+    _warnings, overridden = check_entry_change(db, user, row, new=None, override_stock=override_stock)
+    if overridden is not None:
+        log_entry_override(db, user, row.id, overridden)
     record(db, user, "delete", "entry", row.id, old=_snapshot(row))
     db.delete(row)
     db.commit()

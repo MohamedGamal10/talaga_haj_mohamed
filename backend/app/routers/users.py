@@ -4,19 +4,20 @@ Password hashes are never returned and never written to the audit log."""
 from datetime import datetime
 from typing import Annotated as A
 
-from fastapi import Depends, Query, Response
+from fastapi import Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import exists, func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.audit import record
-from app.auth.deps import DbSession, protected_router
+from app.auth.deps import DbSession, end_sessions, now_of, protected_router
 from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
+from app.auth.ratelimit import normalize_username
 from app.common import Page, get_or_404, used_by
-from app.errors import (IN_USE_USER, LAST_ADMIN, NAME_REQUIRED, PASSWORD_TOO_LONG, PASSWORD_TOO_SHORT, USERNAME_REQUIRED,
-                        USERNAME_TAKEN, AppError)
+from app.errors import (DEACTIVATE_LAST_ADMIN, DEACTIVATE_SELF, IN_USE_USER, LAST_ADMIN, NAME_REQUIRED,
+                        PASSWORD_TOO_LONG, PASSWORD_TOO_SHORT, USERNAME_REQUIRED, USERNAME_TAKEN, AppError)
 from app.models import AuditLog, Entry, Exit, User
-from app.permissions import ADMIN, Role, is_admin, require
+from app.permissions import ACTIVE_ADMINS, ADMIN, Role, is_active_admin, require
 
 
 def _password(value: str) -> str:
@@ -74,6 +75,7 @@ class UserOut(BaseModel):
     username: str
     role: str
     must_change_password: bool
+    deactivated: bool = False
     created_at: datetime | None = None
     last_login: datetime | None = None
 
@@ -84,18 +86,21 @@ router = protected_router(prefix="/users", tags=["users"])
 def _snapshot(user: User) -> dict:
     """What the audit log keeps about a user: never the password hash."""
     return {"full_name": user.full_name, "username": user.username, "role": user.role,
-            "must_change_password": user.must_change_password}
+            "must_change_password": user.must_change_password, "deactivated": user.deactivated}
 
 
 def _username_taken(db, username: str, except_id: int | None = None) -> bool:
-    query = select(exists().where(User.username == username))
+    same = func.lower(User.username) == normalize_username(username)  # letter case does not make a new name
+    query = select(exists().where(same))
     if except_id is not None:
-        query = select(exists().where(User.username == username, User.id != except_id))
+        query = select(exists().where(same, User.id != except_id))
     return bool(db.scalar(query))
 
 
 def _other_admins(db, user_id: int) -> int:
-    return db.scalar(select(func.count()).select_from(User).where(User.role == ADMIN, User.id != user_id)) or 0
+    """Other Admins who can sign in (a deactivated Admin does not count)."""
+    return db.scalar(select(func.count()).select_from(User)
+                     .where(*ACTIVE_ADMINS, User.id != user_id)) or 0
 
 
 _created_records = used_by("created_by", (Entry, Exit))
@@ -139,31 +144,67 @@ def edit_user(user_id: int, data: UserEdit, db: DbSession,
     row = get_or_404(db, User, user_id)
     if _username_taken(db, data.username, except_id=row.id):
         raise AppError(409, *USERNAME_TAKEN)
-    if is_admin(row) and data.role != ADMIN and _other_admins(db, row.id) == 0:
+    if is_active_admin(row) and data.role != ADMIN and _other_admins(db, row.id) == 0:
         raise AppError(409, *LAST_ADMIN)
     old = _snapshot(row)
     row.full_name, row.username, row.role = data.full_name, data.username, data.role
     record(db, admin, "update", "user", row.id, old=old, new=_snapshot(row))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise AppError(409, *USERNAME_TAKEN) from None
     return UserOut.model_validate(row)
 
 
 @router.post("/{user_id}/reset-password", status_code=204)
-def reset_password(user_id: int, data: ResetPassword, db: DbSession,
+def reset_password(user_id: int, data: ResetPassword, request: Request, db: DbSession,
                    admin: A[User, Depends(require("edit", "user"))]) -> Response:
     row = get_or_404(db, User, user_id)
     old = _snapshot(row)
     row.password_hash = hash_password(data.new_password)
     row.must_change_password = True
+    end_sessions(db, row.id, now_of(request))  # whoever had the account is signed out everywhere
     record(db, admin, "reset_password", "user", row.id, old=old, new=_snapshot(row))
     db.commit()
     return Response(status_code=204)
 
 
+@router.post("/{user_id}/deactivate")
+def deactivate_user(user_id: int, request: Request, db: DbSession,
+                    admin: A[User, Depends(require("edit", "user"))]) -> UserOut:
+    """Cuts the user off: no sign-in, all Sessions ended. Their records and history stay."""
+    row = get_or_404(db, User, user_id)
+    if row.deactivated:
+        return UserOut.model_validate(row)  # already done: nothing to change or log
+    if row.id == admin.id:
+        raise AppError(409, *DEACTIVATE_SELF)
+    if is_active_admin(row) and _other_admins(db, row.id) == 0:  # backstop: the caller is an active Admin, so
+        raise AppError(409, *DEACTIVATE_LAST_ADMIN)              # via the API only the self check above fires
+    old = _snapshot(row)
+    row.deactivated = True
+    end_sessions(db, row.id, now_of(request))
+    record(db, admin, "deactivate", "user", row.id, old=old, new=_snapshot(row))
+    db.commit()
+    return UserOut.model_validate(row)
+
+
+@router.post("/{user_id}/reactivate")
+def reactivate_user(user_id: int, db: DbSession, admin: A[User, Depends(require("edit", "user"))]) -> UserOut:
+    row = get_or_404(db, User, user_id)
+    if not row.deactivated:
+        return UserOut.model_validate(row)
+    old = _snapshot(row)
+    row.deactivated = False
+    record(db, admin, "reactivate", "user", row.id, old=old, new=_snapshot(row))
+    db.commit()
+    return UserOut.model_validate(row)
+
+
 @router.delete("/{user_id}", status_code=204)
 def delete_user(user_id: int, db: DbSession, admin: A[User, Depends(require("delete", "user"))]) -> Response:
     row = get_or_404(db, User, user_id)
-    if is_admin(row) and _other_admins(db, row.id) == 0:
+    if is_active_admin(row) and _other_admins(db, row.id) == 0:
         raise AppError(409, *LAST_ADMIN)
     if _has_activity(db, row.id):
         raise AppError(409, *IN_USE_USER)

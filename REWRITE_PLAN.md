@@ -22,7 +22,7 @@ Status: **agreed (Dec 10, 2026)** for everything in "Decided" below. Sections fu
 | Users, audit log | ✅ | ❌ | ❌ |
 
 - The clerk sees all entries and exits, quantities only. The server strips money and stock fields from the clerk's responses. Stock errors give the clerk no figures.
-- The legacy `viewer` role becomes Data entry clerk.
+- Nothing is migrated from legacy: production starts with an empty database, and the first Admin is created with the CLI (`create-admin`). The legacy DB is only an acceptance-test dataset (a migrated copy; its users cannot sign in).
 
 **Review queue (ADR 0002)**
 - A clerk's exit has no price and waits in the Accountant's review queue (عمليات تحتاج مراجعة). The buyer is required. Entries are never reviewed.
@@ -34,8 +34,9 @@ Status: **agreed (Dec 10, 2026)** for everything in "Decided" below. Sections fu
 **Rules**
 - Stock check on exits per seller × type × chamber. The server **blocks** an exit by weight and only **warns** on sacks. The Admin can override after confirming, and the override is logged. Offline exits are flagged after sync instead.
 - Dates are date-only, in Cairo time. Money is Decimal with 2 places in the API. The chamber stays a plain number (a chambers table is a phase 6 feature).
-- An audit log of every add, edit and delete (who, when, old and new values), visible to the Admin only. Every entry and exit records who created it; the existing rows are marked as created by `admin`.
-- Existing Werkzeug hashes keep working and are rehashed to Argon2 at each user's next login. `admin` must change its password at first login.
+- An audit log of every add, edit and delete (who, when, old and new values), visible to the Admin only. Every entry and exit records who created it.
+- Sign-in accepts only Argon2 hashes. Werkzeug and scrypt hashes never match, so no legacy password works anywhere, not even on a migrated test copy.
+- Deploy rule (phase 5): uvicorn listens on `127.0.0.1` with `--forwarded-allow-ips 127.0.0.1`, and Caddy keeps its default `X-Forwarded-For` handling, so nobody can fake an IP address to get round the login limits.
 - Users limited to certain sellers or chambers: not now, but the permission check stays in one place so it can be added.
 
 **Deliberate differences from the legacy reports** (recorded in the parity tests)
@@ -189,7 +190,7 @@ The current schema is small and clean, so **keep the same tables and columns** a
 2. Delete the old, never-applied migration. Create a **baseline** revision that matches the current tables, then run `alembic stamp` on the copied DB.
 3. Apply new revisions: indexes on dates and foreign keys, `ON DELETE RESTRICT`, `created_by`/`updated_at` columns, plus any new tables from the features below.
 4. Verify that the counts and stock totals per seller and type match before and after. Today there are 8 entries and 8 exits; stock is 3,600 kg سبونتا and 900 kg كارا.
-5. Existing password hashes are Werkzeug format. Either keep verifying them or force a password reset on first login.
+5. Legacy password hashes (Werkzeug) are not accepted at sign-in. A migrated copy is for acceptance tests only; create an Admin on it with `create-admin --force`.
 
 ## Phased plan
 
@@ -200,7 +201,7 @@ The current schema is small and clean, so **keep the same tables and columns** a
 | 2 | Port the reports (overall, seller, buyer, date, chamber, type) as API endpoints, with tests comparing results to the old app on the same DB | Numbers match the legacy app |
 | 3 | Frontend: login, responsive RTL layout, entries, exits, admin, users | Same features as the old app; works at phone, tablet and laptop sizes |
 | 4 | Frontend reports and print layouts, Excel/CSV export (UTF-8 with BOM) | Prints correctly in Arabic |
-| 5 | Deploy to the VM: systemd service, Caddy, backups, migrate the real DB | Running on the VM; old app retired |
+| 5 | Deploy to the VM: systemd service, Caddy, backups, start with an empty DB and create the first Admin | Running on the VM; old app retired |
 | 5b | Google Drive backups; offline Windows build (PyInstaller) that loads the latest backup and pushes new operations | Double-click works on a clean Windows laptop with no internet |
 | 6+ | New features (below), one at a time | — |
 

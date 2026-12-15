@@ -59,7 +59,7 @@ RULES: dict[str, dict[str, dict[str, Grant]]] = {
     "seller": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
     "buyer": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
     "potato_type": {ADMIN: _ALL, ACCOUNTANT: _ALL, CLERK: _CLERK_REFERENCE},
-    "entry": {ADMIN: _ALL, ACCOUNTANT: {"view": True, "add": True, "edit": True},
+    "entry": {ADMIN: {**_ALL, "override_stock": True}, ACCOUNTANT: {"view": True, "add": True, "edit": True},
               CLERK: {"view": True, "add": True, "edit": own_record, "delete": own_record}},
     "exit": {ADMIN: {**_ALL, "price": True, "override_stock": True, "review": True},
              ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True, "review": True},
@@ -73,6 +73,15 @@ RULES: dict[str, dict[str, dict[str, Grant]]] = {
 def is_admin(user: User) -> bool:
     """For rules about a user as data (protecting the last Admin), not for authorization."""
     return user.role == ADMIN
+
+
+def is_active_admin(user: User) -> bool:
+    """An Admin who still counts for the last-Admin guards: not deactivated."""
+    return is_admin(user) and not user.deactivated
+
+
+# The same rule as SQL where-clauses, for counting active Admins: select(...).where(*ACTIVE_ADMINS)
+ACTIVE_ADMINS = (User.role == ADMIN, User.deactivated.is_(False))
 
 
 def can(user: User, action: str, resource: str, record: Any = None) -> bool:

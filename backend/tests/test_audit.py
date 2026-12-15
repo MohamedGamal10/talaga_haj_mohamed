@@ -8,12 +8,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from tests.helpers import call, login_as
-from tests.test_auth import ADMIN, CLERK, NEW_PASSWORD, db_of, login, post
+from tests.test_auth import ADMIN, CLERK, NEW_PASSWORD, db_of, login, post, with_argon2_users
 
 
 @pytest.fixture
 def client(client_for) -> TestClient:
-    return client_for("real_anonymized")
+    return with_argon2_users(client_for("real_anonymized"))
 
 
 def add_entry(client, notes="ملاحظة"):
@@ -44,13 +44,13 @@ def test_successful_login_is_logged(client):
     assert '"clerk"' in new
 
 
-def test_failed_login_is_logged_for_known_and_unknown_users(client):
+def test_failed_login_is_logged_without_a_user_and_with_the_attempted_name(client):
     assert login(client, {"username": "clerk", "password": "nope"}).status_code == 401
     assert login(client, {"username": "ghost", "password": "nope"}).status_code == 401
     got = rows(client)
     assert [r[0] for r in got] == ["login_failed", "login_failed"]
-    assert got[0][3] is not None and got[1][3] is None
-    assert '"ghost"' in got[1][5]
+    assert got[0][3] is None and got[1][3] is None and got[0][2] is None
+    assert '"clerk"' in got[0][5] and '"ghost"' in got[1][5]
     assert "nope" not in str(got)
 
 

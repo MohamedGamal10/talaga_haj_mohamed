@@ -281,3 +281,15 @@ def test_queue_and_exit_list_load_changes_without_one_query_per_row(edge):
     listed = call(edge, "GET", "/api/exits?review_status=awaiting_edited").json()["items"]
     assert len(listed) == 4 and all("changes" in i for i in listed)
     assert len(audit_selects) == 1
+
+
+def test_a_clerk_setting_the_weight_back_after_an_accountant_correction_shows_as_a_change(edge):
+    eid = priced_then_edited(edge, ())
+    as_(edge, "accountant")
+    r = call(edge, "PUT", f"/api/exits/{eid}", body(chamber_number=CH, weight=130, price_per_unit="10"))
+    assert r.status_code == 200 and r.json()["review_status"] == "none"
+    as_(edge, "clerk")
+    assert call(edge, "PUT", f"/api/exits/{eid}", cbody(weight=100)).status_code == 200
+    as_(edge, "accountant")
+    changes = call(edge, "GET", "/api/review-queue").json()["items"][0]["changes"]
+    assert changes["old"]["weight"] == 130 and changes["new"]["weight"] == 100

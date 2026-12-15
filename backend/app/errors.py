@@ -25,6 +25,7 @@ TOO_MANY_ATTEMPTS = ("too_many_attempts", "محاولات كثيرة فاشلة.
 FORBIDDEN = ("forbidden", "ليست لديك صلاحية لهذا الإجراء")
 MUST_CHANGE_PASSWORD = ("must_change_password", "يجب تغيير كلمة المرور قبل المتابعة")
 NAME_REQUIRED = "الاسم مطلوب"  # raised as ValueError inside validators; the 422 handler shows it as `detail`
+STALE_VERSION = ("stale_version", "هذا السجل تم تعديله من مستخدم آخر، أعد التحميل")
 NOT_FOUND = ("not_found", "غير موجود")
 IN_USE_SELLER = ("in_use", "لا يمكن حذف البائع لأنه مستخدم في حركات دخول أو خروج")
 IN_USE_BUYER = ("in_use", "لا يمكن حذف المشتري لأنه مستخدم في حركات خروج")
@@ -68,6 +69,7 @@ UNKNOWN_POTATO_TYPE = ("unknown_reference", "نوع البطاطس غير موج
 
 # Exits
 INSUFFICIENT_STOCK = ("insufficient_stock", "الكمية المطلوبة أكبر من المخزون المتاح")
+INSUFFICIENT_STOCK_ENTRY = ("insufficient_stock", "لا يمكن إتمام هذا التغيير لأن الكميات المباعة من هذا المكان ستصبح أكبر من المخزون")
 STOCK_SACKS_WARNING = "عدد الشكاير أكبر من المتاح في المخزون"
 PRICE_REQUIRED = ("price_required", "السعر مطلوب")
 
@@ -77,6 +79,10 @@ NOT_IN_QUEUE = ("not_in_queue", "هذه العملية ليست في قائمة 
 # Users
 USERNAME_TAKEN = ("username_taken", "اسم المستخدم مستخدم بالفعل")
 LAST_ADMIN = ("last_admin", "لا يمكن حذف أو تخفيض آخر مدير في النظام")
+DEACTIVATE_SELF = ("deactivate_self", "لا يمكنك إيقاف حسابك بنفسك")
+# Same code as LAST_ADMIN on purpose: clients handle one "last Admin" case; only the wording differs.
+DEACTIVATE_LAST_ADMIN = ("last_admin", "لا يمكن إيقاف آخر مدير نشط في النظام")
+USER_DEACTIVATED = ("user_deactivated", "هذا الحساب موقوف، تواصل مع المدير")
 IN_USE_USER = ("in_use", "لا يمكن حذف المستخدم لأن لديه نشاطاً مسجلاً في النظام")
 USERNAME_REQUIRED = "اسم المستخدم مطلوب"
 PASSWORD_TOO_SHORT = "كلمة المرور قصيرة جداً (الحد الأدنى {n} أحرف)"

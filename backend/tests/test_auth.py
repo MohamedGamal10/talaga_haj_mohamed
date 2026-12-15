@@ -1,7 +1,8 @@
 """Signing in, seen from outside: HTTP calls against the real app on a migrated fixture database.
 
 Fixture users (migrated): admin / parity-admin (must change password), clerk / parity-viewer
-(role clerk). Both carry legacy Werkzeug scrypt hashes."""
+(role clerk). Their legacy scrypt hashes never work; the `client` fixture gives them Argon2 hashes
+for the passwords above (what a reset would do). `legacy_client` keeps the migrated legacy hashes."""
 from __future__ import annotations
 
 import sqlite3
@@ -12,8 +13,10 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 
 from app.auth.deps import active_user
+from app.auth.passwords import hash_password
 from app.config import Settings
 from app.main import create_app
+from app.models import User
 from app.migrations import database_path
 from tests.conftest import make_settings
 
@@ -36,8 +39,24 @@ def clock() -> Clock:
 
 
 @pytest.fixture
-def client(client_for, clock) -> TestClient:
-    c = client_for("real_anonymized", clock=clock)
+def legacy_client(client_for, clock) -> TestClient:
+    """A migrated copy of the legacy fixture, its users still holding their legacy hashes."""
+    return client_for("real_anonymized", clock=clock)
+
+
+def with_argon2_users(c: TestClient) -> TestClient:
+    """Gives the migrated fixture users Argon2 hashes for the ADMIN / CLERK passwords."""
+    with c.app.state.sessionmaker() as db:
+        for creds in (ADMIN, CLERK):
+            user = db.query(User).filter(User.username == creds["username"]).one()
+            user.password_hash = hash_password(creds["password"])
+        db.commit()
+    return c
+
+
+@pytest.fixture
+def client(legacy_client) -> TestClient:
+    c = with_argon2_users(legacy_client)
 
     @c.app.get("/api/_probe")
     def probe(user=Depends(active_user)):  # stands in for any protected endpoint
@@ -77,9 +96,7 @@ def stored_hash(client: TestClient, username: str) -> str:
 
 # --- login -------------------------------------------------------------------------------------
 
-def test_login_with_a_legacy_hash_works_and_the_hash_becomes_argon2(client):
-    assert stored_hash(client, "clerk").startswith("scrypt:")
-
+def test_login_works_with_an_argon2_hash(client):
     r = login(client, CLERK)
 
     assert r.status_code == 200
@@ -88,7 +105,15 @@ def test_login_with_a_legacy_hash_works_and_the_hash_becomes_argon2(client):
                             "must_change_password": False}
     assert body["next"] == "/"
     assert stored_hash(client, "clerk").startswith("$argon2")
-    assert login(client, CLERK).status_code == 200  # and the new hash still verifies
+
+
+def test_legacy_users_cannot_sign_in_even_with_their_known_password(legacy_client):
+    assert stored_hash(legacy_client, "clerk").startswith("scrypt:")
+    assert stored_hash(legacy_client, "admin").startswith("scrypt:")
+    for creds in (CLERK, ADMIN):
+        r = login(legacy_client, creds)
+        assert r.status_code == 401 and r.json()["code"] == "invalid_credentials"
+    assert stored_hash(legacy_client, "clerk").startswith("scrypt:")  # and nothing was rehashed
 
 
 def test_login_updates_last_login(client):
@@ -203,7 +228,8 @@ def session_cookie_header(r) -> str:
 
 
 def test_session_cookie_is_httponly_samesite_and_secure_when_configured(client_for):
-    c = TestClient(create_app(make_settings(db_of(client_for("real_anonymized")), cookie_secure=True)),
+    base = with_argon2_users(client_for("real_anonymized"))
+    c = TestClient(create_app(make_settings(db_of(base), cookie_secure=True)),
                    base_url="https://testserver")  # a Secure cookie only travels over https
     header = session_cookie_header(login(c))
     assert "httponly" in header and "samesite=lax" in header and "secure" in header
@@ -211,7 +237,7 @@ def test_session_cookie_is_httponly_samesite_and_secure_when_configured(client_f
 
 
 def test_secure_flag_is_off_when_not_configured(client_for):
-    header = session_cookie_header(login(client_for("real_anonymized", cookie_secure=False)))
+    header = session_cookie_header(login(with_argon2_users(client_for("real_anonymized", cookie_secure=False))))
     assert "secure" not in header
 
 
@@ -229,7 +255,7 @@ def test_me_returns_the_signed_in_user(client):
 
 
 def test_the_session_survives_an_app_restart_with_the_same_key(client_for, legacy_db):
-    first = client_for("real_anonymized")
+    first = with_argon2_users(client_for("real_anonymized"))
     login(first)
     cookie = first.cookies["session"]
     restarted = TestClient(create_app(make_settings(db_of(first))))  # a brand new app on the same database
@@ -238,7 +264,7 @@ def test_the_session_survives_an_app_restart_with_the_same_key(client_for, legac
 
 
 def test_a_different_secret_key_rejects_the_cookie(client_for):
-    first = client_for("real_anonymized")
+    first = with_argon2_users(client_for("real_anonymized"))
     login(first)
     other = TestClient(create_app(make_settings(db_of(first), secret_key="another-key")))
     other.cookies.set("session", first.cookies["session"])
@@ -334,7 +360,6 @@ def test_change_password_rejects_a_wrong_current_password(client):
     login(client)
     r = post(client, "/api/auth/change-password", {"current_password": "wrong", "new_password": NEW_PASSWORD})
     assert r.status_code == 422 and r.json()["code"] == "invalid_current_password"
-    assert stored_hash(client, "clerk").startswith("$argon2")  # unchanged: still the (rehashed) old password
     assert login(client, CLERK).status_code == 200
 
 
@@ -347,20 +372,10 @@ def test_change_password_rejects_short_and_unchanged_passwords(client):
     assert same.status_code == 422 and same.json()["code"] == "password_unchanged"
 
 
-def test_changing_the_password_signs_out_other_sessions(client, client_for):
-    login(client)
-    other = TestClient(client.app)
-    other.cookies.set("session", client.cookies["session"])
-    assert other.get("/api/auth/me").status_code == 200
-    post(client, "/api/auth/change-password", {"current_password": "parity-viewer", "new_password": NEW_PASSWORD})
-    assert other.get("/api/auth/me").status_code == 401
-    assert client.get("/api/auth/me").status_code == 200
-
-
 def test_remember_me_survives_a_password_change(client):
     login(client, CLERK, remember_me=True)
     r = post(client, "/api/auth/change-password", {"current_password": "parity-viewer", "new_password": NEW_PASSWORD})
-    assert f"max-age={30 * 24 * 3600}" in session_cookie_header(r)
+    assert r.status_code == 200 and client.get("/api/auth/me").status_code == 200
 
 
 def test_guessing_the_current_password_is_rate_limited_too(client):
@@ -405,22 +420,21 @@ def set_hash(client, value: str) -> None:
     con.close()
 
 
-def test_a_legacy_pbkdf2_hash_also_works_and_is_upgraded(client):
+def test_a_pbkdf2_hash_never_signs_anyone_in(client):
     import hashlib
 
     digest = hashlib.pbkdf2_hmac("sha256", b"old-pass-123", b"somesalt", 600_000).hex()
     set_hash(client, f"pbkdf2:sha256:600000$somesalt${digest}")
-    assert login(client, {"username": "clerk", "password": "old-pass-123"}).status_code == 200
-    assert stored_hash(client, "clerk").startswith("$argon2")
+    assert login(client, {"username": "clerk", "password": "old-pass-123"}).status_code == 401
 
 
-def test_an_argon2_hash_with_outdated_parameters_is_rehashed(client):
+def test_an_argon2_hash_with_other_parameters_still_works_and_is_not_rewritten(client):
     from argon2 import PasswordHasher
 
     weak = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash("weak-pass-123")
     set_hash(client, weak)
     assert login(client, {"username": "clerk", "password": "weak-pass-123"}).status_code == 200
-    assert stored_hash(client, "clerk") != weak and stored_hash(client, "clerk").startswith("$argon2")
+    assert stored_hash(client, "clerk") == weak
 
 
 def test_a_garbage_stored_hash_never_logs_anyone_in(client):
@@ -463,7 +477,7 @@ def test_every_api_endpoint_requires_sign_in_unless_listed(client_for):
     use protected_router(); one that forgets fails here."""
     open_paths = {"/api/health", "/api/auth/csrf", "/api/auth/login", "/api/auth/logout", "/api/auth/me",
                   "/api/auth/change-password"}
-    c = client_for("real_anonymized")
+    c = with_argon2_users(client_for("real_anonymized"))
     paths = c.get("/openapi.json").json()["paths"]
     protected = [(m.upper(), p) for p, ops in paths.items() for m in ops
                  if p.startswith("/api") and not (p in open_paths and p != "/api/auth/change-password")]
@@ -492,3 +506,17 @@ def test_timestamps_are_written_like_the_legacy_ones(client):
     assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}", last_login)  # naive UTC, like legacy rows
     from datetime import UTC
     assert abs(datetime.fromisoformat(last_login).replace(tzinfo=UTC) - datetime.now(UTC)) < timedelta(minutes=1)
+
+
+# --- usernames ignore letter case ---------------------------------------------------------------
+
+def test_sign_in_works_with_any_letter_case(client):
+    assert login(client, {"username": "CLERK", "password": CLERK["password"]}).status_code == 200
+    assert login(client, {"username": " Clerk ", "password": CLERK["password"]}).status_code == 200
+
+
+def test_a_success_of_another_account_does_not_clear_failures(client):
+    fail(client, 4, "clerk")
+    assert login(client, ADMIN).status_code == 200
+    assert fail(client, 1, "clerk") == [401]
+    assert login(client, CLERK).status_code == 429

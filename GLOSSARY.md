@@ -42,6 +42,10 @@ _Avoid_: Notifications, inbox, to-do list
 What is left in the cold store: the weight and sacks of all **Entries** minus those of all **Exits**, for a given **Seller**, **Potato type** and **Chamber**.
 _Avoid_: Inventory, balance
 
+**Stock override** (تجاوز المخزون):
+An **Admin**'s confirmed decision to save an **Exit**, or a change to an **Entry**, that leaves the **Stock** below zero by weight. Only the **Admin** can make one, and each one is recorded.
+_Avoid_: Force, bypass, oversell
+
 ## People who use the app
 
 **Admin** (مدير النظام):
@@ -55,3 +59,11 @@ _Avoid_: Viewer, operator
 **Accountant** (محاسب):
 A user who works through the **Review queue**, pricing and confirming each **Exit awaiting review**, and who can see and correct all **Entries** and **Exits**.
 _Avoid_: Reviewer, cashier
+
+**Deactivated user** (مستخدم موقوف):
+A user the **Admin** has stopped from signing in, whose records and history stay in the app. The **Admin** can reactivate them.
+_Avoid_: Disabled, banned, deleted user, blocked
+
+**Session** (جلسة):
+One signed-in device of a user, from sign-in until sign-out or expiry. Signing out ends only that device's Session; deactivating the user or changing their password ends all of them.
+_Avoid_: Login, token, cookie
