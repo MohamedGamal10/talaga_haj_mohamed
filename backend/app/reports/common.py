@@ -7,9 +7,9 @@ Rules (spec #27):
   * grouping is by Potato type id, never by name; rows carry `TypeRef`."""
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from pydantic import BaseModel
@@ -17,7 +17,9 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.exits_service import TWO_PLACES, money
-from app.models import QUEUED, Entry, Exit, ReviewStatus
+from app.filters import ReportFilter, where_for
+from app.models import QUEUED, Entry, Exit, PotatoType, ReviewStatus
+
 
 
 class TypeRef(BaseModel):
@@ -25,33 +27,39 @@ class TypeRef(BaseModel):
     name: str
 
 
-@dataclass(frozen=True)
-class ReportFilter:
-    """The filters a report takes, with the names and meaning of the entries and exits lists.
-    Dates are inclusive and date-only, so `date_to` covers the whole day. A report fills in only the
-    fields it accepts. `buyer_id` only applies to exits."""
-    seller_id: int | None = None
-    buyer_id: int | None = None
-    potato_type_id: int | None = None
-    chamber_number: int | None = None
-    date_from: date | None = None
-    date_to: date | None = None
+class AwaitingOut(BaseModel):
+    """Exits waiting in the Review queue, in every report that shows them (the weight is part of the exit totals)."""
+    awaiting_count: int
+    awaiting_weight: float
 
 
-def where_for(model: Any, f: ReportFilter) -> list[Any]:
-    """SQL conditions of `f` on Entry or Exit."""
-    conditions: list[Any] = []
-    for column, value in ((model.seller_id, f.seller_id), (model.potato_type_id, f.potato_type_id),
-                          (model.chamber_number, f.chamber_number)):
-        if value is not None:
-            conditions.append(column == value)
-    if f.buyer_id is not None and model is Exit:
-        conditions.append(Exit.buyer_id == f.buyer_id)
-    if f.date_from is not None:
-        conditions.append(model.date >= f.date_from)
-    if f.date_to is not None:
-        conditions.append(model.date <= f.date_to)
-    return conditions
+def ordered_types(db: Session, type_ids: Iterable[int]) -> list[TypeRef]:
+    """TypeRef of each id, ordered by (name, id). One query; reports group by id, never by name."""
+    ids = set(type_ids)
+    if not ids:
+        return []
+    names = dict(db.execute(select(PotatoType.id, PotatoType.name).where(PotatoType.id.in_(ids))).all())
+    return [TypeRef(id=t, name=names[t]) for t in sorted(ids, key=lambda t: (names[t], t))]
+
+
+# priced exits (review_status none) are the only ones with a price: sales and prices use them alone
+PRICED = Exit.review_status == ReviewStatus.NONE.value
+
+
+def priced_sales_sum():
+    """SQL: the sum of total_price over priced exits (0.0 when none)."""
+    return func.coalesce(func.sum(case((PRICED, Exit.total_price), else_=0.0)), 0.0)
+
+
+def exact(value: Any) -> Decimal:
+    """A float SUM as the Decimal it should be: float addition leaves noise around 1e-12 (57.145 can come
+    back as 57.144999999999996), so round that away at 6 places before any half-up rounding to 2 places."""
+    return Decimal(str(round(float(value), 6)))
+
+
+def money_sum(value: Any) -> Decimal:
+    """A summed amount, half-up to 2 places, robust against float summation noise."""
+    return exact(value).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
 
 
 def percent(part: Decimal | float, total: Decimal | float) -> Decimal | None:
@@ -89,19 +97,21 @@ def entry_figures(db: Session, f: ReportFilter) -> EntryFigures:
 
 
 def exit_figures(db: Session, f: ReportFilter) -> ExitFigures:
-    priced = Exit.review_status == ReviewStatus.NONE.value
     queued = Exit.review_status.in_([s.value for s in QUEUED])
     row = db.execute(select(
-        func.coalesce(func.sum(Exit.weight), 0.0), func.coalesce(func.sum(Exit.sacks_count), 0), func.count(),
-        func.coalesce(func.sum(case((priced, Exit.total_price), else_=0.0)), 0.0),
-        func.coalesce(func.sum(case((priced, Exit.weight), else_=0.0)), 0.0),
-        func.max(case((priced, Exit.price_per_unit))), func.min(case((priced, Exit.price_per_unit))),
-        func.coalesce(func.sum(case((queued, 1), else_=0)), 0),
-        func.coalesce(func.sum(case((queued, Exit.weight), else_=0.0)), 0.0),
+        func.coalesce(func.sum(Exit.weight), 0.0).label("weight"),
+        func.coalesce(func.sum(Exit.sacks_count), 0).label("sacks"),
+        func.count().label("operations"),
+        priced_sales_sum().label("sales"),
+        func.coalesce(func.sum(case((PRICED, Exit.weight), else_=0.0)), 0.0).label("priced_weight"),
+        func.max(case((PRICED, Exit.price_per_unit))).label("high"),
+        func.min(case((PRICED, Exit.price_per_unit))).label("low"),
+        func.coalesce(func.sum(case((queued, 1), else_=0)), 0).label("awaiting_count"),
+        func.coalesce(func.sum(case((queued, Exit.weight), else_=0.0)), 0.0).label("awaiting_weight"),
     ).where(*where_for(Exit, f))).one()
-    weight, sacks, count, sales, priced_weight, high, low, awaiting_count, awaiting_weight = row
+    sales = money_sum(row.sales)
     avg = None
-    if float(priced_weight) > 0:
-        avg = (Decimal(str(sales)) / Decimal(str(priced_weight))).quantize(TWO_PLACES, rounding="ROUND_HALF_UP")
-    return ExitFigures(float(weight), int(sacks), int(count), money(sales) or Decimal("0.00"), avg,
-                       money(high), money(low), int(awaiting_count), float(awaiting_weight))
+    if exact(row.priced_weight) > 0:
+        avg = (exact(row.sales) / exact(row.priced_weight)).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    return ExitFigures(float(row.weight), int(row.sacks), int(row.operations), sales, avg,
+                       money(row.high), money(row.low), int(row.awaiting_count), float(row.awaiting_weight))

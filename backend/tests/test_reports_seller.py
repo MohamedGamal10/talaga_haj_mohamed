@@ -153,3 +153,15 @@ def test_empty_gives_zeros_and_no_rows(empty):
     body = get(empty)
     assert body["potato_types"] == [] and body["remaining"] == {"weight": 0, "sacks": 0}
     assert body["exit_stats"]["total_sales"] == "0.00"
+
+
+def test_date_from_never_changes_remaining(empty):
+    """Remaining is Stock up to date_to: moving date_from (even past every entry) leaves it, headline and rows, alone."""
+    add_entry(empty, weight=1000, sacks=100, day="2026-03-01")
+    add_priced_exit(empty, weight=100, price=1, sacks=10, day="2026-03-05")
+    as_role(empty, "accountant")
+    reference = get(empty, seller_id=1, date_to="2026-03-10")
+    for date_from in ("2026-01-01", "2026-03-05", "2026-03-10"):
+        body = get(empty, seller_id=1, date_from=date_from, date_to="2026-03-10")
+        assert body["remaining"] == reference["remaining"] == {"weight": 900, "sacks": 90}
+        assert [r["remaining_weight"] for r in body["potato_types"]] == [900]

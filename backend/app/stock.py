@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.audit import record
 from app.errors import FORBIDDEN, INSUFFICIENT_STOCK_ENTRY, STOCK_SACKS_WARNING, AppError
+from app.filters import ReportFilter, where_for
 from app.models import Entry, Exit, User
 from app.permissions import can
 
@@ -23,24 +24,15 @@ class Stock:
     sacks: int
 
 
-def _filtered(model, stmt, *, seller_id, potato_type_id, chamber_number, up_to):
-    """The one filter set Stock is summed over (entries and exits alike)."""
-    for col, val in ((model.seller_id, seller_id), (model.potato_type_id, potato_type_id),
-                     (model.chamber_number, chamber_number)):
-        if val is not None:
-            stmt = stmt.where(col == val)
-    return stmt.where(model.date <= up_to) if up_to is not None else stmt
-
-
 def stock_for_filters(db: Session, *, seller_id: int | None = None, potato_type_id: int | None = None,
                       chamber_number: int | None = None, up_to: date | None = None,
                       exclude_exit_id: int | None = None) -> Stock:
     """Stock summed over any filter set: each of Seller, Potato type and Chamber is optional (None = all),
     and `up_to` (inclusive, date-only) leaves out later operations. One SQL query."""
-    f = {"seller_id": seller_id, "potato_type_id": potato_type_id, "chamber_number": chamber_number, "up_to": up_to}
+    f = ReportFilter(seller_id=seller_id, potato_type_id=potato_type_id, chamber_number=chamber_number, date_to=up_to)
 
     def total(model, col, zero, *extra):
-        return _filtered(model, select(func.coalesce(func.sum(col), zero)).where(*extra), **f).scalar_subquery()
+        return select(func.coalesce(func.sum(col), zero)).where(*where_for(model, f), *extra).scalar_subquery()
 
     out_extra = (Exit.id != exclude_exit_id,) if exclude_exit_id is not None else ()
     row = db.execute(select(total(Entry, Entry.weight, 0.0), total(Entry, Entry.sacks_count, 0),
@@ -69,11 +61,11 @@ def stock_by_potato_type(db: Session, *, seller_id: int | None = None, chamber_n
                          up_to: date | None = None) -> dict[int, TypeStock]:
     """The same Stock as stock_for_filters, one figure per Potato type id (every type with an entry or an
     exit), in two grouped queries. Same filters, same 4-place rounding."""
-    f = {"seller_id": seller_id, "potato_type_id": None, "chamber_number": chamber_number, "up_to": up_to}
+    f = ReportFilter(seller_id=seller_id, chamber_number=chamber_number, date_to=up_to)
     parts: dict[int, dict[str, Any]] = {}
     for model, kind in ((Entry, "entry"), (Exit, "exit")):
-        stmt = _filtered(model, select(model.potato_type_id, func.sum(model.weight), func.sum(model.sacks_count))
-                         .group_by(model.potato_type_id), **f)
+        stmt = (select(model.potato_type_id, func.sum(model.weight), func.sum(model.sacks_count))
+                .where(*where_for(model, f)).group_by(model.potato_type_id))
         for type_id, weight, sacks in db.execute(stmt):
             parts.setdefault(type_id, {})[kind] = (float(weight), int(sacks))
     return {t: TypeStock(*p.get("entry", (0.0, 0)), *p.get("exit", (0.0, 0))) for t, p in parts.items()}

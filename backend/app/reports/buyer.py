@@ -5,12 +5,12 @@ from datetime import date
 from decimal import Decimal
 
 from pydantic import BaseModel
-from sqlalchemy import case, func, select
+from sqlalchemy import func, select
 
 from app.auth.deps import DbSession
-from app.exits_service import money
-from app.models import Exit, PotatoType, ReviewStatus
-from app.reports.common import ReportFilter, TypeRef, exit_figures, where_for
+from app.filters import ReportFilter, where_for
+from app.models import Exit, PotatoType
+from app.reports.common import AwaitingOut, TypeRef, exit_figures, money_sum, priced_sales_sum
 from app.reports.router import router
 
 
@@ -21,13 +21,11 @@ class BuyerTypeRow(BaseModel):
     total_sales: Decimal  # priced exits only
 
 
-class BuyerOut(BaseModel):
+class BuyerOut(AwaitingOut):
     total_weight: float
     total_sacks: int
     total_sales: Decimal
     avg_price: Decimal | None  # priced sales / priced weight; None when nothing is priced
-    awaiting_count: int
-    awaiting_weight: float
     potato_types: list[BuyerTypeRow]
 
 
@@ -36,13 +34,12 @@ def buyer_report(db: DbSession, buyer_id: int | None = None, seller_id: int | No
                  date_from: date | None = None, date_to: date | None = None) -> BuyerOut:
     f = ReportFilter(buyer_id=buyer_id, seller_id=seller_id, date_from=date_from, date_to=date_to)
     exits = exit_figures(db, f)
-    priced = Exit.review_status == ReviewStatus.NONE.value
     rows = db.execute(
         select(PotatoType.id, PotatoType.name, func.sum(Exit.weight), func.sum(Exit.sacks_count),
-               func.coalesce(func.sum(case((priced, Exit.total_price), else_=0.0)), 0.0))
+               priced_sales_sum())
         .join(PotatoType, PotatoType.id == Exit.potato_type_id).where(*where_for(Exit, f))
         .group_by(PotatoType.id, PotatoType.name).order_by(PotatoType.name, PotatoType.id)).all()
     types = [BuyerTypeRow(potato_type=TypeRef(id=i, name=n), weight=float(w), sacks=int(s),
-                          total_sales=money(sales) or Decimal("0.00")) for i, n, w, s, sales in rows]
+                          total_sales=money_sum(sales)) for i, n, w, s, sales in rows]
     return BuyerOut(total_weight=exits.weight, total_sacks=exits.sacks, total_sales=exits.sales, avg_price=exits.avg_price,
                     awaiting_count=exits.awaiting_count, awaiting_weight=exits.awaiting_weight, potato_types=types)

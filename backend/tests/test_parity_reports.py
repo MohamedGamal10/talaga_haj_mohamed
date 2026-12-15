@@ -20,30 +20,28 @@ def test_overall_is_discovered_and_paths_are_known():
     assert "/reports" in ENDPOINTS and set(ENDPOINTS) <= set(LEGACY_PATHS)
 
 
-@pytest.fixture
-def accountant(client_for):
-    clients: dict[str, Any] = {}
-
-    def make(fixture: str):
-        if fixture not in clients:
-            clients[fixture] = client_for(fixture)
-            login_as(clients[fixture], "accountant")
-        return clients[fixture]
-
-    return make
-
-
 @pytest.mark.parametrize("fixture,golden", CASES)
-def test_figures_match_legacy(accountant, fixture, golden):
+def test_figures_match_legacy(shared_client, fixture, golden):
     endpoint = ENDPOINTS[golden["path"]]
     endpoint.skip_if_unsupported(golden["params"])
-    client = accountant(fixture)
+    client = shared_client(fixture)
     if endpoint.fetch is not None:
         endpoint.compare(golden["context"], endpoint.fetch(client, golden["params"]))
         return
     r = call(client, "GET", endpoint.api_path + _query(endpoint.api_params(golden["params"])))
     assert r.status_code == 200, r.text
     endpoint.compare(golden["context"], r.json())
+
+
+_ID_CACHE: dict[tuple, list[int]] = {}
+
+
+def cached_all_ids(fixture: str, client, path: str, params: dict[str, Any]) -> list[int]:
+    """all_ids for the read-only shared client of `fixture`, paged once per (fixture, path, params)."""
+    key = (fixture, path, tuple(sorted(params.items())))
+    if key not in _ID_CACHE:
+        _ID_CACHE[key] = all_ids(client, path, params)
+    return _ID_CACHE[key]
 
 
 def all_ids(client, path: str, params: dict[str, Any]) -> list[int]:
@@ -62,15 +60,15 @@ def all_ids(client, path: str, params: dict[str, Any]) -> list[int]:
 
 
 @pytest.mark.parametrize("fixture,golden", [c for c in CASES if ENDPOINTS[c.values[1]["path"]].compare_rows])
-def test_row_ids_match_legacy(accountant, fixture, golden):
+def test_row_ids_match_legacy(shared_client, fixture, golden):
     endpoint = ENDPOINTS[golden["path"]]
     endpoint.skip_if_unsupported(golden["params"])
-    client = accountant(fixture)
+    client = shared_client(fixture)
     params = endpoint.list_params(golden["params"])
     for key, path in (("entries", "/api/entries"), ("exits", "/api/exits")):
         if key in golden["context"]:
             legacy_ids = sorted(r["id"] for r in golden["context"][key])
-            assert sorted(all_ids(client, path, params)) == legacy_ids, (key, golden["params"])
+            assert sorted(cached_all_ids(fixture, client, path, params)) == legacy_ids, (key, golden["params"])
 
 
 def _query(params: dict[str, Any]) -> str:
