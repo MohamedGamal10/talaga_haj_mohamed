@@ -6,6 +6,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 128
+ARGON2_PREFIX = "$argon2"  # every hash this app writes starts with it; nothing else can sign in
 
 _hasher = PasswordHasher()
 _dummy_hash: str | None = None
@@ -18,7 +19,7 @@ def hash_password(password: str) -> str:
 def verify_password(stored: str, password: str) -> bool:
     """True only for the right password against an Argon2 hash. A stored hash in any other
     format (Werkzeug, scrypt, garbage) never matches."""
-    if not stored.startswith("$argon2"):
+    if not stored.startswith(ARGON2_PREFIX):
         return False
     try:
         _hasher.verify(stored, password)

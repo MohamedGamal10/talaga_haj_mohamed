@@ -26,6 +26,7 @@ from fastapi import Depends
 from pydantic import BaseModel
 
 from app.auth.deps import active_user
+from app.auth.passwords import ARGON2_PREFIX
 from app.errors import FORBIDDEN, AppError
 from app.models import User
 
@@ -75,13 +76,15 @@ def is_admin(user: User) -> bool:
     return user.role == ADMIN
 
 
-def is_active_admin(user: User) -> bool:
-    """An Admin who still counts for the last-Admin guards: not deactivated."""
-    return is_admin(user) and not user.deactivated
+def is_usable_admin(user: User) -> bool:
+    """An Admin who can actually sign in: not deactivated, with an Argon2 hash (legacy, empty or placeholder
+    hashes never match). The last-Admin guards protect these and count only these. A temporary login-limit
+    lockout does not matter here."""
+    return is_admin(user) and not user.deactivated and (user.password_hash or "").startswith(ARGON2_PREFIX)
 
 
-# The same rule as SQL where-clauses, for counting active Admins: select(...).where(*ACTIVE_ADMINS)
-ACTIVE_ADMINS = (User.role == ADMIN, User.deactivated.is_(False))
+# The same rule as SQL where-clauses, for counting: select(...).where(*USABLE_ADMINS)
+USABLE_ADMINS = (User.role == ADMIN, User.deactivated.is_(False), User.password_hash.like(ARGON2_PREFIX + "%"))
 
 
 def can(user: User, action: str, resource: str, record: Any = None) -> bool:

@@ -151,3 +151,38 @@ def test_a_deactivated_admin_is_not_a_usable_admin(client):
     assert has_usable_admin(settings)
     sql(client, "UPDATE users SET deactivated=1 WHERE role='admin'")
     assert not has_usable_admin(settings)
+
+
+def test_an_admin_who_cannot_sign_in_does_not_count_for_the_last_admin_guards(client):
+    """The fixture's legacy Admins have Werkzeug/scrypt hashes: active, but they can never sign in."""
+    admin_id = login_as(client, "admin")
+    assert sql(client, "SELECT count(*) FROM users WHERE role='admin' AND deactivated=0 AND id != ? "
+                       "AND password_hash NOT LIKE '$argon2%'", (admin_id,))[0][0] > 0
+    me = {"full_name": "x", "username": "test-admin", "role": "accountant"}
+    r = call(client, "PUT", f"/api/users/{admin_id}", me)
+    assert r.status_code == 409 and r.json()["code"] == LAST_ADMIN[0]
+    assert call(client, "DELETE", f"/api/users/{admin_id}").status_code == 409
+    legacy_id, name, username = sql(client, "SELECT id, full_name, username FROM users WHERE role='admin' AND id != ? "
+                                            "AND password_hash NOT LIKE '$argon2%' LIMIT 1", (admin_id,))[0]
+    r = call(client, "PUT", f"/api/users/{legacy_id}", {"full_name": name, "username": username, "role": "accountant"})
+    assert r.status_code == 200  # a legacy Admin is not protected: demoting them leaves sign-in possible
+    assert deactivate(client, legacy_id).status_code == 200
+
+
+def test_a_null_or_placeholder_hash_does_not_count(client):
+    admin_id = login_as(client, "admin")
+    sql(client, "UPDATE users SET deactivated=1 WHERE role='admin' AND id != ?", (admin_id,))
+    _, other_id = device(client, "admin", "other-admin")
+    sql(client, "UPDATE users SET password_hash='!' WHERE id=?", (other_id,))  # placeholder: cannot match
+    r = call(client, "PUT", f"/api/users/{admin_id}", {"full_name": "x", "username": "test-admin", "role": "accountant"})
+    assert r.status_code == 409 and r.json()["code"] == LAST_ADMIN[0]
+
+
+def test_right_password_attempts_by_a_deactivated_user_count_toward_the_login_limit(client):
+    """Decided on #20: they count like failures, so after the limit the answer is 429."""
+    _, clerk_id = device(client, "clerk")
+    login_as(client, "admin")
+    deactivate(client, clerk_id)
+    other = TestClient(client.app)
+    codes = [sign_in(other, "test-clerk").status_code for _ in range(6)]
+    assert codes[:5] == [403] * 5 and codes[5] == 429
