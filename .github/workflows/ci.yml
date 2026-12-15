@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'parity/fixtures/**'
+      - 'parity/golden/**'
+      - 'parity/schema.sql'
+      - 'frontend/**'
+      - '.github/workflows/ci.yml'
+
+# Pull requests: a new push cancels the running check of the same PR.
+# Other events (none today) get a unique group, so they never cancel each other.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  TALAGA_SECRET_KEY: ci-only-secret-key-not-for-anything-else
+  TALAGA_COOKIE_SECURE: 'false'
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.f.outputs.backend }}
+      frontend: ${{ steps.f.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')
+          echo "$files"
+          wf=$(echo "$files" | grep -c '^.github/workflows/ci.yml$' || true)
+          be=$(echo "$files" | grep -cE '^(backend/|parity/fixtures/|parity/golden/|parity/schema.sql)' || true)
+          fe=$(echo "$files" | grep -c '^frontend/' || true)
+          echo "backend=$([ $((be + wf)) -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$([ $((fe + wf)) -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements-dev.txt
+            backend/requirements.txt
+            backend/constraints.txt
+      - run: python -m pip install -r backend/requirements-dev.txt -c backend/constraints.txt
+      - name: pytest (includes the backend parity tests)
+        working-directory: backend
+        run: python -m pytest
+      - name: mypy
+        working-directory: backend
+        run: python -m mypy app --ignore-missing-imports
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: OpenAPI types are up to date
+        working-directory: frontend
+        run: |
+          npm ci
+          npx vitest run scripts/api-types.test.ts
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/constraints.txt
+      - run: python -m pip install -r backend/requirements.txt -c backend/constraints.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      - name: npm run check
+        working-directory: frontend
+        run: npm run check
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Playwright against the backend from this checkout
+        working-directory: frontend
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
