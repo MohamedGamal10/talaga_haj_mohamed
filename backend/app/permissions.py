@@ -65,6 +65,7 @@ RULES: dict[str, dict[str, dict[str, Grant]]] = {
              ACCOUNTANT: {"view": True, "add": True, "edit": True, "price": True, "review": True},
              CLERK: {"view": True, "add": True, "edit": own_record, "delete": own_unpriced}},
     "stock": {ADMIN: {"view": True}, ACCOUNTANT: {"view": True}},
+    "report": {ADMIN: {"view": True}, ACCOUNTANT: {"view": True}},  # the six reports and the chamber list
     "audit_log": {ADMIN: {"view": True}},
     "user": {ADMIN: _ALL},
 }
