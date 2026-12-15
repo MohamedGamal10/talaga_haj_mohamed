@@ -17,10 +17,10 @@ export const TEST_USERS: Record<Role, { id: number; username: string; full_name:
  * Seam 1 of spec #36: render the whole app at `url` as `role` (null = not signed in).
  * `/api/auth/me` answers for that role; add every other endpoint with `server.use(...)`.
  */
-export function renderAppAs(role: Role | null, url = '/') {
+export function renderAppAs(role: Role | null, url = '/', overrides: Partial<(typeof TEST_USERS)[Role]> = {}) {
   server.use(
     http.get('/api/auth/me', () => role
-      ? HttpResponse.json(TEST_USERS[role])
+      ? HttpResponse.json({ ...TEST_USERS[role], ...overrides })
       : HttpResponse.json({ detail: 'يجب تسجيل الدخول أولاً', code: 'not_authenticated' }, { status: 401 })),
     http.get('/api/auth/csrf', () => HttpResponse.json({ csrf_token: 'test-token' })),
   );

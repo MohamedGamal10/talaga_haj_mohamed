@@ -25,6 +25,13 @@ export function onSessionLost(listener: Listener): () => void {
   return () => sessionLostListeners.delete(listener);
 }
 
+const passwordChangeListeners = new Set<Listener>();
+/** Called when any request answers 403 «must_change_password»: the user must open the change-password screen. */
+export function onPasswordChangeRequired(listener: Listener): () => void {
+  passwordChangeListeners.add(listener);
+  return () => passwordChangeListeners.delete(listener);
+}
+
 function readCookie(name: string): string | null {
   for (const part of document.cookie.split('; ')) {
     const [key, ...rest] = part.split('=');
@@ -93,6 +100,9 @@ export async function request<T>(method: string, path: string, { body, query, si
     const error = await parseError(response);
     if (error.status === 401 && error.code === 'not_authenticated' && path !== '/api/auth/me') {
       sessionLostListeners.forEach((listener) => { listener(); });
+    }
+    if (error.status === 403 && error.code === 'must_change_password') {
+      passwordChangeListeners.forEach((listener) => { listener(); });
     }
     throw error;
   }
