@@ -17,7 +17,7 @@ from app.auth.passwords import (MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, burn_t
                                 verify_password)
 from app.auth.tokens import new_csrf_token, sign, unsign
 from app.config import Settings
-from app.errors import AppError, too_many_attempts
+from app.errors import USER_DEACTIVATED, AppError, too_many_attempts
 from app.models import User, UserSession, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -122,6 +122,10 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession) ->
         record(db, None, "login_failed", "user", None, new={"username": username})  # no owner: it must not pin the account
         db.commit()  # the failure is logged even though the request ends in an error
         raise AppError(401, "invalid_credentials", "اسم المستخدم أو كلمة المرور غير صحيحة")
+    if user.deactivated:  # only someone who knows the password learns this
+        record(db, None, "login_failed", "user", None, new={"username": username, "reason": "deactivated"})
+        db.commit()
+        raise AppError(403, *USER_DEACTIVATED)
     state.rate_limiter.succeed(keys[0], keys[1:])
     user.last_login = utcnow()
     record(db, user, "login", "user", user.id, new={"username": user.username})

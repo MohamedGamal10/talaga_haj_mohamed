@@ -21,11 +21,11 @@ from app.models import User, utcnow
 
 
 def has_usable_admin(settings: Settings) -> bool:
-    """An Admin who can sign in: role admin and an Argon2 hash (add the deactivated check when that flag exists)."""
+    """An Admin who can sign in: role admin and an Argon2 hash, not deactivated."""
     engine = make_engine(settings.database_url)
     try:
         with make_sessionmaker(engine)() as db:
-            hashes = db.scalars(select(User.password_hash).where(User.role == "admin"))
+            hashes = db.scalars(select(User.password_hash).where(User.role == "admin", User.deactivated.is_(False)))
             return any(h.startswith("$argon2") for h in hashes)
     finally:
         engine.dispose()
@@ -71,7 +71,7 @@ def cmd_create_admin(settings: Settings, args: argparse.Namespace) -> int:
     try:
         with make_sessionmaker(engine)() as db:
             try:
-                admins = db.scalar(select(func.count()).select_from(User).where(User.role == "admin"))
+                admins = db.scalar(select(func.count()).select_from(User).where(User.role == "admin", User.deactivated.is_(False)))
                 taken = db.scalar(select(func.count()).select_from(User).where(func.lower(User.username) == normalize_username(username)))
             except OperationalError as exc:
                 raise RuntimeError("the database is not set up yet; run the migrate command first") from exc

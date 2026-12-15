@@ -1,0 +1,145 @@
+"""Deactivated users (ticket #20): the Admin cuts someone off; their records stay."""
+from __future__ import annotations
+
+import sqlite3
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.errors import DEACTIVATE_LAST_ADMIN, DEACTIVATE_SELF, USER_DEACTIVATED
+from tests.helpers import TEST_PASSWORD, call, login_as
+from tests.test_clerk_exits import CH, cbody
+from tests.test_exits import add_entry
+
+
+@pytest.fixture
+def client(client_for):
+    return client_for("real_anonymized")
+
+
+def sql(client, query, args=()):
+    con = sqlite3.connect(client.app.state.settings.database_url.removeprefix("sqlite:///"))
+    try:
+        return con.execute(query, args).fetchall()
+    finally:
+        con.close()
+
+
+def device(client, role, name=None):
+    other = TestClient(client.app)
+    uid = login_as(other, role, name)
+    return other, uid
+
+
+def deactivate(admin, uid):
+    return call(admin, "POST", f"/api/users/{uid}/deactivate")
+
+
+def sign_in(client, username, password=TEST_PASSWORD):
+    client.cookies.clear()
+    client.get("/api/auth/csrf")
+    return call(client, "POST", "/api/auth/login", {"username": username, "password": password})
+
+
+def test_deactivating_ends_the_users_sessions_at_once(client):
+    clerk, clerk_id = device(client, "clerk")
+    clerk2, _ = device(client, "clerk")  # a second device of the same user
+    assert clerk.get("/api/auth/me").status_code == 200
+    login_as(client, "admin")
+    r = deactivate(client, clerk_id)
+    assert r.status_code == 200 and r.json()["deactivated"] is True
+    assert clerk.get("/api/auth/me").status_code == 401
+    assert clerk2.get("/api/auth/me").status_code == 401
+    assert sql(client, "SELECT count(*) FROM user_session WHERE user_id=? AND ended_at IS NULL", (clerk_id,)) == [(0,)]
+
+
+def test_sign_in_right_password_403_wrong_password_401_and_reactivation(client):
+    _, clerk_id = device(client, "clerk")
+    login_as(client, "admin")
+    deactivate(client, clerk_id)
+    other = TestClient(client.app)
+    r = sign_in(other, "test-clerk")
+    assert r.status_code == 403 and r.json()["code"] == USER_DEACTIVATED[0] and r.json()["detail"] == USER_DEACTIVATED[1]
+    assert "session" not in other.cookies
+    r = sign_in(other, "test-clerk", "wrong-password-xx")
+    assert r.status_code == 401 and r.json()["code"] == "invalid_credentials"  # the flag is not leaked
+    r = call(client, "POST", f"/api/users/{clerk_id}/reactivate")
+    assert r.status_code == 200 and r.json()["deactivated"] is False
+    assert sign_in(other, "test-clerk").status_code == 200
+
+
+def test_cannot_deactivate_yourself(client):
+    admin_id = login_as(client, "admin")
+    login_as(other := TestClient(client.app), "admin", "second-admin")  # another active Admin exists
+    r = deactivate(client, admin_id)
+    assert r.status_code == 409 and r.json()["code"] == DEACTIVATE_SELF[0] and r.json()["detail"] == DEACTIVATE_SELF[1]
+    assert client.get("/api/auth/me").status_code == 200
+    assert other.get("/api/auth/me").status_code == 200
+
+
+def test_cannot_deactivate_the_last_active_admin(client):
+    admin_id = login_as(client, "admin")
+    sql_exec(client, "UPDATE users SET deactivated=1 WHERE role='admin' AND id != ?", (admin_id,))  # only one active
+    r = deactivate(client, admin_id)
+    assert r.status_code == 409 and r.json()["code"] == DEACTIVATE_LAST_ADMIN[0]
+    assert r.json()["detail"] == DEACTIVATE_LAST_ADMIN[1]
+    assert sql(client, "SELECT deactivated FROM users WHERE id=?", (admin_id,)) == [(0,)]
+
+
+def sql_exec(client, query, args=()):
+    con = sqlite3.connect(client.app.state.settings.database_url.removeprefix("sqlite:///"))
+    try:
+        con.execute(query, args)
+        con.commit()
+    finally:
+        con.close()
+
+
+@pytest.mark.parametrize("role", ["accountant", "clerk"])
+def test_other_roles_get_403(client, role):
+    login_as(client, role)
+    for action in ("deactivate", "reactivate"):
+        r = call(client, "POST", f"/api/users/1/{action}")
+        assert r.status_code == 403 and r.json()["code"] == "forbidden"
+
+
+def test_exits_of_a_deactivated_clerk_stay_in_the_review_queue_and_can_be_priced(client_for):
+    edge = client_for("edge_cases")
+    add_entry(edge, 1, 1, CH, 1000, 100)
+    edge.cookies.clear()
+    clerk_id = login_as(edge, "clerk")
+    eid = call(edge, "POST", "/api/exits", cbody()).json()["id"]
+    login_as(edge, "admin")
+    assert deactivate(edge, clerk_id).status_code == 200
+    login_as(edge, "accountant")
+    assert [i["id"] for i in call(edge, "GET", "/api/review-queue").json()["items"]] == [eid]
+    r = call(edge, "POST", f"/api/exits/{eid}/price", {"price_per_unit": "10"})
+    assert r.status_code == 200 and r.json()["review_status"] == "none"
+
+
+def test_audit_lines_and_list_flag(client):
+    _, clerk_id = device(client, "clerk")
+    admin_id = login_as(client, "admin")
+    deactivate(client, clerk_id)
+    call(client, "POST", f"/api/users/{clerk_id}/reactivate")
+    deactivate(client, clerk_id)
+    rows = sql(client, "SELECT user_id, action, record_type, record_id FROM audit_log "
+                       "WHERE action IN ('deactivate','reactivate') ORDER BY id")
+    assert rows == [(admin_id, "deactivate", "user", clerk_id), (admin_id, "reactivate", "user", clerk_id),
+                    (admin_id, "deactivate", "user", clerk_id)]
+    users = {u["id"]: u for u in client.get("/api/users?page_size=200").json()["items"]}
+    assert users[clerk_id]["deactivated"] is True and users[admin_id]["deactivated"] is False
+
+
+def test_unknown_user_is_404(client):
+    login_as(client, "admin")
+    assert deactivate(client, 999999).status_code == 404
+
+
+def test_a_deactivated_admin_is_not_a_usable_admin(client):
+    from app.cli import has_usable_admin
+    admin_id = login_as(client, "admin")
+    settings = client.app.state.settings
+    assert has_usable_admin(settings)
+    sql_exec(client, "UPDATE users SET deactivated=1 WHERE role='admin'")
+    assert not has_usable_admin(settings)

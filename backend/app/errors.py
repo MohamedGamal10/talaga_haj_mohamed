@@ -79,6 +79,9 @@ NOT_IN_QUEUE = ("not_in_queue", "هذه العملية ليست في قائمة 
 # Users
 USERNAME_TAKEN = ("username_taken", "اسم المستخدم مستخدم بالفعل")
 LAST_ADMIN = ("last_admin", "لا يمكن حذف أو تخفيض آخر مدير في النظام")
+DEACTIVATE_SELF = ("deactivate_self", "لا يمكنك إيقاف حسابك بنفسك")
+DEACTIVATE_LAST_ADMIN = ("last_admin", "لا يمكن إيقاف آخر مدير نشط في النظام")
+USER_DEACTIVATED = ("user_deactivated", "هذا الحساب موقوف، تواصل مع المدير")
 IN_USE_USER = ("in_use", "لا يمكن حذف المستخدم لأن لديه نشاطاً مسجلاً في النظام")
 USERNAME_REQUIRED = "اسم المستخدم مطلوب"
 PASSWORD_TOO_SHORT = "كلمة المرور قصيرة جداً (الحد الأدنى {n} أحرف)"
