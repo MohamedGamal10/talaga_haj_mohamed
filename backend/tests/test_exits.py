@@ -188,6 +188,15 @@ def test_stock_counts_exits_awaiting_review(edge):
     assert call(edge, "GET", f"{q}&exclude_exit_id={new_id}").json() == {"weight": 500, "sacks": 50}
 
 
+def test_stock_of_a_cell_with_exits_but_no_entries_is_negative_and_isolated(edge):
+    add_entry(edge, 3, 5, 8, 100, 10)  # same seller and type, other chamber: must not leak in
+    sql(edge, 'INSERT INTO "exit" (buyer_id, seller_id, potato_type_id, weight, sacks_count, chamber_number, date, uuid, review_status)'
+              " VALUES (1,3,5,40,4,9,'2026-03-02','u-noentry','none')")
+    login_as(edge, "admin")
+    assert call(edge, "GET", "/api/stock?seller_id=3&potato_type_id=5&chamber_number=9").json() == {"weight": -40, "sacks": -4}
+    assert call(edge, "GET", "/api/stock?seller_id=3&potato_type_id=5&chamber_number=8").json() == {"weight": 100, "sacks": 10}
+
+
 @pytest.mark.parametrize("role,status", [("admin", 200), ("accountant", 200), ("clerk", 403)])
 def test_stock_lookup_roles(edge, role, status):
     login_as(edge, role)

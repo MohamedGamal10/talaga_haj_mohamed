@@ -40,9 +40,12 @@ Status: **agreed (Dec 10, 2026)** for everything in "Decided" below. Sections fu
 - Users limited to certain sellers or chambers: not now, but the permission check stays in one place so it can be added.
 
 **Deliberate differences from the legacy reports** (recorded in the parity tests)
-1. The overall report counts every exit, including exits whose potato type has no entries.
-2. The seller report shows entries and sales inside the date range, but stock up to the end date.
-3. The potato-type report groups and filters by type id, not by name.
+1. The overall report counts every exit, including exits whose potato type has no entries (they show as a negative type row). Adjustment: `difference_1_types_without_entries`.
+2. The seller report shows entries and sales inside the date range, but remaining is Stock up to the end date, in the headline and per type.
+3. Every report groups and filters by Potato type id, not by name; per-type rows carry `{id, name}`. Two types named alike (سبونتا) are two rows. Adjustment: `difference_3_group_by_name` (sums only).
+4. A price figure with no priced exit behind it is null, not 0 (average, highest, lowest). Adjustment: `difference_4_null_prices`.
+5. Price figures use priced exits only: an exit awaiting review counts in weights, sacks and Stock but not in sales or prices; average = priced sales / priced weight. Same as legacy on the fixtures (legacy has no such exits), different on real data that has them.
+Also not differences, only refused input: `operation` other than entries/exits gets 422, and the chamber report requires a chamber. The overall report sends `remaining_sacks` always and `percentage` null where legacy leaves them out (total remaining <= 0): adjustment `percentage_null`.
 
 **Deliberate differences from the legacy write rules** (named tests in `backend/tests/test_write_parity.py`)
 1. A negative weight is rejected (legacy stored it).

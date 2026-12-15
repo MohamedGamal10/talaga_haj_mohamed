@@ -5,12 +5,15 @@ re-checking an edit against everything except that exit's own old amount."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.audit import record
 from app.errors import FORBIDDEN, INSUFFICIENT_STOCK_ENTRY, STOCK_SACKS_WARNING, AppError
+from app.filters import ReportFilter, where_for
 from app.models import Entry, Exit, User
 from app.permissions import can
 
@@ -21,17 +24,57 @@ class Stock:
     sacks: int
 
 
+def stock_for_filters(db: Session, *, seller_id: int | None = None, potato_type_id: int | None = None,
+                      chamber_number: int | None = None, up_to: date | None = None,
+                      exclude_exit_id: int | None = None) -> Stock:
+    """Stock summed over any filter set: each of Seller, Potato type and Chamber is optional (None = all),
+    and `up_to` (inclusive, date-only) leaves out later operations. One SQL query."""
+    f = ReportFilter(seller_id=seller_id, potato_type_id=potato_type_id, chamber_number=chamber_number, date_to=up_to)
+
+    def total(model, col, zero, *extra):
+        return select(func.coalesce(func.sum(col), zero)).where(*where_for(model, f), *extra).scalar_subquery()
+
+    out_extra = (Exit.id != exclude_exit_id,) if exclude_exit_id is not None else ()
+    row = db.execute(select(total(Entry, Entry.weight, 0.0), total(Entry, Entry.sacks_count, 0),
+                            total(Exit, Exit.weight, 0.0, *out_extra), total(Exit, Exit.sacks_count, 0, *out_extra))).one()
+    return Stock(weight=round(float(row[0]) - float(row[2]), 4), sacks=int(row[1]) - int(row[3]))
+
+
+@dataclass(frozen=True)
+class TypeStock:
+    """Stock of one Potato type with the amounts it comes from (entries in, exits out, awaiting ones included)."""
+    entry_weight: float
+    entry_sacks: int
+    exit_weight: float
+    exit_sacks: int
+
+    @property
+    def weight(self) -> float:
+        return round(self.entry_weight - self.exit_weight, 4)
+
+    @property
+    def sacks(self) -> int:
+        return self.entry_sacks - self.exit_sacks
+
+
+def stock_by_potato_type(db: Session, *, seller_id: int | None = None, chamber_number: int | None = None,
+                         up_to: date | None = None) -> dict[int, TypeStock]:
+    """The same Stock as stock_for_filters, one figure per Potato type id (every type with an entry or an
+    exit), in two grouped queries. Same filters, same 4-place rounding."""
+    f = ReportFilter(seller_id=seller_id, chamber_number=chamber_number, date_to=up_to)
+    parts: dict[int, dict[str, Any]] = {}
+    for model, kind in ((Entry, "entry"), (Exit, "exit")):
+        stmt = (select(model.potato_type_id, func.sum(model.weight), func.sum(model.sacks_count))
+                .where(*where_for(model, f)).group_by(model.potato_type_id))
+        for type_id, weight, sacks in db.execute(stmt):
+            parts.setdefault(type_id, {})[kind] = (float(weight), int(sacks))
+    return {t: TypeStock(*p.get("entry", (0.0, 0)), *p.get("exit", (0.0, 0))) for t, p in parts.items()}
+
+
 def stock_for(db: Session, seller_id: int, potato_type_id: int, chamber_number: int,
               exclude_exit_id: int | None = None) -> Stock:
-    entered = db.execute(select(func.coalesce(func.sum(Entry.weight), 0.0), func.coalesce(func.sum(Entry.sacks_count), 0))
-                         .where(Entry.seller_id == seller_id, Entry.potato_type_id == potato_type_id,
-                                Entry.chamber_number == chamber_number)).one()
-    out = select(func.coalesce(func.sum(Exit.weight), 0.0), func.coalesce(func.sum(Exit.sacks_count), 0)).where(
-        Exit.seller_id == seller_id, Exit.potato_type_id == potato_type_id, Exit.chamber_number == chamber_number)
-    if exclude_exit_id is not None:
-        out = out.where(Exit.id != exclude_exit_id)
-    left = db.execute(out).one()
-    return Stock(weight=round(float(entered[0]) - float(left[0]), 4), sacks=int(entered[1]) - int(left[1]))
+    return stock_for_filters(db, seller_id=seller_id, potato_type_id=potato_type_id,
+                             chamber_number=chamber_number, exclude_exit_id=exclude_exit_id)
 
 
 def check_entry_change(db: Session, user: User, row: Entry, *, new: dict | None, override_stock: bool) -> tuple[list[str], dict | None]:

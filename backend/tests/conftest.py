@@ -64,3 +64,27 @@ def client_for(legacy_db) -> Iterator[Callable[[str], TestClient]]:
     yield _make
     for client in opened:
         client.__exit__(None, None, None)
+
+
+@pytest.fixture(scope="session")
+def shared_client(tmp_path_factory) -> Iterator[Callable[[str], TestClient]]:
+    """shared_client("edge_cases") -> one TestClient per fixture for the whole run, already signed in as the
+    accountant, on a migrated DB. READ-ONLY: use it only for tests that never write (no seeding, no POST/PUT);
+    tests that write take `client_for`, which builds a fresh DB each time."""
+    from tests.helpers import login_as
+
+    clients: dict[str, TestClient] = {}
+
+    def _get(fixture: str = "real_anonymized") -> TestClient:
+        if fixture not in clients:
+            db_settings = make_settings(build_legacy_db(tmp_path_factory.mktemp(fixture) / f"{fixture}.db", fixture))
+            migrate(db_settings)
+            client = TestClient(create_app(db_settings))
+            client.__enter__()
+            login_as(client, "accountant")
+            clients[fixture] = client
+        return clients[fixture]
+
+    yield _get
+    for client in clients.values():
+        client.__exit__(None, None, None)

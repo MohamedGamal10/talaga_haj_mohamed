@@ -5,17 +5,17 @@ A potato cold store: **Sellers** keep potatoes in numbered **Chambers**, and the
 ## Parties
 
 **Seller** (البائع):
-The farmer or owner whose potatoes are stored in the cold store and whose stock is sold.
+The farmer or owner whose potatoes are stored in the cold store and whose stock is sold. Two Sellers may share a name: they are different people.
 _Avoid_: Farmer, owner, client
 
 **Buyer** (المشتري):
-The person who buys a **Seller**'s potatoes in an **Exit**.
+The person who buys a **Seller**'s potatoes in an **Exit**. Two Buyers may share a name.
 _Avoid_: Customer, trader
 
 ## Goods
 
 **Potato type** (نوع البطاطس):
-A variety of potato, such as سبونتا or كارا.
+A variety of potato, such as سبونتا or كارا. Each Potato type has its own name: two spellings of the same Arabic name (أ/ا, ة/ه, ى/ي, tatweel, diacritics, spaces) are the same name.
 _Avoid_: Kind, product
 
 **Chamber** (العنبر):
