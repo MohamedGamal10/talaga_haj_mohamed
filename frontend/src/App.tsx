@@ -1,0 +1,35 @@
+import { Center, Loader } from '@mantine/core';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
+import { AuthProvider, landingPath, useAuth } from './auth/AuthProvider';
+import { SignInPage } from './auth/SignInPage';
+import { Shell } from './layout/Shell';
+import type { ReactNode } from 'react';
+
+function RequireSignIn({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  const location = useLocation();
+  if (state.status === 'loading') return <Center mih="100dvh"><Loader aria-label="جارٍ التحميل" /></Center>;
+  if (state.status === 'signedOut') {
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  }
+  return children;
+}
+
+function Landing() {
+  const { state } = useAuth();
+  return state.status === 'signedIn' ? <Navigate to={landingPath(state.user.role)} replace /> : null;
+}
+
+/** Everything inside the providers and the router; main.tsx and the test harness supply those. */
+export function App() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/entries" element={<RequireSignIn><Shell title="دخول" /></RequireSignIn>} />
+        <Route path="/review-queue" element={<RequireSignIn><Shell title="قائمة المراجعة" /></RequireSignIn>} />
+        <Route path="*" element={<RequireSignIn><Landing /></RequireSignIn>} />
+      </Routes>
+    </AuthProvider>
+  );
+}

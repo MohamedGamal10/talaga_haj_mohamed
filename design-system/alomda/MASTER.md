@@ -418,4 +418,4 @@ Changes made by hand to the generated output, at the user's request (**requested
 
 ### Still open
 
-5. **Tabular figures in Cairo:** check that Cairo's Arabic-Indic digits are equal width; if not, numeric columns need another way to line up. Check it in the first Phase 3 slice.
+5. **Tabular figures in Cairo (answered, ticket #37):** Cairo's Arabic-Indic digits are **not** equal width (measured at 32 px: ٠ 8.0, ١ 9.9, ٢ 16.9, ٣ 21.6, ٤ 15.0, ٥ 21.7, ٦ 15.4, ٧ 20.0, ٨ 20.0, ٩ 16.6), and `font-variant-numeric: tabular-nums` changes nothing for them (`frontend/e2e/fonts.spec.ts`). So numeric columns are end-aligned with a fixed number of decimals, which lines up the decimal separator and the last digit but not each digit above the one beneath; do not rely on `tabular-nums` for the Arabic digits.
