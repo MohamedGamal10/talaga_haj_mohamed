@@ -37,6 +37,9 @@ def accountant(client_for):
 def test_figures_match_legacy(accountant, fixture, golden):
     endpoint = ENDPOINTS[golden["path"]]
     client = accountant(fixture)
+    if endpoint.fetch is not None:
+        endpoint.compare(golden["context"], endpoint.fetch(client, golden["params"]))
+        return
     r = call(client, "GET", endpoint.api_path + _query(endpoint.api_params(golden["params"])))
     assert r.status_code == 200, r.text
     endpoint.compare(golden["context"], r.json())

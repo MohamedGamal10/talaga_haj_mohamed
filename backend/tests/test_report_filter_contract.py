@@ -46,6 +46,11 @@ class IdCase:
 DATE_FILTERED: dict[str, DateCase] = {}
 ID_FILTERED: dict[str, IdCase] = {}
 
+ID_FILTERED["potato-type:potato_type_id"] = IdCase(
+    path="/api/reports/potato-type", base={}, param="potato_type_id",
+    figures=lambda body: [body["total_entry_weight"], body["total_exit_weight"], body["remaining_weight"], len(body["potato_types"])],
+    prices=lambda body: [])
+
 
 @pytest.fixture
 def world(client_for):

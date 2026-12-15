@@ -40,6 +40,9 @@ class Endpoint:
     # legacy param name -> /api/entries and /api/exits filter name, for the row-id check (default: `params`)
     row_params: dict[str, str] | None = None
     compare_rows: bool = True
+    # (test client, legacy params) -> API body, when one legacy request needs several API calls combined
+    # (e.g. a type name that covers several ids). Default: one call with `api_params`.
+    fetch: Callable[[Any, dict[str, Any]], dict[str, Any]] | None = None
     adjustments: dict[str, Callable[..., Any]] = field(default_factory=dict)  # named, for the docs and the tests
 
     def api_params(self, legacy: dict[str, Any]) -> dict[str, Any]:
