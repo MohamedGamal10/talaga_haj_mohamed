@@ -1,0 +1,30 @@
+name: Legacy goldens
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'legacy/**'
+      - 'parity/**'
+      - '.github/workflows/legacy-goldens.yml'
+
+# Pushes to main never cancel each other.
+concurrency:
+  group: legacy-goldens-${{ github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  goldens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r legacy/requirements.txt -r parity/requirements.txt
+      - run: python -m pytest parity
