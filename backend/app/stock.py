@@ -5,6 +5,7 @@ re-checking an edit against everything except that exit's own old amount."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -21,17 +22,31 @@ class Stock:
     sacks: int
 
 
+def stock_for_filters(db: Session, *, seller_id: int | None = None, potato_type_id: int | None = None,
+                      chamber_number: int | None = None, up_to: date | None = None,
+                      exclude_exit_id: int | None = None) -> Stock:
+    """Stock summed over any filter set: each of Seller, Potato type and Chamber is optional (None = all),
+    and `up_to` (inclusive, date-only) leaves out later operations. One SQL query."""
+    def where(model, stmt):
+        for col, val in ((model.seller_id, seller_id), (model.potato_type_id, potato_type_id),
+                         (model.chamber_number, chamber_number)):
+            if val is not None:
+                stmt = stmt.where(col == val)
+        return stmt.where(model.date <= up_to) if up_to is not None else stmt
+
+    def total(model, col, zero, *extra):
+        return where(model, select(func.coalesce(func.sum(col), zero)).where(*extra)).scalar_subquery()
+
+    out_extra = (Exit.id != exclude_exit_id,) if exclude_exit_id is not None else ()
+    row = db.execute(select(total(Entry, Entry.weight, 0.0), total(Entry, Entry.sacks_count, 0),
+                            total(Exit, Exit.weight, 0.0, *out_extra), total(Exit, Exit.sacks_count, 0, *out_extra))).one()
+    return Stock(weight=round(float(row[0]) - float(row[2]), 4), sacks=int(row[1]) - int(row[3]))
+
+
 def stock_for(db: Session, seller_id: int, potato_type_id: int, chamber_number: int,
               exclude_exit_id: int | None = None) -> Stock:
-    entered = db.execute(select(func.coalesce(func.sum(Entry.weight), 0.0), func.coalesce(func.sum(Entry.sacks_count), 0))
-                         .where(Entry.seller_id == seller_id, Entry.potato_type_id == potato_type_id,
-                                Entry.chamber_number == chamber_number)).one()
-    out = select(func.coalesce(func.sum(Exit.weight), 0.0), func.coalesce(func.sum(Exit.sacks_count), 0)).where(
-        Exit.seller_id == seller_id, Exit.potato_type_id == potato_type_id, Exit.chamber_number == chamber_number)
-    if exclude_exit_id is not None:
-        out = out.where(Exit.id != exclude_exit_id)
-    left = db.execute(out).one()
-    return Stock(weight=round(float(entered[0]) - float(left[0]), 4), sacks=int(entered[1]) - int(left[1]))
+    return stock_for_filters(db, seller_id=seller_id, potato_type_id=potato_type_id,
+                             chamber_number=chamber_number, exclude_exit_id=exclude_exit_id)
 
 
 def check_entry_change(db: Session, user: User, row: Entry, *, new: dict | None, override_stock: bool) -> tuple[list[str], dict | None]:
