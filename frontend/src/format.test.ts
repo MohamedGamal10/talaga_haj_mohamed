@@ -3,7 +3,7 @@ import { formatDate, formatNumber, parseDigits } from './format';
 
 describe('display formats', () => {
   it('shows numbers with Arabic-Indic digits, at most two decimals, no trailing zeros', () => {
-    expect(formatNumber(12500)).toBe('١٢٬٥٠٠');
+    expect(formatNumber(12500)).toBe('١٢,٥٠٠');
     expect(formatNumber(18.5)).toBe('١٨٫٥');
     expect(formatNumber(0.125)).toBe('٠٫١٣');
   });

@@ -35,7 +35,7 @@ async function smallTargets(page: Page) {
 for (const width of WIDTHS) {
   for (const [name, open] of [
     ['sign-in', async (p: Page) => { await p.goto('/sign-in'); }],
-    ['entries', async (p: Page) => { await signedIn(p, '/entries'); }],
+    ['entries', async (p: Page) => { await signedIn(p, '/entries'); await p.locator('.rt-table, .rt-cards').first().waitFor(); }],
   ] as const) {
     test(`${name} at ${width}px: no sideways page scroll, no target under 44px`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: 800 });

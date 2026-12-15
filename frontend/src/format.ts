@@ -4,7 +4,7 @@ const twoDigits = new Intl.NumberFormat('ar-EG', { minimumIntegerDigits: 2, useG
 const year = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 
 export function formatNumber(value: number): string {
-  return number.format(value);
+  return number.format(value).replaceAll('\u066C', ','); // Cairo has no Arabic thousands separator glyph: the fallback font drew it in another style
 }
 
 /** «YYYY-MM-DD» (as the API sends it) to «DD/MM/YYYY» in Arabic-Indic digits. */

@@ -37,7 +37,7 @@ describe('Entries list', () => {
     expect(within(card).getByText('٠٧/٠٣/٢٠٢٦')).toBeInTheDocument();
     expect(await within(card).findByText('أحمد علي')).toBeInTheDocument();
     expect(await within(card).findByText('سبونتا')).toBeInTheDocument();
-    expect(within(card).getByText('١٢٬٥٠٠٫٥')).toBeInTheDocument();
+    expect(within(card).getByText('١٢,٥٠٠٫٥')).toBeInTheDocument();
     expect(within(card).getByText('٢٥٠')).toBeInTheDocument();
     expect(within(card).getByText('٣')).toBeInTheDocument();
     expect(within(card).getByText('الوزن (كجم)')).toBeInTheDocument();
