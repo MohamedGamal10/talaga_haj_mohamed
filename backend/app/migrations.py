@@ -14,6 +14,7 @@ from sqlalchemy.engine import make_url
 
 from app.config import Settings
 from app.db import make_engine
+from app.names import describe_duplicates, duplicate_type_groups
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -93,6 +94,21 @@ class MigrationError(RuntimeError):
     pass
 
 
+def _refuse_duplicate_types(db: Path) -> None:
+    """Potato types now have unique names (normalized). Nothing is merged or renamed for the operator:
+    a database that already holds two spellings of one name is refused, untouched, with the list."""
+    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    try:
+        groups = duplicate_type_groups(con)
+    finally:
+        con.close()
+    if groups:
+        raise MigrationError(
+            "These Potato types have the same name once spelling differences are ignored (id: name): "
+            + describe_duplicates(groups) + ". Rename or remove all but one of each by hand, then run "
+            "migrate again. Nothing was changed and no backup was made.")
+
+
 @dataclass
 class MigrationResult:
     before: str | None
@@ -110,6 +126,8 @@ def migrate(settings: Settings) -> MigrationResult:
     url = settings.database_url
     db = database_path(url)
     head = head_revision()
+    if db.exists():
+        _refuse_duplicate_types(db)  # first, before anything (even opening it through SQLAlchemy) can change the file
     before = current_revision(url) if db.exists() else None
     if before == head:
         return MigrationResult(before, head, None)
