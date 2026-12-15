@@ -1,5 +1,5 @@
 /** After the backend is up: the Admin creates an Accountant and a Data entry clerk through the API. */
-import { ACCOUNTANT, ADMIN, BASE_URL, CLERK } from './env.ts';
+import { ACCOUNTANT, ADMIN, BASE_URL, CLERK, NEWBIE } from './env.ts';
 
 class Session {
   private cookies = new Map<string, string>();
@@ -40,4 +40,5 @@ export default async function globalSetup() {
   await admin.call('POST', '/api/auth/login', { username: ADMIN.username, password: ADMIN.password });
   await createUser(admin, ACCOUNTANT, 'accountant', 'محاسب الاختبار');
   await createUser(admin, CLERK, 'clerk', 'موظف الاختبار');
+  await admin.call('POST', '/api/users', { username: NEWBIE.username, password: NEWBIE.first, full_name: 'مستخدم جديد', role: 'clerk' });
 }

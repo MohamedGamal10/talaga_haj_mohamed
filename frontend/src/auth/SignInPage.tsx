@@ -1,8 +1,9 @@
 import { Alert, Button, Checkbox, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
-import { errorMessage } from '../api/errors';
+import { ApiError, errorMessage } from '../api/errors';
+import { safeNext } from './safeNext';
 import { landingPath, useAuth } from './AuthProvider';
 
 export function SignInPage() {
@@ -13,18 +14,29 @@ export function SignInPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0); // seconds left after a 429
   const [target, setTarget] = useState<string | null>(null); // the server-validated `next`
 
-  if (state.status === 'signedIn') return <Navigate to={target && target !== '/' ? target : landingPath(state.user.role)} replace />;
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = setTimeout(() => { setWait((w) => w - 1); }, 1000);
+    return () => { clearTimeout(timer); };
+  }, [wait]);
+
+  if (state.status === 'signedIn') {
+    if (state.user.must_change_password) return <Navigate to="/change-password" replace />;
+    return <Navigate to={safeNext(target) ?? landingPath(state.user.role)} replace />;
+  }
 
   const submit = async (event: SyntheticEvent) => {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      setTarget(await signIn({ username, password, rememberMe, next: params.get('next') ?? undefined }));
+      setTarget(await signIn({ username, password, rememberMe, next: safeNext(params.get('next')) ?? undefined }));
     } catch (e) {
       setError(errorMessage(e));
+      if (e instanceof ApiError && e.status === 429) setWait(e.retryAfter ?? 60);
     } finally {
       setBusy(false);
     }
@@ -42,7 +54,9 @@ export function SignInPage() {
             <PasswordInput label="كلمة المرور" autoComplete="current-password" required value={password}
               onChange={(e) => { setPassword(e.currentTarget.value); }} />
             <Checkbox label="تذكرني" checked={rememberMe} onChange={(e) => { setRememberMe(e.currentTarget.checked); }} />
-            <Button type="submit" loading={busy} fullWidth>دخول</Button>
+            <Button type="submit" loading={busy} disabled={wait > 0} fullWidth>
+              {wait > 0 ? `دخول (${wait.toLocaleString('ar-EG')})` : 'دخول'}
+            </Button>
           </Stack>
         </form>
       </Paper>

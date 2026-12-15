@@ -1,5 +1,5 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, onSessionLost } from '../api/client';
+import { api, onPasswordChangeRequired, onSessionLost } from '../api/client';
 import { ApiError } from '../api/errors';
 import type { components } from '../api/schema';
 
@@ -14,6 +14,8 @@ interface AuthValue {
   signIn: (credentials: { username: string; password: string; rememberMe: boolean; next?: string }) => Promise<string>;
   /** Ends only this device's Session. */
   signOut: () => Promise<void>;
+  /** Replaces the signed-in user (after the password was changed). */
+  setUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -36,6 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => onSessionLost(() => { setState({ status: 'signedOut' }); }), []);
 
+  useEffect(() => onPasswordChangeRequired(() => {
+    setState((s) => s.status === 'signedIn' ? { status: 'signedIn', user: { ...s.user, must_change_password: true } } : s);
+  }), []);
+
+  const setUser = useCallback((user: User) => { setState({ status: 'signedIn', user }); }, []);
+
   const signIn = useCallback<AuthValue['signIn']>(async ({ username, password, rememberMe, next }) => {
     const out = await api.post<{ user: User; next: string }>('/api/auth/login', {
       username, password, remember_me: rememberMe, next: next ?? null,
@@ -47,12 +55,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     try {
       await api.post('/api/auth/logout');
+    } catch {
+      // the Session may already be gone; either way this device is signed out
     } finally {
       setState({ status: 'signedOut' });
     }
   }, []);
 
-  const value = useMemo(() => ({ state, signIn, signOut }), [state, signIn, signOut]);
+  const value = useMemo(() => ({ state, signIn, signOut, setUser }), [state, signIn, signOut, setUser]);
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

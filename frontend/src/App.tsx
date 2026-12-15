@@ -1,6 +1,7 @@
 import { Center, Loader } from '@mantine/core';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { AuthProvider, landingPath, useAuth } from './auth/AuthProvider';
+import { ChangePasswordPage } from './auth/ChangePasswordPage';
 import { SignInPage } from './auth/SignInPage';
 import { Shell } from './layout/Shell';
 import type { ReactNode } from 'react';
@@ -11,6 +12,9 @@ function RequireSignIn({ children }: { children: ReactNode }) {
   if (state.status === 'loading') return <Center mih="100dvh"><Loader aria-label="جارٍ التحميل" /></Center>;
   if (state.status === 'signedOut') {
     return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  }
+  if (state.user.must_change_password && location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" replace />; // before any other page
   }
   return children;
 }
@@ -26,6 +30,7 @@ export function App() {
     <AuthProvider>
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/change-password" element={<RequireSignIn><ChangePasswordPage /></RequireSignIn>} />
         <Route path="/entries" element={<RequireSignIn><Shell title="دخول" /></RequireSignIn>} />
         <Route path="/review-queue" element={<RequireSignIn><Shell title="قائمة المراجعة" /></RequireSignIn>} />
         <Route path="*" element={<RequireSignIn><Landing /></RequireSignIn>} />

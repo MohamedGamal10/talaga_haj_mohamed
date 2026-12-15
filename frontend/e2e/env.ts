@@ -13,3 +13,5 @@ export function python(): string {
   const candidates = [process.env['TALAGA_PYTHON'], resolve(BACKEND, 'venv/Scripts/python.exe'), resolve(BACKEND, 'venv/bin/python')];
   return candidates.find((p): p is string => !!p && existsSync(p)) ?? 'python';
 }
+/** Created by global-setup and left with must_change_password set: password-flows.spec.ts changes it. */
+export const NEWBIE = { username: 'e2e-newbie', first: 'e2e-newbie-first-1', changed: 'e2e-newbie-changed-1' };
