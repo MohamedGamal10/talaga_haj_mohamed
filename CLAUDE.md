@@ -148,7 +148,7 @@ One slot per report. **Add a report by adding files only; do not edit a shared f
 |---|---|---|---|---|
 | overall `/api/reports/overall` | `overall.py` | `overall.py` | `tests/test_parity_overall.py`, `tests/test_reports_overall.py` | done (#29) |
 | seller `/api/reports/seller` (`seller_id`, `date_from`, `date_to`; body `entry_stats`, `exit_stats`, `remaining`, `awaiting_*`, `potato_types[]` with entry/exit weight, sacks, operations and remaining; remaining = Stock up to `date_to` (difference 2); a type with Stock but no operation in range keeps a row; adjustments `difference_2_remaining_in_range`, `difference_3_group_by_name`) | `seller.py` | `seller.py` | `tests/test_parity_seller.py`, `tests/test_reports_seller.py` | done (#30) |
-| buyer | `buyer.py` | `buyer.py` | `tests/test_parity_buyer.py` | #31 |
+| buyer `/api/reports/buyer` | `buyer.py` | `buyer.py` | `tests/test_parity_buyer.py`, `tests/test_reports_buyer.py` | done (#31): filters `buyer_id`, `seller_id`, dates; adjustments `difference_3_group_by_name`, `difference_4_null_prices` |
 | date `/api/reports/date` | `date.py` | `date.py` | `tests/test_parity_date.py`, `tests/test_reports_date.py` | done (#32; `operation` missing = entries, empty or unknown = 422; named adjustment `difference_4_null_prices`) |
 | chamber `/api/reports/chamber` (+ `/api/reports/chambers` list) | `chamber.py` | `chamber.py` | `tests/test_parity_chamber.py`, `tests/test_reports_chamber.py` | done (#33) |
 | potato type `/api/reports/potato-type` (`potato_type_id`) | `potato_type.py` | `potato_type.py` (name -> ids via `Endpoint.fetch`, sums-only combine) | `tests/test_parity_potato_type.py`, `tests/test_reports_potato_type.py` | done (#34) |
