@@ -1,4 +1,4 @@
-"""ORM models. Column names and types match the migrated schema (alembic revisions 0001 to 0003)."""
+"""ORM models. Column names and types match the migrated schema (alembic revisions 0001 to 0004)."""
 from __future__ import annotations
 
 import uuid as uuid_lib
@@ -8,8 +8,10 @@ from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String,
-                        Text, func, text)
+                        Text, event, func, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from app.names import normalize_name
 
 
 class ReviewStatus(StrEnum):
@@ -76,6 +78,16 @@ class PotatoType(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
+    # normalize_name(name): what uniqueness is checked on; kept in step by the listeners below
+    name_normalized: Mapped[str] = mapped_column(String(100), default="")
+
+    __table_args__ = (Index("uq_potato_type_name_normalized", "name_normalized", unique=True),)
+
+
+@event.listens_for(PotatoType, "before_insert")
+@event.listens_for(PotatoType, "before_update")
+def _normalize_type_name(_mapper, _connection, target: PotatoType) -> None:
+    target.name_normalized = normalize_name(target.name)
 
 
 class Seller(Base):
@@ -121,7 +133,7 @@ class Exit(Base):
 
 
 class Entry(Base):
-    """Goods in (دخول). Matches the migrated `entry` table (revisions 0001 to 0003)."""
+    """Goods in (دخول). Matches the migrated `entry` table (revisions 0001 to 0004)."""
     __tablename__ = "entry"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
