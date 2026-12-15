@@ -57,7 +57,7 @@ A user who records **Entries** and **Exits** with quantities and notes only, and
 _Avoid_: Viewer, operator
 
 **Accountant** (محاسب):
-A user who works through the **Review queue**, pricing and confirming each **Exit awaiting review**, and who can see and correct all **Entries** and **Exits**.
+A user who works through the **Review queue**, pricing and confirming each **Exit awaiting review**, and who can see and correct all **Entries** and **Exits**. An Accountant cannot delete **Entries** or **Exits**, but can delete a **Seller**, **Buyer** or **Potato type** that nothing uses.
 _Avoid_: Reviewer, cashier
 
 **Deactivated user** (مستخدم موقوف):

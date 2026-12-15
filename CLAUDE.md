@@ -77,7 +77,7 @@ The foreign keys are NOT NULL and have no cascade rules. Dates are stored as dat
 ## Decisions for the rewrite
 
 Agreed on Dec 10, 2026. The full list is in the "Decided" section of `REWRITE_PLAN.md`. Domain terms are in `GLOSSARY.md` and the reasons in `docs/adr/`. Key points:
-- Three fixed roles: **Admin** (everything), **Accountant** (sees and corrects everything, prices exits, cannot delete or manage users), **Data entry clerk** (quantities and notes only, never sees money, stock or reports). See ADR 0001.
+- Three fixed roles: **Admin** (everything), **Accountant** (sees and corrects everything, prices exits, cannot delete Entries or Exits or manage users, can delete unused Sellers, Buyers and Potato types), **Data entry clerk** (quantities and notes only, never sees money, stock or reports). See ADR 0001.
 - A clerk's exit has no price and waits in the Accountant's **review queue**. If the clerk edits it again, it goes back into the queue. See ADR 0002.
 - Exits are blocked when their weight exceeds stock; the Admin can override, and the override is logged.
 - The rewrite must match the legacy reports' numbers (parity tests), apart from three documented fixes.
@@ -166,6 +166,13 @@ legacy/venv/Scripts/python -m pip install -r parity/requirements.txt
 legacy/venv/Scripts/python -m pytest parity          # goldens reproduce, pages render, quirks pinned
 legacy/venv/Scripts/python parity/capture_legacy.py  # regenerate goldens after changing a fixture; review the diff
 ```
+
+## Design system
+
+- `design-system/alomda/MASTER.md` is the source of truth for colors, type, spacing and states.
+- Overrides: Cairo font (local, no CDN), RTL logical properties, Tabler icons via Mantine.
+- Every UI slice must pass the ui-ux-pro-max pre-delivery checklist at 375/768/1024/1366 px.
+- Building UI: use the tdd skill one vertical slice at a time, following MASTER.md.
 
 ## Agent skills
 
