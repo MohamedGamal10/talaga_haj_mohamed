@@ -147,7 +147,7 @@ One slot per report. **Add a report by adding files only; do not edit a shared f
 | Report | Backend file (`backend/app/reports/`) | Parity file (`backend/tests/parity_endpoints/`) | Adjustment tests | Status |
 |---|---|---|---|---|
 | overall `/api/reports/overall` | `overall.py` | `overall.py` | `tests/test_parity_overall.py`, `tests/test_reports_overall.py` | done (#29) |
-| seller | `seller.py` | `seller.py` | `tests/test_parity_seller.py` | #30 |
+| seller `/api/reports/seller` (`seller_id`, `date_from`, `date_to`; body `entry_stats`, `exit_stats`, `remaining`, `awaiting_*`, `potato_types[]` with entry/exit weight, sacks, operations and remaining; remaining = Stock up to `date_to` (difference 2); a type with Stock but no operation in range keeps a row; adjustments `difference_2_remaining_in_range`, `difference_3_group_by_name`) | `seller.py` | `seller.py` | `tests/test_parity_seller.py`, `tests/test_reports_seller.py` | done (#30) |
 | buyer | `buyer.py` | `buyer.py` | `tests/test_parity_buyer.py` | #31 |
 | date | `date.py` | `date.py` | `tests/test_parity_date.py` | #32 |
 | chamber (+ `/chambers` list) | `chamber.py` | `chamber.py` | `tests/test_parity_chamber.py` | #33 |
