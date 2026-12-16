@@ -37,6 +37,7 @@ for (const width of WIDTHS) {
     ['sign-in', async (p: Page) => { await p.goto('/sign-in'); }],
     ['entries', async (p: Page) => { await signedIn(p, '/entries'); await p.locator('.rt-table, .rt-cards').first().waitFor(); }],
     ['exits', async (p: Page) => { await signedIn(p, '/exits'); await p.locator('.rt-table, .rt-cards').first().waitFor(); }],
+    ['basic-data', async (p: Page) => { await signedIn(p, '/basic-data'); await p.locator('.rt-table, .rt-cards').first().waitFor(); }],
     ['users', async (p: Page) => { await signedIn(p, '/users'); await p.locator('.rt-table, .rt-cards').first().waitFor(); }],
     ['more', async (p: Page) => { await signedIn(p, '/more'); }],
   ] as const) {
