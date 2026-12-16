@@ -1,11 +1,10 @@
 import { Alert, Button, Group, Stack } from '@mantine/core';
-import { IconAlertCircle, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconAlertCircle, IconPlus } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, useState } from 'react';
 import { api } from '../api/client';
-import { useAuth } from '../auth/AuthProvider';
+import { useRole } from '../auth/AuthProvider';
 import { ConfirmDelete } from '../forms/ConfirmDelete';
-import { RowMenu } from '../forms/RowMenu';
 import { entryActions } from './entryRules';
 import { useApiQuery, useReference, type Page } from '../api/query';
 import { errorMessage } from '../api/errors';
@@ -16,13 +15,11 @@ import { StockOverrideDialog } from '../stock/StockOverrideDialog';
 import { reactToRefusal, type StockFigures } from '../stock/stockOverride';
 import { ENTRY_FILTER_KEYS, ListFilters } from '../lists/ListFilters';
 import { Pagination } from '../lists/Pagination';
+import { EditorSlot, listEmpty, RecordRowMenu, type Editing } from '../lists/recordList';
 import { PAGE_SIZE, useUrlList } from '../lists/useUrlList';
 
 type Entry = components['schemas']['EntryOut'];
 const EntryForm = lazy(() => import('./EntryForm').then((m) => ({ default: m.EntryForm })));
-
-/** `new` = the add form; an Entry = edit it; null = closed. */
-type Editing = 'new' | Entry | null;
 
 /** Entries, newest first. The same for every role: an Entry carries no money or stock. */
 export function EntriesPage() {
@@ -31,13 +28,12 @@ export function EntriesPage() {
   const types = useReference('/api/potato-types');
   const list = useApiQuery<Page<Entry>>('/api/entries', { page, page_size: PAGE_SIZE, ...filters });
 
-  const { state } = useAuth();
+  const { user, isAdmin } = useRole();
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState<Editing>(null);
+  const [editing, setEditing] = useState<Editing<Entry>>(null);
   const [deleting, setDeleting] = useState<Entry | null>(null);
   /** An Admin's delete that would leave Stock below zero: the override dialog. */
   const [overriding, setOverriding] = useState<{ entry: Entry; message: string; figures: StockFigures } | null>(null);
-  const isAdmin = state.status === 'signedIn' && state.user.role === 'admin';
   const remove = async (target: Entry, override: boolean) => {
     await api.delete(`/api/entries/${String(target.id)}`, override ? { query: { override_stock: true } } : undefined);
     await queryClient.invalidateQueries({ queryKey: ['/api/entries'] });
@@ -68,27 +64,15 @@ export function EntriesPage() {
         rows={list.data?.items ?? []}
         rowKey={(e) => e.id}
         loading={list.isPending}
-        rowActions={(e) => {
-          if (state.status !== 'signedIn') return null;
-          const can = entryActions(state.user, e);
-          return (
-            <RowMenu label="خيارات" items={[
-              ...(can.edit ? [{ label: 'تعديل', icon: <IconPencil size={18} aria-hidden />, onClick: () => { setEditing(e); } }] : []),
-              ...(can.delete ? [{ label: 'حذف', icon: <IconTrash size={18} aria-hidden />, danger: true, onClick: () => { setDeleting(e); } }] : []),
-            ]} />
-          );
-        }}
-        empty={{
-          text: filtered ? 'لا توجد عمليات دخول مطابقة' : 'لا توجد عمليات دخول بعد',
-          action: filtered ? <Button variant="default" onClick={() => { setFilters(Object.fromEntries(ENTRY_FILTER_KEYS.map((k) => [k, '']))); }}>مسح التصفية</Button> : undefined,
-        }}
+        rowActions={(e) => user && (
+          <RecordRowMenu can={entryActions(user, e)} onEdit={() => { setEditing(e); }} onDelete={() => { setDeleting(e); }} />
+        )}
+        empty={listEmpty(filtered, { none: 'لا توجد عمليات دخول بعد', matching: 'لا توجد عمليات دخول مطابقة' }, ENTRY_FILTER_KEYS, setFilters)}
       />
       {list.data && list.data.total > 0 && <Pagination page={page} total={list.data.total} pageSize={PAGE_SIZE} onPage={setPage} />}
-      {editing && (
-        <Suspense fallback={null}>
-          <EntryForm key={editing === 'new' ? 'new' : editing.id} entry={editing === 'new' ? undefined : editing} onClose={() => { setEditing(null); }} />
-        </Suspense>
-      )}
+      <EditorSlot editing={editing}>
+        {(entry, key) => <EntryForm key={key} entry={entry} onClose={() => { setEditing(null); }} />}
+      </EditorSlot>
       {deleting && (
         <ConfirmDelete
           title="حذف دخول" question="هل تريد حذف عملية الدخول هذه؟ لا يمكن التراجع."

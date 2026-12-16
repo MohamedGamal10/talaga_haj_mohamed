@@ -4,13 +4,13 @@
   gap: 4px;
   padding-block: 2px;
   padding-inline: 8px;
-  border: 1px solid #d97706;
+  border: 1px solid var(--mantine-color-amber-6);
   border-radius: 999px;
-  color: #92400e;
+  color: var(--mantine-color-amber-8);
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.review-chip-pending { background: #fef3c7; }
-.review-chip-edited { background: #fde68a; }
+.review-chip-pending { background: var(--mantine-color-amber-1); }
+.review-chip-edited { background: var(--mantine-color-amber-2); }

@@ -1,6 +1,5 @@
 @import '@fontsource-variable/cairo/wght.css';
 @import '@mantine/core/styles.css';
-@import '@mantine/notifications/styles.css';
 
 :root {
   --mantine-color-body: #f8fafc;

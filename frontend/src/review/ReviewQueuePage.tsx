@@ -61,6 +61,14 @@ function ReviewActions({ exit, onDone }: { exit: QueueExit; onDone: (message: st
     queryClient.invalidateQueries({ queryKey: ['/api/exits'] }),
   ]);
 
+  /** After a stale_version: fetch the fresh rows and put this card back to its price form (a changed version remounts it, see `key`). */
+  const reload = async () => {
+    await refresh();
+    setStale(false);
+    setPrice('');
+    setPricing(!edited);
+  };
+
   const act = async (path: 'price' | 'confirm', body: object, message: string) => {
     if (busy) return;
     setBusy(true);
@@ -85,7 +93,7 @@ function ReviewActions({ exit, onDone }: { exit: QueueExit; onDone: (message: st
     return (
       <Alert color="amber" icon={<IconAlertCircle size={20} aria-hidden />} role="alert">
         <Text>تم تعديل هذه العملية من مستخدم آخر. أعد التحميل لرؤية آخر نسخة.</Text>
-        <Group mt="xs"><Button variant="default" leftSection={<IconRefresh size={18} aria-hidden />} onClick={() => { void refresh(); }}>إعادة التحميل</Button></Group>
+        <Group mt="xs"><Button variant="default" leftSection={<IconRefresh size={18} aria-hidden />} onClick={() => { void reload(); }}>إعادة التحميل</Button></Group>
       </Alert>
     );
   }
@@ -140,7 +148,7 @@ export function ReviewQueuePage() {
       render: (e) => (
         <>
           {e.changes && <Changes changes={e.changes} names={names} />}
-          <ReviewActions exit={e} onDone={setDone} />
+          <ReviewActions key={`${String(e.id)}-${String(e.version)}`} exit={e} onDone={setDone} />
         </>
       ),
     },
