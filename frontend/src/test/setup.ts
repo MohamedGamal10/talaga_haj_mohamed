@@ -13,3 +13,15 @@ Object.defineProperty(window.HTMLElement.prototype, 'scrollIntoView', { writable
 beforeAll(() => { server.listen({ onUnhandledFrame: 'error' }); });
 afterEach(() => { cleanup(); setViewport(375); server.resetHandlers(); document.cookie = 'csrf_token=; max-age=0'; });
 afterAll(() => { server.close(); });
+
+// The app loads some pages and forms lazily. Under many parallel workers their first import is cold and slow,
+// which made the first test that opened one time out. Loading them here, before any test starts, takes that
+// cost out of the test timeout (the import is cached for the whole test file).
+await Promise.all([
+  import('../basicdata/BasicDataPage'),
+  import('../basicdata/BasicForm'),
+  import('../entries/EntryForm'),
+  import('../exits/ExitForm'),
+  import('../users/UsersPage'),
+  import('../users/UserForms'),
+]);
