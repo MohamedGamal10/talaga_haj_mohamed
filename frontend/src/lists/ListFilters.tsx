@@ -8,8 +8,13 @@ import { formatNumber, parseDigits } from '../format';
 export const ENTRY_FILTER_KEYS = ['seller_id', 'potato_type_id', 'chamber_number', 'date_from', 'date_to'] as const;
 export type EntryFilterKey = (typeof ENTRY_FILTER_KEYS)[number];
 export type EntryFilters = Record<EntryFilterKey, string>;
+export const EXIT_FILTER_KEYS = ['buyer_id', ...ENTRY_FILTER_KEYS] as const;
+export type ExitFilters = EntryFilters & { buyer_id: string };
+/** The filters of a list; `buyer_id` exists on the Exits list only. */
+export type ListFilterValues = EntryFilters & { buyer_id?: string };
 
-function Fields({ value, onChange, deferChamber }: { value: EntryFilters; onChange: (patch: Partial<EntryFilters>) => void; deferChamber: boolean }) {
+function Fields({ value, onChange, deferChamber, withBuyer }: { value: ListFilterValues; onChange: (patch: Partial<ListFilterValues>) => void; deferChamber: boolean; withBuyer: boolean }) {
+  const buyers = useReference('/api/buyers');
   const sellers = useReference('/api/sellers');
   const types = useReference('/api/potato-types');
   const [chamberText, setChamberText] = useState(value.chamber_number);
@@ -20,7 +25,11 @@ function Fields({ value, onChange, deferChamber }: { value: EntryFilters; onChan
   const commitChamber = (text: string) => { onChange({ chamber_number: text }); };
 
   return (
-    <SimpleGrid cols={{ base: 1, md: 5 }} spacing="md">
+    <SimpleGrid cols={{ base: 1, md: withBuyer ? 6 : 5 }} spacing="md">
+      {withBuyer && (
+        <Select label="المشتري" placeholder="الكل" clearable data={asOptions(buyers.items)} value={value.buyer_id || null}
+          onChange={(v) => { onChange({ buyer_id: v ?? '' }); }} nothingFoundMessage="لا توجد نتائج" />
+      )}
       <Select label="البائع" placeholder="الكل" clearable data={asOptions(sellers.items)} value={value.seller_id || null}
         onChange={(v) => { onChange({ seller_id: v ?? '' }); }} nothingFoundMessage="لا توجد نتائج" />
       <Select label="النوع" placeholder="الكل" clearable data={asOptions(types.items)} value={value.potato_type_id || null}
@@ -40,12 +49,12 @@ function Fields({ value, onChange, deferChamber }: { value: EntryFilters; onChan
 }
 
 /** Inline from 1024 px (applies as you choose); behind a «تصفية» drawer below that (applies with «تطبيق»). */
-export function ListFilters({ filters, activeCount, onChange }: { filters: EntryFilters; activeCount: number; onChange: (patch: Partial<EntryFilters>) => void }) {
+export function ListFilters({ filters, activeCount, onChange, withBuyer = false }: { filters: ListFilterValues; activeCount: number; onChange: (patch: Partial<ListFilterValues>) => void; withBuyer?: boolean }) {
   const inline = useMediaQuery('(min-width: 64em)', false, { getInitialValueInEffect: false });
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
 
-  if (inline) return <Fields value={filters} onChange={onChange} deferChamber />;
+  if (inline) return <Fields value={filters} onChange={onChange} deferChamber withBuyer={withBuyer} />;
 
   return (
     <>
@@ -54,7 +63,7 @@ export function ListFilters({ filters, activeCount, onChange }: { filters: Entry
         {activeCount > 0 ? `تصفية (${formatNumber(activeCount)})` : 'تصفية'}
       </Button>
       <Drawer opened={open} onClose={() => { setOpen(false); }} position="bottom" title="تصفية" size="auto">
-        <Fields value={draft} onChange={(patch) => { setDraft((d) => ({ ...d, ...patch })); }} deferChamber={false} />
+        <Fields value={draft} onChange={(patch) => { setDraft((d) => ({ ...d, ...patch })); }} deferChamber={false} withBuyer={withBuyer} />
         <Group mt="md" grow>
           <Button onClick={() => { onChange(draft); setOpen(false); }}>تطبيق</Button>
         </Group>

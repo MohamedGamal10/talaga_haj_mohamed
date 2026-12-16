@@ -6,6 +6,7 @@ import { Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 import type { Role } from '../auth/AuthProvider';
 import { EntriesPage } from '../entries/EntriesPage';
+import { ExitsPage } from '../exits/ExitsPage';
 import { MorePage } from './MorePage';
 
 export interface PageDef {
@@ -38,7 +39,7 @@ function Soon() {
  */
 export const PAGES: readonly PageDef[] = [
   { path: '/entries', title: 'دخول', icon: IconPackageImport, roles: ALL, phone: 'tab', element: <EntriesPage /> },
-  { path: '/exits', title: 'خروج', icon: IconPackageExport, roles: ALL, phone: 'tab', element: <Soon /> },
+  { path: '/exits', title: 'خروج', icon: IconPackageExport, roles: ALL, phone: 'tab', element: <ExitsPage /> },
   { path: '/review-queue', title: 'قائمة المراجعة', label: 'المراجعة', icon: IconClipboardCheck, roles: STAFF, phone: 'tab', element: <Soon /> },
   { path: '/basic-data', title: 'البيانات الأساسية', icon: IconDatabase, roles: STAFF, phone: 'more', element: <Soon /> },
   { path: '/users', title: 'المستخدمون', icon: IconUsers, roles: ['admin'], phone: 'more', element: <Soon /> },
