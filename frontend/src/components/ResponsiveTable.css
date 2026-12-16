@@ -1,0 +1,112 @@
+/* Shared by every list. Logical properties only (RTL). */
+.rt-numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rt-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Phone: cards */
+.rt-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-card {
+  padding: 16px;
+  background: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-slate-2);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.rt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 44px;
+}
+
+.rt-card-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.rt-card-field dt {
+  color: var(--mantine-color-slate-6);
+  font-size: 0.875rem;
+}
+
+.rt-card-field dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.rt-card-field dd.rt-numeric {
+  text-align: start;
+}
+
+/* Tablet and laptop: scrolls inside its own box; header sticky; first column fixed at the inline start */
+.rt-scroll {
+  max-block-size: 70dvh;
+  overflow: auto;
+  background: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-slate-2);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.rt-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.rt-table th,
+.rt-table td {
+  min-block-size: 44px;
+  padding: 8px 12px;
+  text-align: start;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--mantine-color-slate-2);
+  background: var(--mantine-color-white);
+}
+
+.rt-table th.rt-numeric,
+.rt-table td.rt-numeric {
+  text-align: end;
+}
+
+.rt-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--mantine-color-slate-1);
+  font-weight: 700;
+}
+
+.rt-table th:first-child,
+.rt-table td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  border-inline-end: 1px solid var(--mantine-color-slate-2);
+}
+
+.rt-table thead th:first-child {
+  z-index: 3;
+}

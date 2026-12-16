@@ -1,6 +1,6 @@
 # Three fixed roles instead of a role editor
 
-The app has exactly three roles, defined in code: **Admin** (مدير النظام) can do everything, **Accountant** (محاسب) sees and corrects everything and prices exits but cannot delete records or manage users, and **Data entry clerk** (مدخل بيانات) records quantities and notes only and never sees prices, totals, stock or reports. We first proposed admin-editable roles with per-action and per-field-group permissions, but the store has one real workflow (the clerk records, the accountant prices) and the owner wants it fixed and simple. The legacy `viewer` role becomes Data entry clerk on migration.
+The app has exactly three roles, defined in code: **Admin** (مدير النظام) can do everything, **Accountant** (محاسب) sees and corrects everything and prices exits but cannot delete Entries or Exits or manage users (clarified 2026-12-16: it can delete a Seller, Buyer or Potato type that no Entry or Exit uses), and **Data entry clerk** (مدخل بيانات) records quantities and notes only and never sees prices, totals, stock or reports. We first proposed admin-editable roles with per-action and per-field-group permissions, but the store has one real workflow (the clerk records, the accountant prices) and the owner wants it fixed and simple. The legacy `viewer` role becomes Data entry clerk on migration.
 
 ## Considered Options
 

@@ -85,6 +85,12 @@ def list_entries(db: DbSession, _user: A[User, Depends(require("view", "entry"))
     return Page(items=[EntryOut.model_validate(r) for r in rows], total=total, page=page, page_size=page_size)
 
 
+@router.get("/{entry_id}")
+def get_entry(entry_id: int, db: DbSession, _user: A[User, Depends(require("view", "entry"))]) -> EntryOut:
+    """One Entry as it is now (the frontend reloads a record into its form after a stale_version)."""
+    return EntryOut.model_validate(get_or_404(db, Entry, entry_id))
+
+
 @router.post("", status_code=201)
 def add_entry(data: EntryIn, db: DbSession, user: A[User, Depends(require("add", "entry"))]) -> EntryOut:
     check_references(db, seller_id=data.seller_id, potato_type_id=data.potato_type_id)

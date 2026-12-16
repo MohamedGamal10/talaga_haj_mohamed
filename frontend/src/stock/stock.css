@@ -1,0 +1,40 @@
+/* Stock override: violet, never red or amber (MASTER.md semantic status colors). */
+.so-notice {
+  display: flex;
+  gap: var(--mantine-spacing-sm);
+  align-items: flex-start;
+  padding: var(--mantine-spacing-md);
+  color: var(--mantine-color-violet-8);
+  background: var(--mantine-color-violet-1);
+  border-inline-start: 4px solid var(--mantine-color-violet-7);
+  border-radius: var(--mantine-radius-md);
+}
+
+.so-notice p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.so-figures {
+  display: grid;
+  gap: var(--mantine-spacing-xs);
+  margin: var(--mantine-spacing-md) 0 0;
+}
+
+.so-figures div {
+  display: flex;
+  gap: var(--mantine-spacing-md);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: var(--mantine-spacing-xs);
+  border-block-end: 1px solid var(--mantine-color-slate-2);
+}
+
+.so-figures dt {
+  color: var(--mantine-color-slate-6);
+}
+
+.so-figures dd {
+  margin: 0;
+  font-weight: 700;
+}

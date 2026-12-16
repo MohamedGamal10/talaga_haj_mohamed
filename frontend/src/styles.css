@@ -1,0 +1,18 @@
+@import '@fontsource-variable/cairo/wght.css';
+@import '@mantine/core/styles.css';
+
+:root {
+  --mantine-color-body: #f8fafc;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  line-height: 1.6;
+}
+
+/* Digits are shown Arabic-Indic and must line up in columns. */
+.numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

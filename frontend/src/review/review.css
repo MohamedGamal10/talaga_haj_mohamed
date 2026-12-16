@@ -1,0 +1,27 @@
+/* Badge colour from MASTER.md: #B45309 with white bold text (5.02:1). */
+.review-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-inline-size: 22px; block-size: 22px;
+  padding-inline: 6px; margin-inline-start: auto; border-radius: 999px; background: #b45309; color: #fff;
+  font-size: 0.8125rem; font-weight: 700; line-height: 1;
+}
+.tab .review-badge { position: absolute; inset-block-start: 4px; inset-inline-end: calc(50% - 26px); margin: 0; }
+.tab { position: relative; }
+
+.review-actions { min-inline-size: 14rem; }
+.review-price-form { display: flex; flex-direction: column; gap: 8px; }
+.review-price-form input { min-block-size: 44px; }
+.review-total { font-weight: 700; min-block-size: 1.5em; }
+.review-btn-price, .review-btn-confirm { min-block-size: 44px; }
+
+/* Blue and green only here, on the two action buttons and their success messages (MASTER.md). */
+.review-btn-price { background: #1e40af; color: #fff; }
+.review-btn-price:hover:not(:disabled) { background: #1e3a8a; }
+.review-btn-confirm { background: #065f46; color: #fff; }
+.review-btn-confirm:hover:not(:disabled) { background: #064e3b; }
+.review-ok-price { background: #dbeafe; color: #1e40af; border: 1px solid #2563eb; }
+.review-ok-confirm { background: #d1fae5; color: #065f46; border: 1px solid #047857; }
+.review-ok-price *, .review-ok-confirm * { color: inherit; }
+
+.review-changes { margin: 0 0 8px; padding: 0; list-style: none; }
+.review-changes li { padding-block: 2px; }
+.review-changes-label { color: var(--mantine-color-slate-7); }

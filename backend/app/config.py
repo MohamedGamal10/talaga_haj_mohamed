@@ -10,6 +10,7 @@ from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+DEFAULT_FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 
 
 class Settings(BaseSettings):
@@ -27,6 +28,7 @@ class Settings(BaseSettings):
     login_window_seconds: int = Field(default=15 * 60, ge=1)
     login_lockout_seconds: int = Field(default=15 * 60, ge=1)  # how long the account and IP counters lock once exceeded
     login_max_buckets: int = Field(default=10_000, ge=10)  # table size; only expired buckets are ever removed
+    frontend_dist: Path | None = DEFAULT_FRONTEND_DIST  # built frontend; nothing is served if it has no index.html
     backup_dir: Path | None = None  # default: a "backups" folder next to the database file
 
     @model_validator(mode="after")

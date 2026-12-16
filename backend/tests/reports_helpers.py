@@ -10,7 +10,16 @@ def seed_names(client, sellers=1, types=1, buyers=1) -> None:
     """Sellers, Potato types and Buyers with ids 1..n (use on the `empty` fixture)."""
     for table, n in (("seller", sellers), ("potato_type", types), ("buyer", buyers)):
         for i in range(1, n + 1):
-            sql(client, f"INSERT INTO {table} (id, name) VALUES (?, ?)", (i, f"{table} {i}"))
+            extra = ", name_normalized" if table == "potato_type" else ""
+            sql(client, f"INSERT INTO {table} (id, name{extra}) VALUES (?, ?{', ?' if extra else ''})",
+                (i, f"{table} {i}", *([f"{table} {i}"] if extra else [])))
+
+
+def give_types_one_name(client, where: str = "1=1", name: str = "same") -> None:
+    """Make Potato types share a name, as a database from before the unique-name rule (#26) can: drops the
+    unique index first. Reports group by type id, so they must keep such types apart."""
+    sql(client, "DROP INDEX IF EXISTS uq_potato_type_name_normalized")
+    sql(client, f"UPDATE potato_type SET name = ?, name_normalized = ? WHERE {where}", (name, name))
 
 
 def add_entry(client, *, weight, sacks=1, seller=1, ptype=1, chamber=1, day="2026-03-01") -> None:

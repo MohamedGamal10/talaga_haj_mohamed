@@ -69,6 +69,7 @@ class ExitClerkOut(BaseModel):
     date: date
     notes: str | None
     review_status: ReviewStatus
+    created_by: int | None
 
 
 class ExitOut(ExitClerkOut):

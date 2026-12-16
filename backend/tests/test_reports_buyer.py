@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from tests.reports_helpers import add_awaiting_exit, add_entry, add_priced_exit, as_role, seed_names
+from tests.reports_helpers import add_awaiting_exit, add_entry, add_priced_exit, as_role, seed_names, give_types_one_name
 
 URL = "/api/reports/buyer"
 
@@ -73,7 +73,7 @@ def test_only_awaiting_exits_give_null_price(empty):
 
 def test_seller_filter_and_types_with_one_name_stay_apart(empty):
     from tests.test_exits import sql
-    sql(empty, "UPDATE potato_type SET name='same'")
+    give_types_one_name(empty)
     add_priced_exit(empty, weight=10, price=2, ptype=1, seller=1)
     add_priced_exit(empty, weight=30, price=2, ptype=2, seller=1)
     add_priced_exit(empty, weight=70, price=2, ptype=2, seller=2)

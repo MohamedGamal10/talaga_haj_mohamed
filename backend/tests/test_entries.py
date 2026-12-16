@@ -200,3 +200,12 @@ def test_changes_that_keep_stock_non_negative_work(client):
     assert _put(client, eid, weight=900).json()["warnings"] == []
     assert _put(client, eid, weight=5000).status_code == 200
     assert _put(client, eid, weight=900, notes="x").status_code == 200
+
+
+@pytest.mark.parametrize("role", ["admin", "accountant", "clerk"])
+def test_get_one_entry_for_every_role_and_404_when_missing(client, role):
+    login_as(client, role)
+    made = call(client, "POST", "/api/entries", body()).json()
+    got = client.get(f"/api/entries/{made['id']}")
+    assert got.status_code == 200 and got.json() == made
+    assert client.get("/api/entries/999999").status_code == 404
