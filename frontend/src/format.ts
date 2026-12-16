@@ -3,6 +3,8 @@ const number = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 const twoDigits = new Intl.NumberFormat('ar-EG', { minimumIntegerDigits: 2, useGrouping: false });
 const year = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 
+const money = new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 export function formatNumber(value: number): string {
   return number.format(value).replaceAll('\u066C', ','); // Cairo has no Arabic thousands separator glyph: the fallback font drew it in another style
 }
@@ -19,6 +21,11 @@ export function parseDigits(text: string): string {
   return text
     .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0));
+}
+
+/** Money: always two decimals, Arabic-Indic digits. Takes the API's decimal string or a number. */
+export function formatMoney(value: number | string): string {
+  return money.format(Number(value)).replaceAll('\u066C', ',');
 }
 
 /** Western digits to Arabic-Indic, for a plain number shown inside an input (display only). */
