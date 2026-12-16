@@ -9,9 +9,8 @@ import { EntriesPage } from '../entries/EntriesPage';
 import { ExitsPage } from '../exits/ExitsPage';
 import { MorePage } from './MorePage';
 
-/** Admin-only pages load on demand: they never cost the first load of a clerk. */
+/** Staff and admin pages load on demand: they never cost the first load of a clerk. */
 const BasicDataPage = lazy(() => import('../basicdata/BasicDataPage'));
-/** Pages that load on demand keep their code out of the first load. */
 const UsersPage = lazy(() => import('../users/UsersPage').then((m) => ({ default: m.UsersPage })));
 
 export interface PageDef {
