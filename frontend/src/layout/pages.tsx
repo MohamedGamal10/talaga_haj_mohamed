@@ -3,7 +3,7 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import { Text } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import type { Role } from '../auth/AuthProvider';
 import { EntriesPage } from '../entries/EntriesPage';
 import { ExitsPage } from '../exits/ExitsPage';
@@ -29,6 +29,8 @@ export interface PageDef {
 const ALL: readonly Role[] = ['admin', 'accountant', 'clerk'];
 const STAFF: readonly Role[] = ['admin', 'accountant'];
 
+const BasicDataPage = lazy(() => import('../basicdata/BasicDataPage'));
+
 function Soon() {
   return <Text c="slate.6">هذه الصفحة قيد الإعداد.</Text>;
 }
@@ -41,7 +43,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/entries', title: 'دخول', icon: IconPackageImport, roles: ALL, phone: 'tab', element: <EntriesPage /> },
   { path: '/exits', title: 'خروج', icon: IconPackageExport, roles: ALL, phone: 'tab', element: <ExitsPage /> },
   { path: '/review-queue', title: 'قائمة المراجعة', label: 'المراجعة', icon: IconClipboardCheck, roles: STAFF, phone: 'tab', element: <Soon /> },
-  { path: '/basic-data', title: 'البيانات الأساسية', icon: IconDatabase, roles: STAFF, phone: 'more', element: <Soon /> },
+  { path: '/basic-data', title: 'البيانات الأساسية', icon: IconDatabase, roles: STAFF, phone: 'more', element: <Suspense fallback={null}><BasicDataPage /></Suspense> },
   { path: '/users', title: 'المستخدمون', icon: IconUsers, roles: ['admin'], phone: 'more', element: <Soon /> },
   { path: '/change-password', title: 'تغيير كلمة المرور', icon: IconKey, roles: ALL, phone: 'more', standalone: true, element: null },
   // The phone's المزيد page. It is reached by the tab, so it has no menu entry of its own.
