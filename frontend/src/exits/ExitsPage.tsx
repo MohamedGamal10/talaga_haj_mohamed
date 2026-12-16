@@ -1,5 +1,12 @@
-import { Alert, Button, Stack } from '@mantine/core';
-import { IconAlertCircle } from '@tabler/icons-react';
+import { Alert, Button, Group, Stack } from '@mantine/core';
+import { IconAlertCircle, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { lazy, Suspense, useState } from 'react';
+import { api } from '../api/client';
+import { ConfirmDelete } from '../forms/ConfirmDelete';
+import { RowMenu } from '../forms/RowMenu';
+import { exitActions } from './exitRules';
+import type { Exit } from './exitTypes';
 import { useApiQuery, type Page } from '../api/query';
 import { errorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthProvider';
@@ -10,20 +17,10 @@ import { Pagination } from '../lists/Pagination';
 import { PAGE_SIZE, useUrlList } from '../lists/useUrlList';
 import { ReviewChip } from './ReviewChip';
 
-/** An Exit as the API sends it. The price fields exist only in what staff receive: a clerk's rows have none. */
-interface Exit {
-  id: number;
-  buyer_name: string;
-  seller_name: string;
-  potato_type_name: string;
-  weight: number;
-  sacks_count: number;
-  chamber_number: number;
-  date: string;
-  review_status: string;
-  price_per_unit?: string | number | null;
-  total_price?: string | number | null;
-}
+const ExitForm = lazy(() => import('./ExitForm').then((m) => ({ default: m.ExitForm })));
+
+/** `new` = the add form; an Exit = edit it; null = closed. */
+type Editing = 'new' | Exit | null;
 
 const money = (value: string | number | null | undefined) => (value == null ? '—' : formatMoney(value));
 
@@ -33,6 +30,10 @@ export function ExitsPage() {
   const staff = state.status === 'signedIn' && state.user.role !== 'clerk';
   const { filters, page, setFilters, setPage, activeCount } = useUrlList(EXIT_FILTER_KEYS);
   const list = useApiQuery<Page<Exit>>('/api/exits', { page, page_size: PAGE_SIZE, ...filters });
+
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<Editing>(null);
+  const [deleting, setDeleting] = useState<Exit | null>(null);
 
   const columns: Column<Exit>[] = [
     {
@@ -59,6 +60,9 @@ export function ExitsPage() {
   const filtered = activeCount > 0;
   return (
     <Stack gap="md">
+      <Group justify="flex-end">
+        <Button leftSection={<IconPlus size={20} aria-hidden />} onClick={() => { setEditing('new'); }}>إضافة خروج</Button>
+      </Group>
       <ListFilters filters={filters} activeCount={activeCount} onChange={setFilters} withBuyer />
       {list.isError && (
         <Alert color="red" icon={<IconAlertCircle size={20} aria-hidden />} role="alert">{errorMessage(list.error)}</Alert>
@@ -69,12 +73,38 @@ export function ExitsPage() {
         rows={list.data?.items ?? []}
         rowKey={(e) => e.id}
         loading={list.isPending}
+        rowActions={(e) => {
+          if (state.status !== 'signedIn') return null;
+          const can = exitActions(state.user, e);
+          return (
+            <RowMenu label="خيارات" items={[
+              ...(can.edit ? [{ label: 'تعديل', icon: <IconPencil size={18} aria-hidden />, onClick: () => { setEditing(e); } }] : []),
+              ...(can.delete ? [{ label: 'حذف', icon: <IconTrash size={18} aria-hidden />, danger: true, onClick: () => { setDeleting(e); } }] : []),
+            ]} />
+          );
+        }}
         empty={{
           text: filtered ? 'لا توجد عمليات خروج مطابقة' : 'لا توجد عمليات خروج بعد',
           action: filtered ? <Button variant="default" onClick={() => { setFilters(Object.fromEntries(EXIT_FILTER_KEYS.map((k) => [k, '']))); }}>مسح التصفية</Button> : undefined,
         }}
       />
       {list.data && list.data.total > 0 && <Pagination page={page} total={list.data.total} pageSize={PAGE_SIZE} onPage={setPage} />}
+      {editing && (
+        <Suspense fallback={null}>
+          <ExitForm key={editing === 'new' ? 'new' : editing.id} exit={editing === 'new' ? undefined : editing} onClose={() => { setEditing(null); }} />
+        </Suspense>
+      )}
+      {deleting && (
+        <ConfirmDelete
+          title="حذف خروج" question="هل تريد حذف عملية الخروج هذه؟ لا يمكن التراجع."
+          onConfirm={async () => {
+            await api.delete(`/api/exits/${String(deleting.id)}`);
+            await queryClient.invalidateQueries({ queryKey: ['/api/exits'] });
+            await queryClient.invalidateQueries({ queryKey: ['/api/review-queue'] });
+          }}
+          onClose={() => { setDeleting(null); }}
+        />
+      )}
     </Stack>
   );
 }

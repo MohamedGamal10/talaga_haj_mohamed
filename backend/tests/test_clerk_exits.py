@@ -293,3 +293,12 @@ def test_a_clerk_setting_the_weight_back_after_an_accountant_correction_shows_as
     as_(edge, "accountant")
     changes = call(edge, "GET", "/api/review-queue").json()["items"][0]["changes"]
     assert changes["old"]["weight"] == 130 and changes["new"]["weight"] == 100
+
+
+def test_exit_rows_carry_created_by_so_the_screen_can_offer_own_actions(edge):
+    """The Exits screen shows edit/delete only on a clerk's own rows; created_by is an id, not money."""
+    me = as_(edge, "clerk")
+    eid = call(edge, "POST", "/api/exits", cbody(weight=60)).json()["id"]
+    mine = next(i for i in call(edge, "GET", "/api/exits").json()["items"] if i["id"] == eid)
+    assert mine["created_by"] == me
+    assert "price_per_unit" not in mine

@@ -56,7 +56,7 @@ describe('Exits list', () => {
 
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent))
-      .toEqual(['التاريخ', 'المشتري', 'البائع', 'النوع', 'الوزن (كجم)', 'الأكياس (عدد)', 'العنبر']);
+      .toEqual(['التاريخ', 'المشتري', 'البائع', 'النوع', 'الوزن (كجم)', 'الأكياس (عدد)', 'العنبر', 'إجراءات']);
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 
@@ -67,7 +67,7 @@ describe('Exits list', () => {
 
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent))
-      .toEqual(['التاريخ', 'المشتري', 'البائع', 'النوع', 'الوزن (كجم)', 'الأكياس (عدد)', 'العنبر', 'سعر الكيلو (جنيه)', 'الإجمالي (جنيه)']);
+      .toEqual(['التاريخ', 'المشتري', 'البائع', 'النوع', 'الوزن (كجم)', 'الأكياس (عدد)', 'العنبر', 'سعر الكيلو (جنيه)', 'الإجمالي (جنيه)', 'إجراءات']);
     expect(within(table).getByText('٤٫٥٠')).toBeInTheDocument();
     expect(within(table).getByText('٥٦,٢٥٢٫٢٥')).toBeInTheDocument();
   });
