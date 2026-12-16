@@ -40,7 +40,7 @@ test('a duplicate Seller name asks first: «لا» adds nothing, «نعم» adds
   await page.getByRole('option', { name: /^إضافة/ }).click(); // no prompt: the name is new
   await expect(seller).toHaveValue('أمين المكرر');
   await seller.click();
-  await seller.fill('امين المكرر'); // another spelling of the same name
+  await seller.fill('أمين المكرر'); // the very same name: «إضافة» is still offered for a Seller
   await page.getByRole('option', { name: /^إضافة/ }).click();
   const ask = page.getByText('يوجد بائع بنفس الاسم، هل تريد المتابعة؟');
   await expect(ask).toBeVisible();

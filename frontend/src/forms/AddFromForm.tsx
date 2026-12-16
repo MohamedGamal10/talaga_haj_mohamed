@@ -20,7 +20,7 @@ interface Match extends Named { phone?: string | null }
 
 const ADD = '__add__';
 
-/** Same idea as the server's name normalization, only to hide «إضافة» when the typed name is already in the list. */
+/** Same idea as the server's name normalization, only to hide «إضافة» for a Potato type already in the list. */
 const plain = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
 export interface AddFromFormSelectProps {
@@ -51,7 +51,8 @@ export function AddFromFormSelect({ kind, label, items, value, onChange, onBlur,
 
   const all = [...items, ...added.filter((a) => !items.some((i) => i.id === a.id))];
   const typed = search.trim();
-  const exists = all.some((i) => plain(i.name) === plain(typed));
+  // Potato type names are unique, so an existing one is simply picked; two Sellers (or Buyers) may share a name, so «إضافة» stays.
+  const exists = kind === 'potato_type' && all.some((i) => plain(i.name) === plain(typed));
   const data = [
     ...all.map((i) => ({ value: String(i.id), label: i.name })),
     ...(typed && !exists ? [{ value: ADD, label: `إضافة "${typed}" جديد` }] : []),

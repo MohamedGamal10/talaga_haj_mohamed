@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderAppAs } from '../test/render';
 import { server } from '../test/server';
 
@@ -63,10 +63,19 @@ describe('Add from inside a form', () => {
     expect(posts).toHaveLength(2);
   });
 
-  it('no add option when the name is already in the list', async () => {
+  it('no add option for a Potato type already in the list', async () => {
+    const { user, form } = await open();
+    await user.type(within(form).getByRole('combobox', { name: /النوع/ }), 'سبونتا');
+    expect(screen.queryByText(/إضافة/, { selector: '[role=option] *' })).not.toBeInTheDocument();
+  });
+
+  it('a Seller with the same name as one in the list can still be added, after the question', async () => {
     const { user, form } = await open();
     await user.type(within(form).getByRole('combobox', { name: /البائع/ }), 'أحمد علي');
-    expect(screen.queryByText(/إضافة/, { selector: '[role=option] *' })).not.toBeInTheDocument();
+    await user.click(await screen.findByText('إضافة "أحمد علي" جديد', { selector: '[role=option] *' }));
+    expect(await screen.findByText('يوجد بائع بنفس الاسم، هل تريد المتابعة؟')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'نعم' }));
+    await vi.waitFor(() => { expect(posts).toEqual([{ path: '/api/sellers', body: { name: 'أحمد علي' } }]); });
   });
 
   it('a duplicate Seller name asks first; «لا» adds nothing', async () => {
