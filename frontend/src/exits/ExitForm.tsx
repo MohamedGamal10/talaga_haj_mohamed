@@ -2,7 +2,7 @@ import { Alert, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/co
 import { IconCheck } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { Controller } from 'react-hook-form';
+import { Controller, type UseFormReturn } from 'react-hook-form';
 import type { z } from 'zod';
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
@@ -15,10 +15,16 @@ import { DateField } from '../forms/DateField';
 import { todayIso } from '../forms/fields';
 import { FormShell } from '../forms/FormShell';
 import { useServerForm } from '../forms/useServerForm';
+import { StockOverrideDialog } from '../stock/StockOverrideDialog';
+import { StockWarnings } from '../stock/StockWarnings';
+import { reactToRefusal, type StockFigures } from '../stock/stockOverride';
 import { exitSchema } from './exitSchema';
 import type { Exit } from './exitTypes';
 
 type Values = z.input<ReturnType<typeof exitSchema>>;
+type Output = z.output<ReturnType<typeof exitSchema>>;
+/** What the server answers to a save: `warnings` (e.g. sacks over Stock) and the new `version`. */
+interface Saved { version?: number; warnings?: string[] }
 
 const EMPTY: Values = { buyer_id: '', seller_id: '', potato_type_id: '', chamber_number: '', weight: '', sacks_count: '', price_per_unit: '', date: '', notes: '' };
 
@@ -47,7 +53,8 @@ export function liveTotal(weight: string, price: string): string | null {
 /**
  * Add (no `exit`) or edit an Exit. Mount it while it is open (same approach as EntryForm).
  * Staff get a required price per kg with the live total under it; a clerk's form has no price and no money or stock anywhere.
- * An Exit over Stock is refused by the server: its Arabic message is shown as it is (the override dialog is ticket #46).
+ * An Exit over Stock is refused by the server (409): the Admin gets the override dialog, the Accountant the figures under the weight,
+ * a clerk only the server's message (the server sends a clerk no figures). The sacks-over-Stock warning shows after the save.
  */
 export function ExitForm({ exit, onClose }: { exit?: Exit; onClose: () => void }) {
   const { state } = useAuth();
@@ -59,30 +66,51 @@ export function ExitForm({ exit, onClose }: { exit?: Exit; onClose: () => void }
   const types = useReference('/api/potato-types');
   const [version, setVersion] = useState(exit?.version ?? 0);
   const [saved, setSaved] = useState(false);
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [asking, setAsking] = useState<{ message: string; figures: StockFigures; values: Output } | null>(null);
+  const isAdmin = state.status === 'signedIn' && state.user.role === 'admin';
+
+  /** Sends the Exit (the same request again with `override_stock` after the Admin confirmed). Throws on failure. */
+  const save = async (values: Output, override: boolean, f: UseFormReturn<Values, unknown, Output>) => {
+    const body = override ? { ...values, override_stock: true } : values;
+    const result = exit
+      ? await api.put<Saved>(`/api/exits/${String(exit.id)}`, { ...body, version })
+      : await api.post<Saved>('/api/exits', body);
+    await queryClient.invalidateQueries({ queryKey: ['/api/exits'] });
+    await queryClient.invalidateQueries({ queryKey: ['/api/review-queue'] });
+    const notices = result.warnings ?? [];
+    if (exit) {
+      setVersion(result.version ?? version);
+      if (notices.length === 0) { onClose(); return; }
+      setWarnings(notices); // stay open: the notice must be read
+      return;
+    }
+    writeLastUsed({ chamber: values.chamber_number, potatoTypeId: values.potato_type_id });
+    f.reset({ ...EMPTY, date: todayIso(), potato_type_id: String(values.potato_type_id), chamber_number: numberToInput(values.chamber_number) });
+    setSaved(true);
+    setWarnings(notices);
+  };
 
   const { form, submit, saving, failure, clearFailure } = useServerForm({
     schema,
     defaultValues: exit ? valuesOf(exit) : newValues(),
     onSubmit: async (values, f) => {
-      if (exit) {
-        await api.put(`/api/exits/${String(exit.id)}`, { ...values, version });
-        await queryClient.invalidateQueries({ queryKey: ['/api/exits'] });
-        await queryClient.invalidateQueries({ queryKey: ['/api/review-queue'] });
-        onClose();
-        return;
+      try {
+        await save(values, false, f);
+      } catch (error) {
+        const handled = reactToRefusal(error, {
+          isAdmin,
+          ask: (r) => { setAsking({ message: r.message, figures: r.figures, values }); },
+          weightError: (message) => { f.setError('weight', { type: 'server', message }); },
+        });
+        if (!handled) throw error; // no figures (a clerk) or another error: the server's message is shown as it is
       }
-      await api.post('/api/exits', values);
-      writeLastUsed({ chamber: values.chamber_number, potatoTypeId: values.potato_type_id });
-      await queryClient.invalidateQueries({ queryKey: ['/api/exits'] });
-      await queryClient.invalidateQueries({ queryKey: ['/api/review-queue'] });
-      f.reset({ ...EMPTY, date: todayIso(), potato_type_id: String(values.potato_type_id), chamber_number: numberToInput(values.chamber_number) });
-      setSaved(true);
     },
   });
 
   // «تم الحفظ» goes away as soon as the next record is touched.
   useEffect(() => {
-    const sub = form.watch(() => { setSaved(false); });
+    const sub = form.watch(() => { setSaved(false); setWarnings([]); });
     return () => { sub.unsubscribe(); };
   }, [form]);
 
@@ -110,10 +138,14 @@ export function ExitForm({ exit, onClose }: { exit?: Exit; onClose: () => void }
   );
 
   return (
+    <>
     <FormShell
       opened onClose={onClose} title={exit ? 'تعديل خروج' : 'إضافة خروج'} onSubmit={submit} saving={saving} failure={failure}
       onReload={() => { void reload(); }} listPath="/exits"
-      status={saved && <Alert color="stock" icon={<IconCheck size={20} aria-hidden />} role="status" className="fs-status">تم الحفظ</Alert>}
+      status={<>
+        {saved && <Alert color="stock" icon={<IconCheck size={20} aria-hidden />} role="status" className="fs-status">تم الحفظ</Alert>}
+        <StockWarnings warnings={warnings} />
+      </>}
     >
       <Stack gap="md">
         {select('buyer_id', 'buyer', 'المشتري', buyers.items)}
@@ -137,5 +169,13 @@ export function ExitForm({ exit, onClose }: { exit?: Exit; onClose: () => void }
         {errors.root?.message && <Alert color="red" role="alert">{errors.root.message}</Alert>}
       </Stack>
     </FormShell>
+    {asking && (
+      <StockOverrideDialog
+        message={asking.message} available={asking.figures} requested={{ label: 'الوزن المراد حفظه', weight: asking.values.weight }}
+        onConfirm={async () => { await save(asking.values, true, form); setAsking(null); }}
+        onClose={() => { setAsking(null); }}
+      />
+    )}
+    </>
   );
 }

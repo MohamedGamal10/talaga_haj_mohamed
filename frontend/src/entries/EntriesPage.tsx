@@ -12,6 +12,8 @@ import { errorMessage } from '../api/errors';
 import type { components } from '../api/schema';
 import { ResponsiveTable, type Column } from '../components/ResponsiveTable';
 import { formatDate, formatNumber } from '../format';
+import { StockOverrideDialog } from '../stock/StockOverrideDialog';
+import { reactToRefusal, type StockFigures } from '../stock/stockOverride';
 import { ENTRY_FILTER_KEYS, ListFilters } from '../lists/ListFilters';
 import { Pagination } from '../lists/Pagination';
 import { PAGE_SIZE, useUrlList } from '../lists/useUrlList';
@@ -33,6 +35,13 @@ export function EntriesPage() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Entry | null>(null);
+  /** An Admin's delete that would leave Stock below zero: the override dialog. */
+  const [overriding, setOverriding] = useState<{ entry: Entry; message: string; figures: StockFigures } | null>(null);
+  const isAdmin = state.status === 'signedIn' && state.user.role === 'admin';
+  const remove = async (target: Entry, override: boolean) => {
+    await api.delete(`/api/entries/${String(target.id)}`, override ? { query: { override_stock: true } } : undefined);
+    await queryClient.invalidateQueries({ queryKey: ['/api/entries'] });
+  };
 
   const columns: Column<Entry>[] = [
     { key: 'date', header: 'التاريخ', render: (e) => formatDate(e.date) },
@@ -83,8 +92,27 @@ export function EntriesPage() {
       {deleting && (
         <ConfirmDelete
           title="حذف دخول" question="هل تريد حذف عملية الدخول هذه؟ لا يمكن التراجع."
-          onConfirm={async () => { await api.delete(`/api/entries/${String(deleting.id)}`); await queryClient.invalidateQueries({ queryKey: ['/api/entries'] }); }}
+          onConfirm={async () => {
+            try {
+              await remove(deleting, false);
+            } catch (error) {
+              const target = deleting;
+              const handled = reactToRefusal(error, {
+                isAdmin,
+                ask: (r) => { setDeleting(null); setOverriding({ entry: target, message: r.message, figures: r.figures }); },
+                weightError: () => { throw error; }, // an Accountant cannot delete an Entry: show the message
+              });
+              if (!handled) throw error; // the server's message stays in the dialog
+            }
+          }}
           onClose={() => { setDeleting(null); }}
+        />
+      )}
+      {overriding && (
+        <StockOverrideDialog
+          message={overriding.message} available={overriding.figures} requested={{ label: 'الوزن المراد حذفه', weight: overriding.entry.weight }}
+          onConfirm={async () => { await remove(overriding.entry, true); setOverriding(null); }}
+          onClose={() => { setOverriding(null); }}
         />
       )}
     </Stack>
