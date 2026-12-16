@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CLERK, NEWBIE } from './env.ts';
+import { BASE_URL, CLERK, NEWBIE } from './env.ts';
 
 test('a new user must change the password before any page, then reaches the landing page', async ({ page }) => {
   await page.goto('/review-queue');
@@ -27,5 +27,5 @@ test('next with an outside address falls back to the landing page', async ({ pag
   await page.getByLabel('اسم المستخدم').fill(CLERK.username);
   await page.getByLabel('كلمة المرور').fill(CLERK.password);
   await page.getByRole('button', { name: 'دخول', exact: true }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:8123\/entries$/);
+  await expect(page).toHaveURL(`${BASE_URL}/entries`);
 });
