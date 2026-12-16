@@ -17,16 +17,17 @@ async function openForm(page: Page, user: { username: string; password: string }
   await page.waitForLoadState('networkidle');
 }
 
-async function choose(page: Page, label: string) {
+// By name, not the first option: other specs add new Sellers and Potato types, which would change the first one.
+async function choose(page: Page, label: string, name: string) {
   await page.getByRole('dialog').getByRole('combobox', { name: new RegExp(label) }).click();
-  await page.getByRole('option').first().click();
+  await page.getByRole('option', { name, exact: true }).click();
 }
 
 async function fillCommon(page: Page, weight: string) {
   const dialog = page.getByRole('dialog');
-  await choose(page, 'المشتري');
-  await choose(page, 'البائع');
-  await choose(page, 'النوع');
+  await choose(page, 'المشتري', 'مشتري أ');
+  await choose(page, 'البائع', 'بائع أ');
+  await choose(page, 'النوع', 'سبونتا');
   await dialog.getByLabel(/العنبر/).fill('1');
   await dialog.getByLabel(/الوزن/).fill(weight);
   await dialog.getByLabel(/الأكياس/).fill('1');
@@ -83,6 +84,7 @@ test('a clerk records an Exit; the list shows its awaiting chip and the clerk se
   await fillCommon(page, '1');
   await page.getByRole('dialog').getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(page.getByRole('dialog').getByText(/تم الحفظ|الكمية المطلوبة أكبر من المخزون/)).toBeVisible();
-  expect(bodies.join('')).not.toMatch(/price|total_price|stock/i);
+  // the error code name insufficient_stock is not a figure; only money or stock keys and values must be absent
+  expect(bodies.join('').replace(/insufficient_stock/g, '')).not.toMatch(/price|total_price|stock/i);
   expect(await page.getByRole('dialog').innerText()).not.toMatch(MONEY);
 });

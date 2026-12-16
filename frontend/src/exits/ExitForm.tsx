@@ -1,4 +1,4 @@
-import { Alert, Select, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/core';
+import { Alert, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { useReference } from '../api/query';
 import { useAuth } from '../auth/AuthProvider';
 import { readLastUsed, writeLastUsed } from '../entries/lastUsed';
 import { formatMoney, numberToInput, parseNumber } from '../format';
+import { AddFromFormSelect } from '../forms/AddFromForm';
 import { DateField } from '../forms/DateField';
 import { todayIso } from '../forms/fields';
 import { FormShell } from '../forms/FormShell';
@@ -101,11 +102,10 @@ export function ExitForm({ exit, onClose }: { exit?: Exit; onClose: () => void }
   };
 
   const { errors } = form.formState;
-  const options = (items: { id: number; name: string }[]) => items.map((i) => ({ value: String(i.id), label: i.name }));
-  const select = (name: 'buyer_id' | 'seller_id' | 'potato_type_id', label: string, items: { id: number; name: string }[]) => (
+  const select = (name: 'buyer_id' | 'seller_id' | 'potato_type_id', kind: 'buyer' | 'seller' | 'potato_type', label: string, items: { id: number; name: string }[]) => (
     <Controller control={form.control} name={name} render={({ field }) => (
-      <Select label={label} withAsterisk data={options(items)} nothingFoundMessage="لا توجد نتائج" value={field.value || null}
-        onChange={(v) => { field.onChange(v ?? ''); }} onBlur={field.onBlur} error={errors[name]?.message} />
+      <AddFromFormSelect kind={kind} label={label} withAsterisk items={items} value={field.value} onChange={field.onChange}
+        onBlur={field.onBlur} error={errors[name]?.message} />
     )} />
   );
 
@@ -116,10 +116,10 @@ export function ExitForm({ exit, onClose }: { exit?: Exit; onClose: () => void }
       status={saved && <Alert color="stock" icon={<IconCheck size={20} aria-hidden />} role="status" className="fs-status">تم الحفظ</Alert>}
     >
       <Stack gap="md">
-        {select('buyer_id', 'المشتري', buyers.items)}
-        {select('seller_id', 'البائع', sellers.items)}
+        {select('buyer_id', 'buyer', 'المشتري', buyers.items)}
+        {select('seller_id', 'seller', 'البائع', sellers.items)}
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          {select('potato_type_id', 'النوع', types.items)}
+          {select('potato_type_id', 'potato_type', 'النوع', types.items)}
           <TextInput label="العنبر" withAsterisk inputMode="numeric" autoComplete="off" {...form.register('chamber_number')} error={errors.chamber_number?.message} />
           <TextInput label="الوزن (كجم)" withAsterisk inputMode="decimal" autoComplete="off" {...form.register('weight')} error={errors.weight?.message} />
           <TextInput label="الأكياس (عدد)" withAsterisk inputMode="numeric" autoComplete="off" {...form.register('sacks_count')} error={errors.sacks_count?.message} />

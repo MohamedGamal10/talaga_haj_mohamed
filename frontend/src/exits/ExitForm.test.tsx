@@ -175,3 +175,93 @@ describe('Exit row menu', () => {
     await waitFor(() => { expect(writes).toEqual([{ method: 'delete', path: '/api/exits/1', body: undefined }]); });
   });
 });
+
+describe('Exit form: add a Buyer, Seller or Potato type from inside', () => {
+  const posts: { path: string; body: unknown }[] = [];
+  function serveAdds() {
+    posts.length = 0;
+    serve();
+    server.use(
+      http.get('/api/buyers/name-check', ({ request }) => {
+        const name = new URL(request.url).searchParams.get('name');
+        return HttpResponse.json({ duplicate: name === 'شركة النور', matches: name === 'شركة النور' ? [{ id: 1, name, phone: null }] : [] });
+      }),
+      http.get('/api/sellers/name-check', () => HttpResponse.json({ duplicate: false, matches: [] })),
+      http.post('/api/buyers', async ({ request }) => {
+        const body = (await request.json()) as { name: string };
+        posts.push({ path: '/api/buyers', body });
+        return HttpResponse.json({ id: 7, name: body.name, phone: null, duplicate_name: false, same_name_ids: [] }, { status: 201 });
+      }),
+      http.post('/api/sellers', async ({ request }) => {
+        const body = (await request.json()) as { name: string };
+        posts.push({ path: '/api/sellers', body });
+        return HttpResponse.json({ id: 8, name: body.name, phone: null, duplicate_name: false, same_name_ids: [] }, { status: 201 });
+      }),
+      http.post('/api/potato-types', async ({ request }) => {
+        const body = (await request.json()) as { name: string };
+        posts.push({ path: '/api/potato-types', body });
+        if (body.name === 'سبونته') return HttpResponse.json({ detail: 'هذا النوع موجود بالفعل بنفس الاسم', code: 'duplicate_name' }, { status: 409 });
+        return HttpResponse.json({ id: 9, name: body.name }, { status: 201 });
+      }),
+    );
+  }
+  async function openForm(role: 'clerk' | 'accountant') {
+    const user = userEvent.setup();
+    renderAppAs(role, '/exits');
+    await user.click(await screen.findByRole('button', { name: 'إضافة خروج' }));
+    const form = await screen.findByRole('dialog', {}, { timeout: 8000 });
+    return { user, form };
+  }
+  const addOption = (name: string) => screen.findByText(`إضافة "${name}" جديد`, { selector: '[role=option] *' });
+
+  it('a clerk adds a new Buyer, Seller and Potato type, which stay selected, with no money on screen', async () => {
+    serveAdds();
+    const { user, form } = await openForm('clerk');
+    await user.type(within(form).getByRole('combobox', { name: /المشتري/ }), 'سوق جديد');
+    await user.click(await addOption('سوق جديد'));
+    await within(form).findByDisplayValue('سوق جديد');
+    await user.type(within(form).getByRole('combobox', { name: /البائع/ }), 'سعيد');
+    await user.click(await addOption('سعيد'));
+    await within(form).findByDisplayValue('سعيد');
+    await user.type(within(form).getByRole('combobox', { name: /النوع/ }), 'كارا');
+    await user.click(await addOption('كارا'));
+    await within(form).findByDisplayValue('كارا');
+    expect(posts).toEqual([
+      { path: '/api/buyers', body: { name: 'سوق جديد' } },
+      { path: '/api/sellers', body: { name: 'سعيد' } },
+      { path: '/api/potato-types', body: { name: 'كارا' } },
+    ]);
+    expect(form.textContent).not.toMatch(MONEY);
+  });
+
+  it('a Buyer with an existing name keeps «إضافة», asks, and «لا» saves nothing', async () => {
+    serveAdds();
+    const { user, form } = await openForm('accountant');
+    await user.type(within(form).getByRole('combobox', { name: /المشتري/ }), 'شركة النور');
+    await user.click(await addOption('شركة النور'));
+    expect(await screen.findByText('يوجد مشتري بنفس الاسم، هل تريد المتابعة؟')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'لا' }));
+    expect(posts).toEqual([]);
+  });
+
+  it('«نعم» on the duplicate question adds the Buyer', async () => {
+    serveAdds();
+    const { user, form } = await openForm('accountant');
+    await user.type(within(form).getByRole('combobox', { name: /المشتري/ }), 'شركة النور');
+    await user.click(await addOption('شركة النور'));
+    await user.click(await screen.findByRole('button', { name: 'نعم' }));
+    await waitFor(() => { expect(posts).toEqual([{ path: '/api/buyers', body: { name: 'شركة النور' } }]); });
+  });
+
+  it('a Potato type already in the list has no add option, and a near-duplicate shows the server refusal', async () => {
+    serveAdds();
+    const { user, form } = await openForm('clerk');
+    const combo = within(form).getByRole('combobox', { name: /النوع/ });
+    await user.type(combo, 'سبونتا');
+    expect(screen.queryByText(/إضافة/, { selector: '[role=option] *' })).not.toBeInTheDocument();
+    await user.clear(combo);
+    await user.type(combo, 'سبونته');
+    await user.click(await addOption('سبونته'));
+    expect(await within(form).findByText('هذا النوع موجود بالفعل بنفس الاسم')).toBeInTheDocument();
+  });
+});
