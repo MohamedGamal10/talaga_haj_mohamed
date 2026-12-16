@@ -2,16 +2,21 @@ import { Center, Loader } from '@mantine/core';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { QueryProvider } from './api/query';
 import { AuthProvider, landingPath, useAuth } from './auth/AuthProvider';
-import { ChangePasswordPage } from './auth/ChangePasswordPage';
-import { SignInPage } from './auth/SignInPage';
 import { AppLayout } from './layout/AppLayout';
 import { PAGES } from './layout/pages';
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
+
+const SignInPage = lazy(() => import('./auth/SignInPage').then((m) => ({ default: m.SignInPage })));
+const ChangePasswordPage = lazy(() => import('./auth/ChangePasswordPage').then((m) => ({ default: m.ChangePasswordPage })));
+
+function Waiting() {
+  return <Center mih="100dvh"><Loader aria-label="جارٍ التحميل" /></Center>;
+}
 
 function RequireSignIn({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   const location = useLocation();
-  if (state.status === 'loading') return <Center mih="100dvh"><Loader aria-label="جارٍ التحميل" /></Center>;
+  if (state.status === 'loading') return <Waiting />;
   if (state.status === 'signedOut') {
     return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
@@ -31,6 +36,7 @@ export function App() {
   return (
     <AuthProvider>
       <QueryProvider>
+      <Suspense fallback={<Waiting />}>
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
         {/* Standalone: the forced password change has no menus. */}
@@ -40,6 +46,7 @@ export function App() {
         </Route>
         <Route path="*" element={<RequireSignIn><Landing /></RequireSignIn>} />
       </Routes>
+      </Suspense>
       </QueryProvider>
     </AuthProvider>
   );

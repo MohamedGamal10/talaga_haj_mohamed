@@ -18,6 +18,12 @@ afterAll(() => { server.close(); });
 // which made the first test that opened one time out. Loading them here, before any test starts, takes that
 // cost out of the test timeout (the import is cached for the whole test file).
 await Promise.all([
+  import('../auth/SignInPage'),
+  import('../auth/ChangePasswordPage'),
+  import('../entries/EntriesPage'),
+  import('../exits/ExitsPage'),
+  import('../review/ReviewQueuePage'),
+  import('../layout/MorePage'),
   import('../basicdata/BasicDataPage'),
   import('../basicdata/BasicForm'),
   import('../entries/EntryForm'),
