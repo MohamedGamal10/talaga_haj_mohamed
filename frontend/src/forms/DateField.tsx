@@ -19,6 +19,8 @@ export function DateField(props: Omit<DateInputProps, 'valueFormat' | 'dateParse
           const parsed = dayjs(parseDigits(text), SHOWN, true);
           return parsed.isValid() ? parsed.format('YYYY-MM-DD') : null;
         }}
+        size="md"
+        styles={{ input: { minBlockSize: 44 } }}
         inputMode="numeric"
         popoverProps={{ withinPortal: true }}
         {...props}

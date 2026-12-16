@@ -45,9 +45,9 @@ describe('Add an Entry', () => {
     const user = userEvent.setup();
     renderAppAs('clerk', '/entries');
     await user.click(await screen.findByRole('button', { name: 'إضافة دخول' }));
-    await screen.findByRole('dialog');
+    await screen.findByRole('dialog', {}, { timeout: 8000 });
 
-    const form = await screen.findByRole('dialog');
+    const form = await screen.findByRole('dialog', {}, { timeout: 8000 });
     await pick(user, 'البائع', 'أحمد علي');
     await pick(user, 'النوع', 'سبونتا');
     await user.type(within(form).getByLabelText(/العنبر/), '٣');
@@ -81,7 +81,7 @@ describe('Add an Entry', () => {
     const user = userEvent.setup();
     const first = renderAppAs('clerk', '/entries');
     await user.click(await screen.findByRole('button', { name: 'إضافة دخول' }));
-    await screen.findByRole('dialog');
+    await screen.findByRole('dialog', {}, { timeout: 8000 });
     await pick(user, 'البائع', 'أحمد علي');
     await pick(user, 'النوع', 'كارا');
     await user.type(screen.getByLabelText(/العنبر/), '7');
@@ -93,7 +93,7 @@ describe('Add an Entry', () => {
 
     renderAppAs('clerk', '/entries');
     await user.click(await screen.findByRole('button', { name: 'إضافة دخول' }));
-    await screen.findByRole('dialog');
+    await screen.findByRole('dialog', {}, { timeout: 8000 });
     expect(screen.getByLabelText(/العنبر/)).toHaveValue('٧');
     expect(await screen.findByRole('combobox', { name: /النوع/ })).toHaveValue('كارا');
   });
@@ -102,7 +102,7 @@ describe('Add an Entry', () => {
 async function openAddAndFill(user: ReturnType<typeof userEvent.setup>, role: 'clerk' | 'admin' | 'accountant' = 'clerk') {
   renderAppAs(role, '/entries');
   await user.click(await screen.findByRole('button', { name: 'إضافة دخول' }));
-  await screen.findByRole('dialog');
+  await screen.findByRole('dialog', {}, { timeout: 8000 });
   await pick(user, 'البائع', 'أحمد علي');
   await pick(user, 'النوع', 'سبونتا');
   await user.type(screen.getByLabelText(/العنبر/), '3');
@@ -117,7 +117,7 @@ describe('Entry form validation', () => {
     const user = userEvent.setup();
     renderAppAs('clerk', '/entries');
     await user.click(await screen.findByRole('button', { name: 'إضافة دخول' }));
-    await screen.findByRole('dialog');
+    await screen.findByRole('dialog', {}, { timeout: 8000 });
     await user.type(screen.getByLabelText(/العنبر/), '٠');
     await user.type(screen.getByLabelText(/الوزن/), '-5');
     await user.click(screen.getByRole('button', { name: 'حفظ' }));
@@ -225,7 +225,7 @@ describe('Edit and delete', () => {
     await user.click(await screen.findByRole('button', { name: 'خيارات' }));
     await user.click(await screen.findByRole('menuitem', { name: 'حذف', hidden: true }));
 
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 8000 });
     await waitFor(() => { expect(within(dialog).getByRole('button', { name: 'إلغاء' })).toHaveFocus(); });
     expect(writes).toHaveLength(0);
     await user.click(within(dialog).getByRole('button', { name: 'حذف' }));

@@ -109,7 +109,7 @@ export function EntryForm({ entry, onClose }: { entry?: Entry; onClose: () => vo
             <DateField label="التاريخ" withAsterisk value={field.value || null} onChange={(v) => { field.onChange(v ?? ''); }} onBlur={field.onBlur} error={errors.date?.message} />
           )} />
         </SimpleGrid>
-        <Textarea label="ملاحظات" autosize minRows={2} {...form.register('notes')} error={errors.notes?.message} />
+        <Textarea label="ملاحظات" size="md" autosize minRows={2} {...form.register('notes')} error={errors.notes?.message} />
         {errors.root?.message && <Alert color="red" role="alert">{errors.root.message}</Alert>}
       </Stack>
     </FormShell>

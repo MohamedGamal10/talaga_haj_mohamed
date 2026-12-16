@@ -5,6 +5,9 @@ import type { SaveFailure } from './useServerForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import './form.css';
 
+/** 44 px close button (Mantine's default is 28). */
+export const CLOSE = { size: 44 } as const;
+
 export interface FormShellProps {
   opened: boolean;
   onClose: () => void;
@@ -43,7 +46,7 @@ export function FormShell({ opened, onClose, title, onSubmit, saving, failure, o
     </form>
   );
   if (wide) {
-    return <Drawer opened={opened} onClose={onClose} position="right" size="md" title={title} closeOnClickOutside={!saving} closeOnEscape={!saving}>{body}</Drawer>;
+    return <Drawer opened={opened} onClose={onClose} position="left" size="md" title={title} closeButtonProps={CLOSE} closeOnClickOutside={!saving} closeOnEscape={!saving}>{body}</Drawer>;
   }
-  return <Modal opened={opened} onClose={onClose} fullScreen title={title} closeOnEscape={!saving}>{body}</Modal>;
+  return <Modal opened={opened} onClose={onClose} fullScreen title={title} closeButtonProps={CLOSE} closeOnEscape={!saving}>{body}</Modal>;
 }

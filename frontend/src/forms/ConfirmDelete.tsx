@@ -29,7 +29,7 @@ export function ConfirmDelete({ title, question, onConfirm, onClose }: { title: 
   };
 
   return (
-    <Modal opened onClose={onClose} title={title} centered closeOnEscape={!busy} closeOnClickOutside={!busy}>
+    <Modal opened onClose={onClose} title={title} centered closeButtonProps={{ size: 44 }} closeOnEscape={!busy} closeOnClickOutside={!busy}>
       <Text>{question}</Text>
       {error && <Alert color="red" icon={<IconAlertCircle size={20} aria-hidden />} role="alert" mt="md">{error}</Alert>}
       <Group mt="lg" grow>
