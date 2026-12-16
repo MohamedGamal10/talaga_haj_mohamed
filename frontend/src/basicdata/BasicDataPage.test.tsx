@@ -88,4 +88,31 @@ describe('Basic data page', () => {
     await user.click(within(confirm).getByRole('button', { name: 'حذف' }));
     await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
   });
+
+  it('lists every Seller when there are more than 200 (two pages), in the list and in a form dropdown', async () => {
+    const all = Array.from({ length: 201 }, (_, i) => ({ id: i + 1, name: i === 200 ? 'بائع أخير' : `بائع ${String(i + 1)}`, phone: null }));
+    const pages: string[] = [];
+    server.use(
+      http.get('/api/sellers', ({ request }) => {
+        const q = new URL(request.url).searchParams;
+        const n = Number(q.get('page') ?? 1);
+        pages.push(String(n));
+        return HttpResponse.json({ items: all.slice((n - 1) * 200, n * 200), total: 201, page: n, page_size: 200 });
+      }),
+      http.get('/api/buyers', () => page([])),
+      http.get('/api/potato-types', () => page([{ id: 1, name: 'سبونتا' }])),
+      http.get('/api/entries', () => HttpResponse.json({ items: [], total: 0, page: 1, page_size: 50 })),
+    );
+    const user = userEvent.setup();
+    const { unmount } = renderAppAs('accountant', '/basic-data');
+    expect(await screen.findByText('بائع أخير')).toBeInTheDocument();
+    expect(pages).toEqual(['1', '2']);
+    unmount();
+
+    renderAppAs('admin', '/entries');
+    await user.click(await screen.findByRole('button', { name: 'إضافة دخول' }));
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 8000 });
+    await user.type(within(dialog).getByRole('combobox', { name: /البائع/ }), 'بائع أخير');
+    expect(await screen.findByText('بائع أخير', { selector: '[role=option] *' })).toBeInTheDocument();
+  });
 });
