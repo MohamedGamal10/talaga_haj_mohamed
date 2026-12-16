@@ -1,4 +1,4 @@
-import { Alert, Select, SimpleGrid, Stack, Textarea, TextInput } from '@mantine/core';
+import { Alert, SimpleGrid, Stack, Textarea, TextInput } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { errorMessage } from '../api/errors';
 import { useReference } from '../api/query';
 import type { components } from '../api/schema';
 import { numberToInput } from '../format';
+import { AddFromFormSelect } from '../forms/AddFromForm';
 import { DateField } from '../forms/DateField';
 import { todayIso } from '../forms/fields';
 import { FormShell } from '../forms/FormShell';
@@ -83,7 +84,6 @@ export function EntryForm({ entry, onClose }: { entry?: Entry; onClose: () => vo
   };
 
   const { errors } = form.formState;
-  const options = (items: { id: number; name: string }[]) => items.map((i) => ({ value: String(i.id), label: i.name }));
 
   return (
     <FormShell
@@ -93,13 +93,13 @@ export function EntryForm({ entry, onClose }: { entry?: Entry; onClose: () => vo
     >
       <Stack gap="md">
         <Controller control={form.control} name="seller_id" render={({ field }) => (
-          <Select label="البائع" withAsterisk data={options(sellers.items)} nothingFoundMessage="لا توجد نتائج" value={field.value || null}
-            onChange={(v) => { field.onChange(v ?? ''); }} onBlur={field.onBlur} error={errors.seller_id?.message} />
+          <AddFromFormSelect kind="seller" label="البائع" withAsterisk items={sellers.items} value={field.value}
+            onChange={field.onChange} onBlur={field.onBlur} error={errors.seller_id?.message} />
         )} />
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
           <Controller control={form.control} name="potato_type_id" render={({ field }) => (
-            <Select label="النوع" withAsterisk data={options(types.items)} nothingFoundMessage="لا توجد نتائج" value={field.value || null}
-              onChange={(v) => { field.onChange(v ?? ''); }} onBlur={field.onBlur} error={errors.potato_type_id?.message} />
+            <AddFromFormSelect kind="potato_type" label="النوع" withAsterisk items={types.items} value={field.value}
+              onChange={field.onChange} onBlur={field.onBlur} error={errors.potato_type_id?.message} />
           )} />
           <TextInput label="العنبر" withAsterisk inputMode="numeric" autoComplete="off" {...form.register('chamber_number')} error={errors.chamber_number?.message} />
           <TextInput label="الوزن (كجم)" withAsterisk inputMode="decimal" autoComplete="off" {...form.register('weight')} error={errors.weight?.message} />
