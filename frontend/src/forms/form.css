@@ -17,3 +17,6 @@
 }
 
 .fs-status { font-weight: 600; }
+
+/* Touch target: list options in a dropdown are at least 44 px tall (Mantine's own are about 40). */
+.mantine-Select-option { min-block-size: 44px; display: flex; align-items: center; }
