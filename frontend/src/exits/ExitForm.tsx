@@ -9,7 +9,7 @@ import { errorMessage } from '../api/errors';
 import { useReference } from '../api/query';
 import { useAuth } from '../auth/AuthProvider';
 import { readLastUsed, writeLastUsed } from '../entries/lastUsed';
-import { formatMoney, numberToInput, parseNumber } from '../format';
+import { numberToInput } from '../format';
 import { AddFromFormSelect } from '../forms/AddFromForm';
 import { DateField } from '../forms/DateField';
 import { todayIso } from '../forms/fields';
@@ -19,6 +19,7 @@ import { StockOverrideDialog } from '../stock/StockOverrideDialog';
 import { StockWarnings } from '../stock/StockWarnings';
 import { reactToRefusal, type StockFigures } from '../stock/stockOverride';
 import { exitSchema } from './exitSchema';
+import { liveTotal } from './liveTotal';
 import type { Exit } from './exitTypes';
 
 type Values = z.input<ReturnType<typeof exitSchema>>;
@@ -42,13 +43,7 @@ function newValues(): Values {
   return { ...EMPTY, date: todayIso(), potato_type_id: last ? String(last.potatoTypeId) : '', chamber_number: last ? numberToInput(last.chamber) : '' };
 }
 
-/** weight × price per kg, rounded half-up to 2 places (display only: the server computes the real total). */
-export function liveTotal(weight: string, price: string): string | null {
-  const w = parseNumber(weight);
-  const p = parseNumber(price);
-  if (!(w > 0) || !(p > 0)) return null;
-  return formatMoney(Math.round(w * p * 100 + 1e-9) / 100);
-}
+export { liveTotal };
 
 /**
  * Add (no `exit`) or edit an Exit. Mount it while it is open (same approach as EntryForm).
