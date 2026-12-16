@@ -77,14 +77,11 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
     saved_model: Any = out if unique_names else PersonSavedOut
 
     def same_name(db: Any, name: str, own_id: int | None) -> list[Any]:
-        """Other rows whose name normalizes to the same name (a few hundred rows at most, compared in Python)."""
+        """Other rows whose name normalizes to the same name (a few hundred rows at most, compared in Python).
+        Only Sellers and Buyers: Potato type names are unique through the normalized column the model keeps."""
         wanted = normalize_name(name)
         rows = db.scalars(select(model).order_by(model.id)).all()
         return [r for r in rows if r.id != own_id and normalize_name(r.name) == wanted]
-
-    def refuse_duplicate(db: Any, name: str, own_id: int | None) -> None:
-        if unique_names and same_name(db, name, own_id):
-            raise AppError(409, *DUPLICATE_POTATO_TYPE)
 
     def saved(db: Any, row: Any) -> Any:
         if unique_names:
@@ -121,7 +118,6 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
     @router.post("", status_code=201, response_model=saved_model)
     def add(data: body, db: DbSession,  # type: ignore[valid-type]
             user: A[User, Depends(require("add", resource))]) -> Any:
-        refuse_duplicate(db, data.name, None)  # type: ignore[attr-defined]
         row = model(**data.model_dump())  # type: ignore[attr-defined]
         db.add(row)
         try:
@@ -137,7 +133,6 @@ def make_router(*, prefix: str, resource: str, model: Any, body: type[NameIn], o
     def edit(record_id: int, data: body, db: DbSession,  # type: ignore[valid-type]
              user: A[User, Depends(require("edit", resource))]) -> Any:
         row = get_or_404(db, model, record_id)
-        refuse_duplicate(db, data.name, row.id)  # type: ignore[attr-defined]
         old = snapshot(row)
         for key, value in data.model_dump().items():  # type: ignore[attr-defined]
             setattr(row, key, value)
