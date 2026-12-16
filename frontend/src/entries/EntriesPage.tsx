@@ -1,5 +1,12 @@
-import { Alert, Button, Stack } from '@mantine/core';
-import { IconAlertCircle } from '@tabler/icons-react';
+import { Alert, Button, Group, Stack } from '@mantine/core';
+import { IconAlertCircle, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { lazy, Suspense, useState } from 'react';
+import { api } from '../api/client';
+import { useAuth } from '../auth/AuthProvider';
+import { ConfirmDelete } from '../forms/ConfirmDelete';
+import { RowMenu } from '../forms/RowMenu';
+import { entryActions } from './entryRules';
 import { useApiQuery, useReference, type Page } from '../api/query';
 import { errorMessage } from '../api/errors';
 import type { components } from '../api/schema';
@@ -10,6 +17,10 @@ import { Pagination } from '../lists/Pagination';
 import { PAGE_SIZE, useUrlList } from '../lists/useUrlList';
 
 type Entry = components['schemas']['EntryOut'];
+const EntryForm = lazy(() => import('./EntryForm').then((m) => ({ default: m.EntryForm })));
+
+/** `new` = the add form; an Entry = edit it; null = closed. */
+type Editing = 'new' | Entry | null;
 
 /** Entries, newest first. The same for every role: an Entry carries no money or stock. */
 export function EntriesPage() {
@@ -17,6 +28,11 @@ export function EntriesPage() {
   const sellers = useReference('/api/sellers');
   const types = useReference('/api/potato-types');
   const list = useApiQuery<Page<Entry>>('/api/entries', { page, page_size: PAGE_SIZE, ...filters });
+
+  const { state } = useAuth();
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<Editing>(null);
+  const [deleting, setDeleting] = useState<Entry | null>(null);
 
   const columns: Column<Entry>[] = [
     { key: 'date', header: 'التاريخ', render: (e) => formatDate(e.date) },
@@ -30,6 +46,9 @@ export function EntriesPage() {
   const filtered = activeCount > 0;
   return (
     <Stack gap="md">
+      <Group justify="flex-end">
+        <Button leftSection={<IconPlus size={20} aria-hidden />} onClick={() => { setEditing('new'); }}>إضافة دخول</Button>
+      </Group>
       <ListFilters filters={filters} activeCount={activeCount} onChange={setFilters} />
       {list.isError && (
         <Alert color="red" icon={<IconAlertCircle size={20} aria-hidden />} role="alert">{errorMessage(list.error)}</Alert>
@@ -40,12 +59,34 @@ export function EntriesPage() {
         rows={list.data?.items ?? []}
         rowKey={(e) => e.id}
         loading={list.isPending}
+        rowActions={(e) => {
+          if (state.status !== 'signedIn') return null;
+          const can = entryActions(state.user, e);
+          return (
+            <RowMenu label="خيارات" items={[
+              ...(can.edit ? [{ label: 'تعديل', icon: <IconPencil size={18} aria-hidden />, onClick: () => { setEditing(e); } }] : []),
+              ...(can.delete ? [{ label: 'حذف', icon: <IconTrash size={18} aria-hidden />, danger: true, onClick: () => { setDeleting(e); } }] : []),
+            ]} />
+          );
+        }}
         empty={{
           text: filtered ? 'لا توجد عمليات دخول مطابقة' : 'لا توجد عمليات دخول بعد',
           action: filtered ? <Button variant="default" onClick={() => { setFilters(Object.fromEntries(ENTRY_FILTER_KEYS.map((k) => [k, '']))); }}>مسح التصفية</Button> : undefined,
         }}
       />
       {list.data && list.data.total > 0 && <Pagination page={page} total={list.data.total} pageSize={PAGE_SIZE} onPage={setPage} />}
+      {editing && (
+        <Suspense fallback={null}>
+          <EntryForm key={editing === 'new' ? 'new' : editing.id} entry={editing === 'new' ? undefined : editing} onClose={() => { setEditing(null); }} />
+        </Suspense>
+      )}
+      {deleting && (
+        <ConfirmDelete
+          title="حذف دخول" question="هل تريد حذف عملية الدخول هذه؟ لا يمكن التراجع."
+          onConfirm={async () => { await api.delete(`/api/entries/${String(deleting.id)}`); await queryClient.invalidateQueries({ queryKey: ['/api/entries'] }); }}
+          onClose={() => { setDeleting(null); }}
+        />
+      )}
     </Stack>
   );
 }

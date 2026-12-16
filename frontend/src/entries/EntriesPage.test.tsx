@@ -50,7 +50,7 @@ describe('Entries list', () => {
 
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent))
-      .toEqual(['التاريخ', 'البائع', 'النوع', 'الوزن (كجم)', 'الأكياس (عدد)', 'العنبر']);
+      .toEqual(['التاريخ', 'البائع', 'النوع', 'الوزن (كجم)', 'الأكياس (عدد)', 'العنبر', 'إجراءات']);
   });
 
   it('asks for the page and filters found in the address', async () => {

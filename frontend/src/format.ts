@@ -20,3 +20,19 @@ export function parseDigits(text: string): string {
     .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0));
 }
+
+/** Western digits to Arabic-Indic, for a plain number shown inside an input (display only). */
+export function toArabicDigits(text: string): string {
+  return text.replace(/[0-9]/g, (c) => String.fromCharCode(0x0660 + Number(c)));
+}
+
+/** A number typed as text («١٢٫٥», «12.5», «1,250») to a number; NaN when it is not one. */
+export function parseNumber(text: string): number {
+  const plain = parseDigits(text).replace(/[٫،]/g, '.').replace(/[٬,\s]/g, '');
+  return plain === '' ? Number.NaN : Number(plain);
+}
+
+/** A plain number as it is shown inside an input: Arabic-Indic digits and «٫», no thousands separators. */
+export function numberToInput(value: number): string {
+  return toArabicDigits(String(value)).replace('.', '٫');
+}
