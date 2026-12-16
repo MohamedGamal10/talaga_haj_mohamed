@@ -7,6 +7,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import type { Role } from '../auth/AuthProvider';
 import { EntriesPage } from '../entries/EntriesPage';
 import { ExitsPage } from '../exits/ExitsPage';
+import { ReviewQueuePage } from '../review/ReviewQueuePage';
 import { MorePage } from './MorePage';
 
 /** Admin-only pages load on demand: they never cost the first load of a clerk. */
@@ -43,7 +44,7 @@ function Soon() {
 export const PAGES: readonly PageDef[] = [
   { path: '/entries', title: 'دخول', icon: IconPackageImport, roles: ALL, phone: 'tab', element: <EntriesPage /> },
   { path: '/exits', title: 'خروج', icon: IconPackageExport, roles: ALL, phone: 'tab', element: <ExitsPage /> },
-  { path: '/review-queue', title: 'قائمة المراجعة', label: 'المراجعة', icon: IconClipboardCheck, roles: STAFF, phone: 'tab', element: <Soon /> },
+  { path: '/review-queue', title: 'قائمة المراجعة', label: 'المراجعة', icon: IconClipboardCheck, roles: STAFF, phone: 'tab', element: <ReviewQueuePage /> },
   { path: '/basic-data', title: 'البيانات الأساسية', icon: IconDatabase, roles: STAFF, phone: 'more', element: <Soon /> },
   { path: '/users', title: 'المستخدمون', icon: IconUsers, roles: ['admin'], phone: 'more', element: <Suspense fallback={<Skeleton h={320} radius="md" aria-label="جارٍ التحميل" />}><UsersPage /></Suspense> },
   { path: '/change-password', title: 'تغيير كلمة المرور', icon: IconKey, roles: ALL, phone: 'more', standalone: true, element: null },

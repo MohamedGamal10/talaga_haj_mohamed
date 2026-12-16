@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { landingPath, useAuth } from '../auth/AuthProvider';
 import './layout.css';
+import { ReviewBadge } from '../review/ReviewBadge';
 import { labelOf, MORE_TAB, PAGES, pagesFor } from './pages';
 
 /**
@@ -34,6 +35,7 @@ export function AppLayout() {
           <NavLink key={p.path} to={p.path} className="nav-item">
             <p.icon size={20} stroke={1.75} aria-hidden />
             {labelOf(p)}
+            {p.path === '/review-queue' && <ReviewBadge />}
           </NavLink>
         ))}
         <button type="button" className="nav-item side-signout" onClick={() => void signOut()}>
@@ -60,6 +62,7 @@ export function AppLayout() {
           <NavLink key={p.path} to={p.path} className="tab">
             <p.icon size={22} stroke={1.75} aria-hidden />
             {labelOf(p)}
+            {p.path === '/review-queue' && <ReviewBadge />}
           </NavLink>
         ))}
         <NavLink to={MORE_TAB.path} className={`tab${moreActive ? ' active' : ''}`} aria-current={moreActive ? 'page' : undefined}>
