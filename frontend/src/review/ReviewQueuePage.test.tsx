@@ -96,6 +96,30 @@ describe('Review queue', () => {
     expect(await within(card).findByRole('button', { name: 'إعادة التحميل' })).toBeInTheDocument();
   });
 
+  it('after a stale_version, «إعادة التحميل» refetches and puts the card back to its price form with the fresh version', async () => {
+    let version = 4;
+    const sent: unknown[] = [];
+    serve([row(1)]);
+    server.use(
+      http.get('/api/review-queue', () => HttpResponse.json({ items: [row(1, { version })], total: 1, page: 1, page_size: 50 })),
+      http.post('/api/exits/:id/price', async ({ request }) => {
+        const body = (await request.json()) as { version: number };
+        sent.push(body.version);
+        if (body.version === 4) { version = 5; return HttpResponse.json({ detail: 'تم تعديل السجل', code: 'stale_version' }, { status: 409 }); }
+        return HttpResponse.json({});
+      }),
+    );
+    const user = userEvent.setup();
+    renderAppAs('accountant', '/review-queue');
+    const card = await screen.findByRole('listitem');
+    await user.type(within(card).getByLabelText(/سعر الكيلو/), '2');
+    await user.click(within(card).getByRole('button', { name: 'تسعير' }));
+    await user.click(await within(card).findByRole('button', { name: 'إعادة التحميل' }));
+    await user.type(await within(card).findByLabelText(/سعر الكيلو/), '3');
+    await user.click(within(card).getByRole('button', { name: 'تسعير' }));
+    await waitFor(() => { expect(sent).toEqual([4, 5]); });
+  });
+
   it('shows a table with the same fields on a laptop', async () => {
     setViewport(1366);
     serve([row(1)]);
