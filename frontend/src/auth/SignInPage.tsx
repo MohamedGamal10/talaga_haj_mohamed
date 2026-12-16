@@ -3,6 +3,7 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import { useEffect, useState, type SyntheticEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { ApiError, errorMessage } from '../api/errors';
+import { formatNumber } from '../format';
 import { safeNext } from './safeNext';
 import { landingPath, useAuth } from './AuthProvider';
 
@@ -55,7 +56,7 @@ export function SignInPage() {
               onChange={(e) => { setPassword(e.currentTarget.value); }} />
             <Checkbox label="تذكرني" checked={rememberMe} onChange={(e) => { setRememberMe(e.currentTarget.checked); }} />
             <Button type="submit" loading={busy} disabled={wait > 0} fullWidth>
-              {wait > 0 ? `دخول (${wait.toLocaleString('ar-EG')})` : 'دخول'}
+              {wait > 0 ? `دخول (${formatNumber(wait)})` : 'دخول'}
             </Button>
           </Stack>
         </form>

@@ -4,17 +4,12 @@ import { useState } from 'react';
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { toArabicDigits } from '../format';
+import { kindOf } from '../basicdata/kinds';
 import { CLOSE } from './FormShell';
 import { plainName, referenceOptions, type ReferenceItem } from './referenceOptions';
 
 /** What can be added from inside a form. */
 export type AddKind = 'seller' | 'buyer' | 'potato_type';
-
-const KIND = {
-  seller: { path: '/api/sellers', refs: '/api/sellers', ask: 'يوجد بائع بنفس الاسم، هل تريد المتابعة؟' },
-  buyer: { path: '/api/buyers', refs: '/api/buyers', ask: 'يوجد مشتري بنفس الاسم، هل تريد المتابعة؟' },
-  potato_type: { path: '/api/potato-types', refs: '/api/potato-types', ask: null },
-} as const;
 
 type Named = ReferenceItem;
 
@@ -59,9 +54,9 @@ export function AddFromFormSelect({ kind, label, items, value, onChange, onBlur,
     setAdding(true);
     setProblem(null);
     try {
-      const row = await api.post<Named>(KIND[kind].path, { name });
+      const row = await api.post<Named>(kindOf(kind).path, { name });
       setAdded((prev) => [...prev, row]);
-      await queryClient.invalidateQueries({ queryKey: [KIND[kind].refs] });
+      await queryClient.invalidateQueries({ queryKey: [kindOf(kind).path] });
       setSearch(row.name);
       onChange(String(row.id));
     } catch (e) {
@@ -74,11 +69,11 @@ export function AddFromFormSelect({ kind, label, items, value, onChange, onBlur,
 
   const choose = async (name: string) => {
     if (adding) return;
-    if (KIND[kind].ask === null) { await save(name); return; }
+    if (kindOf(kind).ask === null) { await save(name); return; }
     setAdding(true);
     setProblem(null);
     try {
-      const check = await api.get<{ duplicate: boolean; matches: Named[] }>(`${KIND[kind].path}/name-check`, { query: { name } });
+      const check = await api.get<{ duplicate: boolean; matches: Named[] }>(`${kindOf(kind).path}/name-check`, { query: { name } });
       if (check.duplicate) { setConfirm({ name, matches: check.matches }); setAdding(false); return; }
     } catch (e) {
       setProblem(errorMessage(e));
@@ -104,7 +99,7 @@ export function AddFromFormSelect({ kind, label, items, value, onChange, onBlur,
       />
       <Modal opened={confirm !== null} onClose={() => { setConfirm(null); }} title="تنبيه" zIndex={1000} closeButtonProps={CLOSE} centered>
         <Stack gap="md">
-          <Text role="alert">{KIND[kind].ask}</Text>
+          <Text role="alert">{kindOf(kind).ask}</Text>
           {confirm?.matches.map((m) => (
             <Text key={m.id} size="sm" c="dimmed">{m.name}{m.phone ? ` - ${toArabicDigits(m.phone)}` : ''}</Text>
           ))}

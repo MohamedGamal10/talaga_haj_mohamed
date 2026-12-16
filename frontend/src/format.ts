@@ -5,8 +5,11 @@ const year = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 
 const money = new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/** Cairo has no Arabic thousands separator glyph (the fallback font drew it in another style): use «,» instead. */
+const withLatinSeparator = (formatted: string) => formatted.replaceAll('\u066C', ',');
+
 export function formatNumber(value: number): string {
-  return number.format(value).replaceAll('\u066C', ','); // Cairo has no Arabic thousands separator glyph: the fallback font drew it in another style
+  return withLatinSeparator(number.format(value));
 }
 
 /** «YYYY-MM-DD» (as the API sends it) to «DD/MM/YYYY» in Arabic-Indic digits. */
@@ -25,7 +28,7 @@ export function parseDigits(text: string): string {
 
 /** Money: always two decimals, Arabic-Indic digits. Takes the API's decimal string or a number. */
 export function formatMoney(value: number | string): string {
-  return money.format(Number(value)).replaceAll('\u066C', ',');
+  return withLatinSeparator(money.format(Number(value)));
 }
 
 /** Western digits to Arabic-Indic, for a plain number shown inside an input (display only). */

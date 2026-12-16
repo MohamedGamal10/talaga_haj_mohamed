@@ -18,22 +18,45 @@ export interface Kind {
   none: string;
 }
 
-export const KINDS: readonly Kind[] = [
-  {
-    kind: 'seller', tab: 'البائعين', path: '/api/sellers', hasPhone: true, addLabel: 'إضافة بائع', addTitle: 'إضافة بائع', editTitle: 'تعديل بائع',
-    deleteTitle: 'حذف بائع', deleteQuestion: 'هل تريد حذف هذا البائع؟ لا يمكن التراجع.', ask: 'يوجد بائع بنفس الاسم، هل تريد المتابعة؟',
-    searchLabel: 'بحث في البائعين', empty: 'لا يوجد بائعون مطابقون', none: 'لا يوجد بائعون بعد',
-  },
-  {
-    kind: 'buyer', tab: 'المشترين', path: '/api/buyers', hasPhone: true, addLabel: 'إضافة مشتري', addTitle: 'إضافة مشتري', editTitle: 'تعديل مشتري',
-    deleteTitle: 'حذف مشتري', deleteQuestion: 'هل تريد حذف هذا المشتري؟ لا يمكن التراجع.', ask: 'يوجد مشتري بنفس الاسم، هل تريد المتابعة؟',
-    searchLabel: 'بحث في المشترين', empty: 'لا يوجد مشترون مطابقون', none: 'لا يوجد مشترون بعد',
-  },
-  {
-    kind: 'potato_type', tab: 'الأنواع', path: '/api/potato-types', hasPhone: false, addLabel: 'إضافة نوع', addTitle: 'إضافة نوع', editTitle: 'تعديل نوع',
-    deleteTitle: 'حذف نوع', deleteQuestion: 'هل تريد حذف هذا النوع؟ لا يمكن التراجع.', ask: null,
-    searchLabel: 'بحث في الأنواع', empty: 'لا توجد أنواع مطابقة', none: 'لا توجد أنواع بعد',
-  },
+/** What differs per kind; the wording that follows a pattern is built from `noun` (and `the` = «ال» + noun) in `kindOf`. */
+interface Spec {
+  kind: AddKind;
+  noun: string;
+  tab: string;
+  path: Kind['path'];
+  hasPhone: boolean;
+  /** Whether two records may share a name (then a repeat is asked about before saving). */
+  repeatable: boolean;
+  empty: string;
+  none: string;
+}
+
+function build({ noun, repeatable, ...rest }: Spec): Kind {
+  const the = `ال${noun}`;
+  return {
+    ...rest,
+    addLabel: `إضافة ${noun}`,
+    addTitle: `إضافة ${noun}`,
+    editTitle: `تعديل ${noun}`,
+    deleteTitle: `حذف ${noun}`,
+    deleteQuestion: `هل تريد حذف هذا ${the}؟ لا يمكن التراجع.`,
+    ask: repeatable ? `يوجد ${noun} بنفس الاسم، هل تريد المتابعة؟` : null,
+    searchLabel: `بحث في ${rest.tab}`,
+  };
+}
+
+const SPECS: readonly Spec[] = [
+  { kind: 'seller', noun: 'بائع', tab: 'البائعين', path: '/api/sellers', hasPhone: true, repeatable: true, empty: 'لا يوجد بائعون مطابقون', none: 'لا يوجد بائعون بعد' },
+  { kind: 'buyer', noun: 'مشتري', tab: 'المشترين', path: '/api/buyers', hasPhone: true, repeatable: true, empty: 'لا يوجد مشترون مطابقون', none: 'لا يوجد مشترون بعد' },
+  { kind: 'potato_type', noun: 'نوع', tab: 'الأنواع', path: '/api/potato-types', hasPhone: false, repeatable: false, empty: 'لا توجد أنواع مطابقة', none: 'لا توجد أنواع بعد' },
 ];
+
+export const KINDS: readonly Kind[] = SPECS.map(build);
+
+export const kindOf = (kind: AddKind): Kind => {
+  const found = KINDS.find((k) => k.kind === kind);
+  if (!found) throw new Error(`unknown kind ${kind}`);
+  return found;
+};
 
 export interface Row { id: number; name: string; phone?: string | null }

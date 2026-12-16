@@ -25,7 +25,7 @@
 
 .rt-card {
   padding: 16px;
-  background: #fff;
+  background: var(--mantine-color-white);
   border: 1px solid var(--mantine-color-slate-2);
   border-radius: 8px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
@@ -64,7 +64,7 @@
 .rt-scroll {
   max-block-size: 70dvh;
   overflow: auto;
-  background: #fff;
+  background: var(--mantine-color-white);
   border: 1px solid var(--mantine-color-slate-2);
   border-radius: 8px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
@@ -83,7 +83,7 @@
   text-align: start;
   white-space: nowrap;
   border-block-end: 1px solid var(--mantine-color-slate-2);
-  background: #fff;
+  background: var(--mantine-color-white);
 }
 
 .rt-table th.rt-numeric,
