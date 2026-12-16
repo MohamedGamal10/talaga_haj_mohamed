@@ -1,0 +1,11 @@
+.user-chip {
+  display: inline-block;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--mantine-color-slate-2);
+  color: var(--mantine-color-slate-8);
+}
+.user-username { unicode-bidi: isolate; }
