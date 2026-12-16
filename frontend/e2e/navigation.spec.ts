@@ -18,7 +18,10 @@ async function signIn(page: Page, user: { username: string; password: string }) 
 async function texts(page: Page, nav: string) {
   const menu = page.getByRole('navigation', { name: nav });
   await expect(menu).toBeVisible();
-  return (await menu.getByRole('link').allInnerTexts()).map((t) => t.trim());
+  // The review badge (a count that depends on the data) is not part of the item's name.
+  return (await menu.getByRole('link').evaluateAll((links) => links.map((a) => [...a.childNodes]
+    .filter((n) => !(n instanceof Element && n.classList.contains('review-badge')))
+    .map((n) => n.textContent ?? '').join('').trim())));
 }
 
 for (const role of ROLES) {

@@ -2,7 +2,7 @@ import {
   IconClipboardCheck, IconDatabase, IconDots, IconKey, IconPackageExport, IconPackageImport, IconUsers,
   type Icon,
 } from '@tabler/icons-react';
-import { Skeleton, Text } from '@mantine/core';
+import { Skeleton } from '@mantine/core';
 import { lazy, Suspense, type ReactNode } from 'react';
 import type { Role } from '../auth/AuthProvider';
 import { EntriesPage } from '../entries/EntriesPage';
@@ -10,7 +10,8 @@ import { ExitsPage } from '../exits/ExitsPage';
 import { ReviewQueuePage } from '../review/ReviewQueuePage';
 import { MorePage } from './MorePage';
 
-/** Admin-only pages load on demand: they never cost the first load of a clerk. */
+/** Staff and admin pages load on demand: they never cost the first load of a clerk. */
+const BasicDataPage = lazy(() => import('../basicdata/BasicDataPage'));
 const UsersPage = lazy(() => import('../users/UsersPage').then((m) => ({ default: m.UsersPage })));
 
 export interface PageDef {
@@ -33,8 +34,8 @@ export interface PageDef {
 const ALL: readonly Role[] = ['admin', 'accountant', 'clerk'];
 const STAFF: readonly Role[] = ['admin', 'accountant'];
 
-function Soon() {
-  return <Text c="slate.6">هذه الصفحة قيد الإعداد.</Text>;
+function PageSkeleton() {
+  return <Skeleton h={320} radius="md" aria-label="جارٍ التحميل" />;
 }
 
 /**
@@ -45,8 +46,8 @@ export const PAGES: readonly PageDef[] = [
   { path: '/entries', title: 'دخول', icon: IconPackageImport, roles: ALL, phone: 'tab', element: <EntriesPage /> },
   { path: '/exits', title: 'خروج', icon: IconPackageExport, roles: ALL, phone: 'tab', element: <ExitsPage /> },
   { path: '/review-queue', title: 'قائمة المراجعة', label: 'المراجعة', icon: IconClipboardCheck, roles: STAFF, phone: 'tab', element: <ReviewQueuePage /> },
-  { path: '/basic-data', title: 'البيانات الأساسية', icon: IconDatabase, roles: STAFF, phone: 'more', element: <Soon /> },
-  { path: '/users', title: 'المستخدمون', icon: IconUsers, roles: ['admin'], phone: 'more', element: <Suspense fallback={<Skeleton h={320} radius="md" aria-label="جارٍ التحميل" />}><UsersPage /></Suspense> },
+  { path: '/basic-data', title: 'البيانات الأساسية', icon: IconDatabase, roles: STAFF, phone: 'more', element: <Suspense fallback={<PageSkeleton />}><BasicDataPage /></Suspense> },
+  { path: '/users', title: 'المستخدمون', icon: IconUsers, roles: ['admin'], phone: 'more', element: <Suspense fallback={<PageSkeleton />}><UsersPage /></Suspense> },
   { path: '/change-password', title: 'تغيير كلمة المرور', icon: IconKey, roles: ALL, phone: 'more', standalone: true, element: null },
   // The phone's المزيد page. It is reached by the tab, so it has no menu entry of its own.
   { path: '/more', title: 'المزيد', icon: IconDots, roles: ALL, element: <MorePage /> },
