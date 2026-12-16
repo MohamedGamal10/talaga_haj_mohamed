@@ -3,8 +3,9 @@ import { api, onPasswordChangeRequired, onSessionLost } from '../api/client';
 import { ApiError } from '../api/errors';
 import type { components } from '../api/schema';
 
-export type User = components['schemas']['app__routers__auth__UserOut'];
 export type Role = 'admin' | 'accountant' | 'clerk';
+/** The API types `role` as plain text; the three roles are fixed (ADR 0001). */
+export type User = Omit<components['schemas']['app__routers__auth__UserOut'], 'role'> & { role: Role };
 
 type State = { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; user: User };
 
@@ -72,7 +73,15 @@ export function useAuth(): AuthValue {
   return value;
 }
 
+/** The signed-in user's role, and the two questions every screen asks about it. `role` is null while nobody is signed in. */
+export function useRole(): { user: User | null; role: Role | null; isAdmin: boolean; isStaff: boolean } {
+  const { state } = useAuth();
+  if (state.status !== 'signedIn') return { user: null, role: null, isAdmin: false, isStaff: false };
+  const role = state.user.role;
+  return { user: state.user, role, isAdmin: role === 'admin', isStaff: role !== 'clerk' };
+}
+
 /** Where each role starts (spec #36: Clerk and Admin -> Entries, Accountant -> Review queue). */
-export function landingPath(role: string): string {
+export function landingPath(role: Role): string {
   return role === 'accountant' ? '/review-queue' : '/entries';
 }

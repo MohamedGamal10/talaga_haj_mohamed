@@ -57,5 +57,5 @@ export const PAGES: readonly PageDef[] = [
 
 export const MORE_TAB = { path: '/more', label: 'المزيد', icon: IconDots } as const;
 
-export const pagesFor = (role: string) => PAGES.filter((p) => (p.roles as readonly string[]).includes(role));
+export const pagesFor = (role: Role) => PAGES.filter((p) => p.roles.includes(role));
 export const labelOf = (p: PageDef) => p.label ?? p.title;

@@ -21,7 +21,7 @@ export function AppLayout() {
   const role = state.user.role;
   const page = PAGES.find((p) => p.path === pathname);
   // A page the role may not open (or that does not exist) goes to the role's own start page.
-  if (!page || !(page.roles as readonly string[]).includes(role)) return <Navigate to={landingPath(role)} replace />;
+  if (!page || !page.roles.includes(role)) return <Navigate to={landingPath(role)} replace />;
 
   const allowed = pagesFor(role);
   const tabs = allowed.filter((p) => p.phone === 'tab');

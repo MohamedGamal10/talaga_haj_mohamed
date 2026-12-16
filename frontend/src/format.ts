@@ -26,6 +26,11 @@ export function parseDigits(text: string): string {
     .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0));
 }
 
+/** Money that may be missing (an Exit not priced yet): «—» for nothing. */
+export function formatOptionalMoney(value: number | string | null | undefined): string {
+  return value == null ? '—' : formatMoney(value);
+}
+
 /** Money: always two decimals, Arabic-Indic digits. Takes the API's decimal string or a number. */
 export function formatMoney(value: number | string): string {
   return withLatinSeparator(money.format(Number(value)));

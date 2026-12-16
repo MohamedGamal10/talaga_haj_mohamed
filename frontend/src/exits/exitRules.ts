@@ -1,14 +1,13 @@
+import type { Role } from '../auth/AuthProvider';
+import { rowActions, type RowActions } from '../forms/rowRules';
+
 /**
- * Which ⋮ actions to offer on an Exit (mirrors backend RULES["exit"]; the server still decides).
- * Clerk: edit own Exits; delete own Exits never priced (a clerk's Exit still «awaiting» has had no price: ADR 0002).
- * Accountant: edit only. Admin: both.
+ * Exit actions (mirrors backend RULES["exit"]): a Clerk edits own Exits, and deletes own Exits never priced
+ * (a clerk's Exit still «awaiting» has had no price: ADR 0002).
  */
 export function exitActions(
-  user: { id: number; role: string },
+  user: { id: number; role: Role },
   exit: { created_by?: number | null; review_status: string },
-): { edit: boolean; delete: boolean } {
-  if (user.role === 'admin') return { edit: true, delete: true };
-  if (user.role === 'accountant') return { edit: true, delete: false };
-  const own = exit.created_by === user.id;
-  return { edit: own, delete: own && exit.review_status === 'awaiting' };
+): RowActions {
+  return rowActions(user.role, exit.created_by === user.id, exit.review_status === 'awaiting');
 }
