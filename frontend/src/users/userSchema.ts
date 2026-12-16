@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const MIN_PASSWORD = 8;
 export const MAX_PASSWORD = 128;
 
-export const ROLE_LABEL = { admin: 'مدير', accountant: 'محاسب', clerk: 'مدخل بيانات' } as const;
+export const ROLE_LABEL = { admin: 'مدير النظام', accountant: 'محاسب', clerk: 'مدخل بيانات' } as const;
 export const ROLES = ['clerk', 'accountant', 'admin'] as const;
 
 const password = z.string()

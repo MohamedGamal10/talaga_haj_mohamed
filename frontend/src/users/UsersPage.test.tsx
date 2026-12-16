@@ -31,7 +31,7 @@ describe('Users page', () => {
     const cards = await screen.findAllByRole('listitem') as [HTMLElement, HTMLElement];
     expect(within(cards[0]).getByText('مستخدم 1')).toBeInTheDocument();
     expect(within(cards[0]).getByText('u1')).toBeInTheDocument();
-    expect(within(cards[0]).getByText('مدير')).toBeInTheDocument();
+    expect(within(cards[0]).getByText('مدير النظام')).toBeInTheDocument();
     expect(within(cards[0]).queryByText('موقوف')).not.toBeInTheDocument();
     expect(within(cards[1]).getByText('موقوف')).toBeInTheDocument();
   });
