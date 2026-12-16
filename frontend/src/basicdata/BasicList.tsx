@@ -6,14 +6,13 @@ import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { useReference } from '../api/query';
 import { ResponsiveTable, type Column } from '../components/ResponsiveTable';
-import { toArabicDigits } from '../format';
+import { parseDigits, toArabicDigits } from '../format';
 import { ConfirmDelete } from '../forms/ConfirmDelete';
+import { plainName } from '../forms/referenceOptions';
 import { RowMenu } from '../forms/RowMenu';
 import type { Kind, Row } from './kinds';
 
 const BasicForm = lazy(() => import('./BasicForm').then((m) => ({ default: m.BasicForm })));
-
-const plain = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /** One tab: search, the list, «إضافة», and edit/delete in the ⋮ menu. The page is for Admin and Accountant, who may do all of it (the server still decides). */
 export function BasicList({ kind }: { kind: Kind }) {
@@ -24,8 +23,8 @@ export function BasicList({ kind }: { kind: Kind }) {
   const [deleting, setDeleting] = useState<Row | null>(null);
 
   const rows: Row[] = (list.items as Row[]).filter((r) => {
-    const q = plain(search);
-    return !q || plain(r.name).includes(q) || (r.phone ?? '').includes(q.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)));
+    const q = plainName(search);
+    return !q || plainName(r.name).includes(q) || (r.phone ?? '').includes(parseDigits(q));
   });
 
   const columns: Column<Row>[] = [

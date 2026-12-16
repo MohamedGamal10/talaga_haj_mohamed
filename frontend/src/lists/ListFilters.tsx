@@ -4,6 +4,7 @@ import { IconFilter } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useReference } from '../api/query';
 import { formatNumber, parseDigits } from '../format';
+import { referenceOptions } from '../forms/referenceOptions';
 
 export const ENTRY_FILTER_KEYS = ['seller_id', 'potato_type_id', 'chamber_number', 'date_from', 'date_to'] as const;
 export type EntryFilterKey = (typeof ENTRY_FILTER_KEYS)[number];
@@ -21,18 +22,17 @@ function Fields({ value, onChange, deferChamber, withBuyer }: { value: ListFilte
   const [seen, setSeen] = useState(value.chamber_number);
   if (seen !== value.chamber_number) { setSeen(value.chamber_number); setChamberText(value.chamber_number); } // address changed (back button)
 
-  const asOptions = (items: { id: number; name: string }[]) => items.map((i) => ({ value: String(i.id), label: i.name }));
   const commitChamber = (text: string) => { onChange({ chamber_number: text }); };
 
   return (
     <SimpleGrid cols={{ base: 1, md: withBuyer ? 6 : 5 }} spacing="md">
       {withBuyer && (
-        <Select label="المشتري" placeholder="الكل" clearable data={asOptions(buyers.items)} value={value.buyer_id || null}
+        <Select label="المشتري" placeholder="الكل" clearable data={referenceOptions(buyers.items)} value={value.buyer_id || null}
           onChange={(v) => { onChange({ buyer_id: v ?? '' }); }} nothingFoundMessage="لا توجد نتائج" />
       )}
-      <Select label="البائع" placeholder="الكل" clearable data={asOptions(sellers.items)} value={value.seller_id || null}
+      <Select label="البائع" placeholder="الكل" clearable data={referenceOptions(sellers.items)} value={value.seller_id || null}
         onChange={(v) => { onChange({ seller_id: v ?? '' }); }} nothingFoundMessage="لا توجد نتائج" />
-      <Select label="النوع" placeholder="الكل" clearable data={asOptions(types.items)} value={value.potato_type_id || null}
+      <Select label="النوع" placeholder="الكل" clearable data={referenceOptions(types.items)} value={value.potato_type_id || null}
         onChange={(v) => { onChange({ potato_type_id: v ?? '' }); }} nothingFoundMessage="لا توجد نتائج" />
       <TextInput label="العنبر" inputMode="numeric" value={chamberText ? formatNumber(Number(chamberText)) : ''}
         onChange={(e) => {

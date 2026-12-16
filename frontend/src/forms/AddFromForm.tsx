@@ -5,6 +5,7 @@ import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { toArabicDigits } from '../format';
 import { CLOSE } from './FormShell';
+import { plainName, referenceOptions, type ReferenceItem } from './referenceOptions';
 
 /** What can be added from inside a form. */
 export type AddKind = 'seller' | 'buyer' | 'potato_type';
@@ -15,13 +16,9 @@ const KIND = {
   potato_type: { path: '/api/potato-types', refs: '/api/potato-types', ask: null },
 } as const;
 
-interface Named { id: number; name: string }
-interface Match extends Named { phone?: string | null }
+type Named = ReferenceItem;
 
 const ADD = '__add__';
-
-/** Same idea as the server's name normalization, only to hide «إضافة» for a Potato type already in the list. */
-const plain = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
 export interface AddFromFormSelectProps {
   kind: AddKind;
@@ -47,14 +44,14 @@ export function AddFromFormSelect({ kind, label, items, value, onChange, onBlur,
   const [added, setAdded] = useState<Named[]>([]); // until the refreshed list arrives
   const [adding, setAdding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<{ name: string; matches: Match[] } | null>(null);
+  const [confirm, setConfirm] = useState<{ name: string; matches: Named[] } | null>(null);
 
   const all = [...items, ...added.filter((a) => !items.some((i) => i.id === a.id))];
   const typed = search.trim();
   // Potato type names are unique, so an existing one is simply picked; two Sellers (or Buyers) may share a name, so «إضافة» stays.
-  const exists = kind === 'potato_type' && all.some((i) => plain(i.name) === plain(typed));
+  const exists = kind === 'potato_type' && all.some((i) => plainName(i.name) === plainName(typed));
   const data = [
-    ...all.map((i) => ({ value: String(i.id), label: i.name })),
+    ...referenceOptions(all),
     ...(typed && !exists ? [{ value: ADD, label: `إضافة "${typed}" جديد` }] : []),
   ];
 
@@ -63,7 +60,7 @@ export function AddFromFormSelect({ kind, label, items, value, onChange, onBlur,
     setProblem(null);
     try {
       const row = await api.post<Named>(KIND[kind].path, { name });
-      setAdded((prev) => [...prev, { id: row.id, name: row.name }]);
+      setAdded((prev) => [...prev, row]);
       await queryClient.invalidateQueries({ queryKey: [KIND[kind].refs] });
       setSearch(row.name);
       onChange(String(row.id));
@@ -81,7 +78,7 @@ export function AddFromFormSelect({ kind, label, items, value, onChange, onBlur,
     setAdding(true);
     setProblem(null);
     try {
-      const check = await api.get<{ duplicate: boolean; matches: Match[] }>(`${KIND[kind].path}/name-check`, { query: { name } });
+      const check = await api.get<{ duplicate: boolean; matches: Named[] }>(`${KIND[kind].path}/name-check`, { query: { name } });
       if (check.duplicate) { setConfirm({ name, matches: check.matches }); setAdding(false); return; }
     } catch (e) {
       setProblem(errorMessage(e));

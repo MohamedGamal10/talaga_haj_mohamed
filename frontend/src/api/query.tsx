@@ -2,6 +2,7 @@ import { keepPreviousData, QueryClient, QueryClientProvider, useQuery, useQueryC
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from './client';
 import { useAuth } from '../auth/AuthProvider';
+import type { ReferenceItem } from '../forms/referenceOptions';
 
 /** Query params as the API takes them; empty values are left out of the request. */
 export type Params = Record<string, string | number | undefined>;
@@ -63,10 +64,10 @@ export function useReference(path: '/api/sellers' | '/api/buyers' | '/api/potato
   const query = useQuery({
     queryKey: [path, { page_size: REFERENCE_PAGE, all: true }],
     queryFn: async ({ signal }) => {
-      const first = await api.get<Page<{ id: number; name: string }>>(path, { query: { page_size: REFERENCE_PAGE, page: 1 }, signal });
+      const first = await api.get<Page<ReferenceItem>>(path, { query: { page_size: REFERENCE_PAGE, page: 1 }, signal });
       const items = [...first.items];
       for (let page = 2; items.length < first.total && page <= Math.ceil(first.total / REFERENCE_PAGE); page += 1) {
-        const next = await api.get<Page<{ id: number; name: string }>>(path, { query: { page_size: REFERENCE_PAGE, page }, signal });
+        const next = await api.get<Page<ReferenceItem>>(path, { query: { page_size: REFERENCE_PAGE, page }, signal });
         if (next.items.length === 0) break;
         items.push(...next.items);
       }
